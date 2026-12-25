@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {receiptReference} from '../../src/server/orchestration/economics/receipt-reference.mjs';
+test('only deterministic receipt namespaces',()=>{assert.equal(receiptReference('main','code_write','r'),'effect:main:r');assert.equal(receiptReference('main','code_integrate','r'),'effect:main:r');assert.equal(receiptReference('main','code_test','r'),'test:main:r');assert.equal(receiptReference('main','code_inspect','r'),null);assert.equal(receiptReference('task:1:2','code_test','r'),'test:task:1:2:r');});

@@ -1,0 +1,3342 @@
+{
+  "version": 2,
+  "engine": "@docx-editor.dev/core",
+  "engineVersion": "2.31.0",
+  "commands": [
+    "removeDocumentInformation",
+    "setDocumentProperties",
+    "insertTableRows",
+    "insertTable",
+    "updateTable",
+    "updateTableCell",
+    "setInlinePicture",
+    "deleteInlinePicture",
+    "insertField",
+    "setFieldCode",
+    "deleteField",
+    "updateFieldResult",
+    "insertInlinePicture",
+    "insertBreak",
+    "setChangeTrackingMode",
+    "proposeInsertion",
+    "proposeDeletion",
+    "proposeReplacement",
+    "insertText",
+    "replaceSpan",
+    "replaceStoryBlocks",
+    "insertParagraph",
+    "splitParagraph",
+    "deleteParagraph",
+    "selectSpan",
+    "selectBookmark",
+    "insertBookmark",
+    "deleteBookmark",
+    "setFont",
+    "setParagraphFormat",
+    "setStyle",
+    "setPageSetup",
+    "deleteNote",
+    "setListLevel",
+    "startNewList",
+    "attachToList",
+    "detachFromList",
+    "setListLevelFormat",
+    "insertListParagraph",
+    "setHyperlink",
+    "insertComment",
+    "setCommentResolved",
+    "replyToComment",
+    "deleteComment",
+    "acceptRevision",
+    "rejectRevision",
+    "resolveRevisionBatch",
+    "setRevisionAuthorBatch",
+    "acceptAllRevisions",
+    "rejectAllRevisions",
+    "setContentControlValue",
+    "setContentControlProperties",
+    "deleteContentControl",
+    "insertContentControlText",
+    "insertContentControl",
+    "insertCustomNode"
+  ],
+  "queries": [
+    "getTables",
+    "getTable",
+    "getTableRows",
+    "getTableCells",
+    "getTableCell",
+    "getTableCellProperties",
+    "getTableCellBody",
+    "getFields",
+    "getField",
+    "getInlinePictures",
+    "getInlinePicture",
+    "getShapes",
+    "getShape",
+    "getShapeBody",
+    "getChangeTrackingMode",
+    "getDocument",
+    "getDocumentProperty",
+    "getBody",
+    "getParagraphs",
+    "getRange",
+    "getSpanParagraphs",
+    "getText",
+    "getSpanText",
+    "getParagraphId",
+    "search",
+    "getFont",
+    "getParagraphFormat",
+    "getStyle",
+    "getSections",
+    "getPageSetup",
+    "getFurniture",
+    "getNotes",
+    "getNoteBody",
+    "getNoteText",
+    "getNoteKind",
+    "getLists",
+    "getListId",
+    "getListById",
+    "getListParagraphs",
+    "getParagraphList",
+    "getListLevel",
+    "getHyperlink",
+    "getBookmarks",
+    "getBookmarkName",
+    "getBookmarkRange",
+    "getBookmarkNames",
+    "getBookmarkRangeByName",
+    "getComments",
+    "getCommentReplies",
+    "getCommentId",
+    "getCommentAuthor",
+    "getCommentDate",
+    "getCommentText",
+    "getCommentRange",
+    "getCommentResolved",
+    "getRevisions",
+    "getRevisionType",
+    "getRevisionAuthor",
+    "getRevisionDate",
+    "getRevisionRange",
+    "getReviewItemRange",
+    "getContentControls",
+    "getContentControlById",
+    "getContentControlsByTag",
+    "getContentControlsByTitle",
+    "getContentControlTag",
+    "getContentControlTitle",
+    "getContentControlFileId",
+    "getContentControlSubtype",
+    "getContentControlLock",
+    "getContentControlIsBound",
+    "getContentControlPlaceholderShown",
+    "getContentControlTemporary",
+    "getContentControlText",
+    "getContentControlParagraphs",
+    "getContentControlRange"
+  ],
+  "solitary": [
+    "removeDocumentInformation",
+    "insertTableRows",
+    "resolveRevisionBatch",
+    "setRevisionAuthorBatch",
+    "insertTable",
+    "insertInlinePicture",
+    "insertBreak",
+    "startNewList",
+    "deleteNote",
+    "insertComment",
+    "setCommentResolved",
+    "replyToComment",
+    "insertCustomNode"
+  ],
+  "operations": {
+    "getFields": {
+      "parameters": "{\n    readonly op: 'getFields';\n    readonly span: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "getField": {
+      "parameters": "{\n    readonly op: 'getField' | 'deleteField' | 'updateFieldResult';\n    readonly field: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "field"
+          ],
+          "required": [
+            "op",
+            "field"
+          ]
+        }
+      ]
+    },
+    "deleteField": {
+      "parameters": "{\n    readonly op: 'getField' | 'deleteField' | 'updateFieldResult';\n    readonly field: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "field"
+          ],
+          "required": [
+            "op",
+            "field"
+          ]
+        }
+      ]
+    },
+    "updateFieldResult": {
+      "parameters": "{\n    readonly op: 'getField' | 'deleteField' | 'updateFieldResult';\n    readonly field: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "field"
+          ],
+          "required": [
+            "op",
+            "field"
+          ]
+        }
+      ]
+    },
+    "setFieldCode": {
+      "parameters": "{\n    readonly op: 'setFieldCode';\n    readonly field: AutomationHandle;\n    readonly code: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "field",
+            "code"
+          ],
+          "required": [
+            "op",
+            "field",
+            "code"
+          ]
+        }
+      ]
+    },
+    "insertField": {
+      "parameters": "{\n    readonly op: 'insertField';\n    readonly span: AutomationSpanRef;\n    readonly location: 'Before' | 'After' | 'Start' | 'End' | 'Replace';\n    readonly fieldType?: string;\n    readonly text?: string;\n    readonly removeFormatting?: boolean;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "location",
+            "fieldType",
+            "text",
+            "removeFormatting"
+          ],
+          "required": [
+            "op",
+            "span",
+            "location"
+          ]
+        }
+      ]
+    },
+    "getTables": {
+      "parameters": "{\n    readonly op: 'getTables';\n    readonly scope: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "scope"
+          ]
+        }
+      ]
+    },
+    "getTable": {
+      "parameters": "{\n    readonly op: 'getTable' | 'getTableRows';\n    readonly table: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "table"
+          ],
+          "required": [
+            "op",
+            "table"
+          ]
+        }
+      ]
+    },
+    "getTableRows": {
+      "parameters": "{\n    readonly op: 'getTable' | 'getTableRows';\n    readonly table: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "table"
+          ],
+          "required": [
+            "op",
+            "table"
+          ]
+        }
+      ]
+    },
+    "getTableCells": {
+      "parameters": "{\n    readonly op: 'getTableCells';\n    readonly row: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "row"
+          ],
+          "required": [
+            "op",
+            "row"
+          ]
+        }
+      ]
+    },
+    "insertTableRows": {
+      "parameters": "{\n    readonly op: 'insertTableRows';\n    readonly row: AutomationHandle;\n    readonly location: 'before' | 'after';\n    readonly count: number;\n    readonly values?: readonly (readonly string[])[];\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "row",
+            "location",
+            "count",
+            "values"
+          ],
+          "required": [
+            "op",
+            "row",
+            "location",
+            "count"
+          ]
+        }
+      ]
+    },
+    "getTableCell": {
+      "parameters": "{\n    readonly op: 'getTableCell';\n    readonly table: AutomationHandle;\n    readonly rowIndex: number;\n    readonly cellIndex: number;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "table",
+            "rowIndex",
+            "cellIndex"
+          ],
+          "required": [
+            "op",
+            "table",
+            "rowIndex",
+            "cellIndex"
+          ]
+        }
+      ]
+    },
+    "getTableCellProperties": {
+      "parameters": "{\n    readonly op: 'getTableCellProperties' | 'getTableCellBody';\n    readonly cell: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "cell"
+          ],
+          "required": [
+            "op",
+            "cell"
+          ]
+        }
+      ]
+    },
+    "getTableCellBody": {
+      "parameters": "{\n    readonly op: 'getTableCellProperties' | 'getTableCellBody';\n    readonly cell: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "cell"
+          ],
+          "required": [
+            "op",
+            "cell"
+          ]
+        }
+      ]
+    },
+    "updateTable": {
+      "parameters": "{\n    readonly op: 'updateTable';\n    readonly table: AutomationHandle;\n    readonly mutation: Exclude<AutomationTableMutation, {\n        kind: 'cell';\n    } | {\n        kind: 'insertRows';\n    }>;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "table",
+            "mutation"
+          ],
+          "required": [
+            "op",
+            "table",
+            "mutation"
+          ]
+        }
+      ]
+    },
+    "updateTableCell": {
+      "parameters": "{\n    readonly op: 'updateTableCell';\n    readonly cell: AutomationHandle;\n    readonly properties: Omit<Extract<AutomationTableMutation, {\n        kind: 'cell';\n    } | {\n        kind: 'insertRows';\n    }>, 'kind' | 'cellId'>;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "cell",
+            "properties"
+          ],
+          "required": [
+            "op",
+            "cell",
+            "properties"
+          ]
+        }
+      ]
+    },
+    "insertTable": {
+      "parameters": "{\n    readonly op: 'insertTable';\n    readonly span: AutomationSpanRef;\n    readonly location: 'Before' | 'After';\n    readonly rowCount: number;\n    readonly columnCount: number;\n    readonly values?: readonly (readonly string[])[];\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "location",
+            "rowCount",
+            "columnCount",
+            "values"
+          ],
+          "required": [
+            "op",
+            "span",
+            "location",
+            "rowCount",
+            "columnCount"
+          ]
+        }
+      ]
+    },
+    "getShapes": {
+      "parameters": "{\n    readonly op: 'getShapes';\n    readonly span: AutomationSpanRef;\n    readonly types?: readonly AutomationShapeType[];\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "types"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "getShape": {
+      "parameters": "{\n    readonly op: 'getShape';\n    readonly shape: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "shape"
+          ],
+          "required": [
+            "op",
+            "shape"
+          ]
+        }
+      ]
+    },
+    "getShapeBody": {
+      "parameters": "{\n    readonly op: 'getShapeBody';\n    readonly shape: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "shape"
+          ],
+          "required": [
+            "op",
+            "shape"
+          ]
+        }
+      ]
+    },
+    "getInlinePictures": {
+      "parameters": "{\n    readonly op: 'getInlinePictures';\n    readonly span: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "getInlinePicture": {
+      "parameters": "{\n    readonly op: 'getInlinePicture';\n    readonly picture: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "picture"
+          ],
+          "required": [
+            "op",
+            "picture"
+          ]
+        }
+      ]
+    },
+    "setInlinePicture": {
+      "parameters": "{\n    readonly op: 'setInlinePicture';\n    readonly picture: AutomationHandle;\n    readonly properties: AutomationInlinePictureWrite;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "picture",
+            "properties"
+          ],
+          "required": [
+            "op",
+            "picture",
+            "properties"
+          ]
+        }
+      ]
+    },
+    "deleteInlinePicture": {
+      "parameters": "{\n    readonly op: 'deleteInlinePicture';\n    readonly picture: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "picture"
+          ],
+          "required": [
+            "op",
+            "picture"
+          ]
+        }
+      ]
+    },
+    "insertInlinePicture": {
+      "parameters": "{\n    readonly op: 'insertInlinePicture';\n    readonly span: AutomationSpanRef;\n    readonly base64: string;\n    readonly location: 'Before' | 'After' | 'Start' | 'End' | 'Replace';\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "base64",
+            "location"
+          ],
+          "required": [
+            "op",
+            "span",
+            "base64",
+            "location"
+          ]
+        }
+      ]
+    },
+    "insertBreak": {
+      "parameters": "{\n    readonly op: 'insertBreak';\n    readonly span: AutomationSpanRef;\n    readonly breakType: string;\n    readonly location: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "breakType",
+            "location"
+          ],
+          "required": [
+            "op",
+            "span",
+            "breakType",
+            "location"
+          ]
+        }
+      ]
+    },
+    "startNewList": {
+      "parameters": "{\n    readonly op: 'startNewList';\n    readonly paragraph: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph"
+          ],
+          "required": [
+            "op",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    "attachToList": {
+      "parameters": "{\n    readonly op: 'attachToList';\n    readonly paragraph: AutomationHandle;\n    readonly listId: number;\n    readonly level: number;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph",
+            "listId",
+            "level"
+          ],
+          "required": [
+            "op",
+            "paragraph",
+            "listId",
+            "level"
+          ]
+        }
+      ]
+    },
+    "detachFromList": {
+      "parameters": "{\n    readonly op: 'detachFromList';\n    readonly paragraph: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph"
+          ],
+          "required": [
+            "op",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    "setListLevelFormat": {
+      "parameters": "{\n    readonly op: 'setListLevelFormat';\n    readonly list: AutomationHandle;\n    readonly level: number;\n    readonly format: AutomationListLevelFormat;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "list",
+            "level",
+            "format"
+          ],
+          "required": [
+            "op",
+            "list",
+            "level",
+            "format"
+          ]
+        }
+      ]
+    },
+    "getRange": {
+      "parameters": "{\n    readonly op: 'getRange';\n    readonly span: AutomationSpanRef;\n    readonly location: 'Whole' | 'Content' | 'Start' | 'End' | 'Before' | 'After';\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "location"
+          ],
+          "required": [
+            "op",
+            "span",
+            "location"
+          ]
+        }
+      ]
+    },
+    "getChangeTrackingMode": {
+      "parameters": "{\n    readonly op: 'getChangeTrackingMode';\n}",
+      "variants": [
+        {
+          "fields": [
+            "op"
+          ],
+          "required": [
+            "op"
+          ]
+        }
+      ]
+    },
+    "setChangeTrackingMode": {
+      "parameters": "{\n    readonly op: 'setChangeTrackingMode';\n    readonly mode: 'Off' | 'TrackAll' | 'TrackMineOnly';\n    readonly author?: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "mode",
+            "author"
+          ],
+          "required": [
+            "op",
+            "mode"
+          ]
+        }
+      ]
+    },
+    "getDocument": {
+      "parameters": "{\n    readonly op: 'getDocument';\n}",
+      "variants": [
+        {
+          "fields": [
+            "op"
+          ],
+          "required": [
+            "op"
+          ]
+        }
+      ]
+    },
+    "removeDocumentInformation": {
+      "parameters": "{\n    readonly op: 'removeDocumentInformation';\n    readonly removeDocInfoType: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "removeDocInfoType"
+          ],
+          "required": [
+            "op",
+            "removeDocInfoType"
+          ]
+        }
+      ]
+    },
+    "getDocumentProperty": {
+      "parameters": "{\n    readonly op: 'getDocumentProperty';\n    readonly name: DocumentPropertyName;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "name"
+          ],
+          "required": [
+            "op",
+            "name"
+          ]
+        }
+      ]
+    },
+    "setDocumentProperties": {
+      "parameters": "{\n    readonly op: 'setDocumentProperties';\n    readonly values: DocumentPropertyWrites;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "values"
+          ],
+          "required": [
+            "op",
+            "values"
+          ]
+        }
+      ]
+    },
+    "getBody": {
+      "parameters": "{\n    readonly op: 'getBody';\n    readonly document: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "document"
+          ],
+          "required": [
+            "op",
+            "document"
+          ]
+        }
+      ]
+    },
+    "getParagraphs": {
+      "parameters": "{\n    readonly op: 'getParagraphs';\n    readonly body: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body"
+          ],
+          "required": [
+            "op",
+            "body"
+          ]
+        }
+      ]
+    },
+    "getSpanParagraphs": {
+      "parameters": "{\n    readonly op: 'getSpanParagraphs';\n    readonly span: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "getText": {
+      "parameters": "{\n    readonly op: 'getText';\n    readonly target: AutomationHandle;\n    readonly projection?: AutomationTextProjection;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "target",
+            "projection"
+          ],
+          "required": [
+            "op",
+            "target"
+          ]
+        }
+      ]
+    },
+    "getSpanText": {
+      "parameters": "{\n    readonly op: 'getSpanText';\n    readonly span: AutomationSpanRef;\n    readonly projection?: AutomationTextProjection;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "projection"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "getParagraphId": {
+      "parameters": "{\n    readonly op: 'getParagraphId';\n    readonly paragraph: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph"
+          ],
+          "required": [
+            "op",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    "search": {
+      "parameters": "{\n    readonly op: 'search';\n    readonly scope: AutomationSpanRef;\n    readonly text: string;\n    readonly options?: AutomationSearchOptions;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope",
+            "text",
+            "options"
+          ],
+          "required": [
+            "op",
+            "scope",
+            "text"
+          ]
+        }
+      ]
+    },
+    "proposeInsertion": {
+      "parameters": "{\n    readonly op: 'proposeInsertion';\n    readonly span: AutomationSpanRef;\n    readonly text: string;\n    readonly where: 'Before' | 'After';\n    readonly author: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "text",
+            "where",
+            "author"
+          ],
+          "required": [
+            "op",
+            "span",
+            "text",
+            "where",
+            "author"
+          ]
+        }
+      ]
+    },
+    "proposeDeletion": {
+      "parameters": "{\n    readonly op: 'proposeDeletion';\n    readonly span: AutomationSpanRef;\n    readonly author: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "author"
+          ],
+          "required": [
+            "op",
+            "span",
+            "author"
+          ]
+        }
+      ]
+    },
+    "proposeReplacement": {
+      "parameters": "{\n    readonly op: 'proposeReplacement';\n    readonly span: AutomationSpanRef;\n    readonly text: string;\n    readonly author: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "text",
+            "author"
+          ],
+          "required": [
+            "op",
+            "span",
+            "text",
+            "author"
+          ]
+        }
+      ]
+    },
+    "insertText": {
+      "parameters": "{\n    readonly op: 'insertText';\n    readonly at: AutomationPoint;\n    readonly text: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "at",
+            "text"
+          ],
+          "required": [
+            "op",
+            "at",
+            "text"
+          ]
+        }
+      ]
+    },
+    "replaceSpan": {
+      "parameters": "{\n    readonly op: 'replaceSpan';\n    readonly span: AutomationSpanRef;\n    readonly text: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "text"
+          ],
+          "required": [
+            "op",
+            "span",
+            "text"
+          ]
+        }
+      ]
+    },
+    "replaceStoryBlocks": {
+      "parameters": "{\n    readonly op: 'replaceStoryBlocks';\n    readonly body: AutomationHandle;\n    readonly paragraphs: readonly string[];\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body",
+            "paragraphs"
+          ],
+          "required": [
+            "op",
+            "body",
+            "paragraphs"
+          ]
+        }
+      ]
+    },
+    "insertParagraph": {
+      "parameters": "{\n    readonly op: 'insertParagraph';\n    readonly anchor: AutomationParagraphRef;\n    readonly where: 'before' | 'after';\n    readonly text: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "anchor",
+            "where",
+            "text"
+          ],
+          "required": [
+            "op",
+            "anchor",
+            "where",
+            "text"
+          ]
+        }
+      ]
+    },
+    "splitParagraph": {
+      "parameters": "{\n    readonly op: 'splitParagraph';\n    readonly paragraph: AutomationHandle;\n    readonly delimiters: readonly string[];\n    readonly trimDelimiters?: boolean;\n    readonly trimSpacing?: boolean;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph",
+            "delimiters",
+            "trimDelimiters",
+            "trimSpacing"
+          ],
+          "required": [
+            "op",
+            "paragraph",
+            "delimiters"
+          ]
+        }
+      ]
+    },
+    "getFont": {
+      "parameters": "{\n    readonly op: 'getFont';\n    readonly span: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "setFont": {
+      "parameters": "{\n    readonly op: 'setFont';\n    readonly span: AutomationSpanRef;\n    readonly font: AutomationFontWrite;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "font"
+          ],
+          "required": [
+            "op",
+            "span",
+            "font"
+          ]
+        }
+      ]
+    },
+    "getStyle": {
+      "parameters": "{\n    readonly op: 'getStyle';\n    readonly span: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "setStyle": {
+      "parameters": "{\n    readonly op: 'setStyle';\n    readonly span: AutomationSpanRef;\n    readonly name: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "name"
+          ],
+          "required": [
+            "op",
+            "span",
+            "name"
+          ]
+        }
+      ]
+    },
+    "getParagraphFormat": {
+      "parameters": "{\n    readonly op: 'getParagraphFormat';\n    readonly paragraph: AutomationParagraphRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph"
+          ],
+          "required": [
+            "op",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    "setParagraphFormat": {
+      "parameters": "{\n    readonly op: 'setParagraphFormat';\n    readonly paragraph: AutomationParagraphRef;\n    readonly format: AutomationParagraphFormatWrite;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph",
+            "format"
+          ],
+          "required": [
+            "op",
+            "paragraph",
+            "format"
+          ]
+        }
+      ]
+    },
+    "deleteParagraph": {
+      "parameters": "{\n    readonly op: 'deleteParagraph';\n    readonly paragraph: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph"
+          ],
+          "required": [
+            "op",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    "getSections": {
+      "parameters": "{\n    readonly op: 'getSections';\n    readonly document: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "document"
+          ],
+          "required": [
+            "op",
+            "document"
+          ]
+        }
+      ]
+    },
+    "getPageSetup": {
+      "parameters": "{\n    readonly op: 'getPageSetup';\n    readonly section: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "section"
+          ],
+          "required": [
+            "op",
+            "section"
+          ]
+        }
+      ]
+    },
+    "setPageSetup": {
+      "parameters": "{\n    readonly op: 'setPageSetup';\n    readonly section: AutomationHandle;\n    readonly setup: AutomationPageSetupWrite;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "section",
+            "setup"
+          ],
+          "required": [
+            "op",
+            "section",
+            "setup"
+          ]
+        }
+      ]
+    },
+    "getFurniture": {
+      "parameters": "{\n    readonly op: 'getFurniture';\n    readonly section: AutomationHandle;\n    readonly kind: 'header' | 'footer';\n    readonly variant: HeaderFooterVariant;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "section",
+            "kind",
+            "variant"
+          ],
+          "required": [
+            "op",
+            "section",
+            "kind",
+            "variant"
+          ]
+        }
+      ]
+    },
+    "getNotes": {
+      "parameters": "{\n    readonly op: 'getNotes';\n    readonly document: AutomationHandle;\n    readonly noteKind: NoteKind;\n    readonly scope?: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "document",
+            "noteKind",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "document",
+            "noteKind"
+          ]
+        }
+      ]
+    },
+    "getNoteBody": {
+      "parameters": "{\n    readonly op: 'getNoteBody';\n    readonly note: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "note"
+          ],
+          "required": [
+            "op",
+            "note"
+          ]
+        }
+      ]
+    },
+    "getNoteText": {
+      "parameters": "{\n    readonly op: 'getNoteText';\n    readonly note: AutomationHandle;\n    readonly projection?: AutomationTextProjection;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "note",
+            "projection"
+          ],
+          "required": [
+            "op",
+            "note"
+          ]
+        }
+      ]
+    },
+    "getNoteKind": {
+      "parameters": "{\n    readonly op: 'getNoteKind';\n    readonly note: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "note"
+          ],
+          "required": [
+            "op",
+            "note"
+          ]
+        }
+      ]
+    },
+    "deleteNote": {
+      "parameters": "{\n    readonly op: 'deleteNote';\n    readonly note: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "note"
+          ],
+          "required": [
+            "op",
+            "note"
+          ]
+        }
+      ]
+    },
+    "getLists": {
+      "parameters": "{\n    readonly op: 'getLists';\n    readonly body: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body"
+          ],
+          "required": [
+            "op",
+            "body"
+          ]
+        }
+      ]
+    },
+    "getListId": {
+      "parameters": "{\n    readonly op: 'getListId';\n    readonly list: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "list"
+          ],
+          "required": [
+            "op",
+            "list"
+          ]
+        }
+      ]
+    },
+    "getListById": {
+      "parameters": "{\n    readonly op: 'getListById';\n    readonly body: AutomationHandle;\n    readonly id: number;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body",
+            "id"
+          ],
+          "required": [
+            "op",
+            "body",
+            "id"
+          ]
+        }
+      ]
+    },
+    "getListParagraphs": {
+      "parameters": "{\n    readonly op: 'getListParagraphs';\n    readonly list: AutomationHandle;\n    readonly level?: number;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "list",
+            "level"
+          ],
+          "required": [
+            "op",
+            "list"
+          ]
+        }
+      ]
+    },
+    "getParagraphList": {
+      "parameters": "{\n    readonly op: 'getParagraphList';\n    readonly paragraph: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph"
+          ],
+          "required": [
+            "op",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    "getListLevel": {
+      "parameters": "{\n    readonly op: 'getListLevel';\n    readonly paragraph: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph"
+          ],
+          "required": [
+            "op",
+            "paragraph"
+          ]
+        }
+      ]
+    },
+    "setListLevel": {
+      "parameters": "{\n    readonly op: 'setListLevel';\n    readonly paragraph: AutomationHandle;\n    readonly level: number;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "paragraph",
+            "level"
+          ],
+          "required": [
+            "op",
+            "paragraph",
+            "level"
+          ]
+        }
+      ]
+    },
+    "insertListParagraph": {
+      "parameters": "{\n    readonly op: 'insertListParagraph';\n    readonly list: AutomationHandle;\n    readonly where: 'start' | 'end';\n    readonly text: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "list",
+            "where",
+            "text"
+          ],
+          "required": [
+            "op",
+            "list",
+            "where",
+            "text"
+          ]
+        }
+      ]
+    },
+    "getHyperlink": {
+      "parameters": "{\n    readonly op: 'getHyperlink';\n    readonly span: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span"
+          ],
+          "required": [
+            "op",
+            "span"
+          ]
+        }
+      ]
+    },
+    "setHyperlink": {
+      "parameters": "{\n    readonly op: 'setHyperlink';\n    readonly span: AutomationSpanRef;\n    readonly target: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "target"
+          ],
+          "required": [
+            "op",
+            "span",
+            "target"
+          ]
+        }
+      ]
+    },
+    "getBookmarks": {
+      "parameters": "{\n    readonly op: 'getBookmarks';\n    readonly scope: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "scope"
+          ]
+        }
+      ]
+    },
+    "getBookmarkName": {
+      "parameters": "{\n    readonly op: 'getBookmarkName';\n    readonly bookmark: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "bookmark"
+          ],
+          "required": [
+            "op",
+            "bookmark"
+          ]
+        }
+      ]
+    },
+    "getBookmarkRange": {
+      "parameters": "{\n    readonly op: 'getBookmarkRange';\n    readonly bookmark: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "bookmark"
+          ],
+          "required": [
+            "op",
+            "bookmark"
+          ]
+        }
+      ]
+    },
+    "getBookmarkNames": {
+      "parameters": "{\n    readonly op: 'getBookmarkNames';\n    readonly scope: AutomationSpanRef;\n    readonly includeHidden: boolean;\n    readonly includeAdjacent: boolean;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope",
+            "includeHidden",
+            "includeAdjacent"
+          ],
+          "required": [
+            "op",
+            "scope",
+            "includeHidden",
+            "includeAdjacent"
+          ]
+        }
+      ]
+    },
+    "getBookmarkRangeByName": {
+      "parameters": "{\n    readonly op: 'getBookmarkRangeByName';\n    readonly document: AutomationHandle;\n    readonly name: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "document",
+            "name"
+          ],
+          "required": [
+            "op",
+            "document",
+            "name"
+          ]
+        }
+      ]
+    },
+    "insertBookmark": {
+      "parameters": "{\n    readonly op: 'insertBookmark';\n    readonly span: AutomationSpanRef;\n    readonly name: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "name"
+          ],
+          "required": [
+            "op",
+            "span",
+            "name"
+          ]
+        }
+      ]
+    },
+    "deleteBookmark": {
+      "parameters": "{\n    readonly op: 'deleteBookmark';\n    readonly target: {\n        readonly document: AutomationHandle;\n        readonly name: string;\n    } | {\n        readonly bookmark: AutomationHandle;\n    };\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "target"
+          ],
+          "required": [
+            "op",
+            "target"
+          ]
+        }
+      ]
+    },
+    "getComments": {
+      "parameters": "{\n    readonly op: 'getComments';\n    readonly scope: AutomationSpanRef;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "scope"
+          ]
+        }
+      ]
+    },
+    "getCommentReplies": {
+      "parameters": "{\n    readonly op: 'getCommentReplies';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "getCommentId": {
+      "parameters": "{\n    readonly op: 'getCommentId';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "getCommentAuthor": {
+      "parameters": "{\n    readonly op: 'getCommentAuthor';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "getCommentDate": {
+      "parameters": "{\n    readonly op: 'getCommentDate';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "getCommentText": {
+      "parameters": "{\n    readonly op: 'getCommentText';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "getCommentRange": {
+      "parameters": "{\n    readonly op: 'getCommentRange';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "getCommentResolved": {
+      "parameters": "{\n    readonly op: 'getCommentResolved';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "insertComment": {
+      "parameters": "{\n    readonly op: 'insertComment';\n    readonly span: AutomationSpanRef;\n    readonly text: string;\n    readonly author: string;\n    readonly date?: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "text",
+            "author",
+            "date"
+          ],
+          "required": [
+            "op",
+            "span",
+            "text",
+            "author"
+          ]
+        }
+      ]
+    },
+    "setCommentResolved": {
+      "parameters": "{\n    readonly op: 'setCommentResolved';\n    readonly comment: AutomationHandle;\n    readonly resolved: boolean;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment",
+            "resolved"
+          ],
+          "required": [
+            "op",
+            "comment",
+            "resolved"
+          ]
+        }
+      ]
+    },
+    "replyToComment": {
+      "parameters": "{\n    readonly op: 'replyToComment';\n    readonly comment: AutomationHandle;\n    readonly text: string;\n    readonly author: string;\n    readonly date?: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment",
+            "text",
+            "author",
+            "date"
+          ],
+          "required": [
+            "op",
+            "comment",
+            "text",
+            "author"
+          ]
+        }
+      ]
+    },
+    "deleteComment": {
+      "parameters": "{\n    readonly op: 'deleteComment';\n    readonly comment: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "comment"
+          ],
+          "required": [
+            "op",
+            "comment"
+          ]
+        }
+      ]
+    },
+    "getRevisions": {
+      "parameters": "{\n    readonly op: 'getRevisions';\n    readonly body: AutomationHandle;\n}\n | {\n    readonly op: 'getRevisions';\n    readonly scope: AutomationSpanRef;\n}\n | {\n    readonly op: 'getRevisions';\n    readonly key: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body"
+          ],
+          "required": [
+            "op",
+            "body"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "scope"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "key"
+          ],
+          "required": [
+            "op",
+            "key"
+          ]
+        }
+      ]
+    },
+    "getReviewItemRange": {
+      "parameters": "{\n    readonly op: 'getReviewItemRange';\n    readonly key: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "key"
+          ],
+          "required": [
+            "op",
+            "key"
+          ]
+        }
+      ]
+    },
+    "resolveRevisionBatch": {
+      "parameters": "{\n    readonly op: 'resolveRevisionBatch';\n    readonly body: AutomationHandle;\n    readonly action: 'accept' | 'reject';\n    readonly revisions?: readonly AutomationHandle[];\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body",
+            "action",
+            "revisions"
+          ],
+          "required": [
+            "op",
+            "body",
+            "action"
+          ]
+        }
+      ]
+    },
+    "setRevisionAuthorBatch": {
+      "parameters": "{\n    readonly op: 'setRevisionAuthorBatch';\n    readonly body: AutomationHandle;\n    readonly author: string;\n    readonly date?: string;\n    readonly revisions?: readonly AutomationHandle[];\n    readonly authors?: readonly string[];\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body",
+            "author",
+            "date",
+            "revisions",
+            "authors"
+          ],
+          "required": [
+            "op",
+            "body",
+            "author"
+          ]
+        }
+      ]
+    },
+    "getRevisionType": {
+      "parameters": "{\n    readonly op: 'getRevisionType';\n    readonly revision: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "revision"
+          ],
+          "required": [
+            "op",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "getRevisionAuthor": {
+      "parameters": "{\n    readonly op: 'getRevisionAuthor';\n    readonly revision: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "revision"
+          ],
+          "required": [
+            "op",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "getRevisionDate": {
+      "parameters": "{\n    readonly op: 'getRevisionDate';\n    readonly revision: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "revision"
+          ],
+          "required": [
+            "op",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "getRevisionRange": {
+      "parameters": "{\n    readonly op: 'getRevisionRange';\n    readonly revision: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "revision"
+          ],
+          "required": [
+            "op",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "acceptRevision": {
+      "parameters": "{\n    readonly op: 'acceptRevision';\n    readonly revision: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "revision"
+          ],
+          "required": [
+            "op",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "rejectRevision": {
+      "parameters": "{\n    readonly op: 'rejectRevision';\n    readonly revision: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "revision"
+          ],
+          "required": [
+            "op",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "acceptAllRevisions": {
+      "parameters": "{\n    readonly op: 'acceptAllRevisions';\n    readonly body: AutomationHandle;\n}\n | {\n    readonly op: 'acceptAllRevisions';\n    readonly document: AutomationHandle;\n}\n | {\n    readonly op: 'acceptAllRevisions';\n    readonly scope: AutomationSpanRef;\n}\n | {\n    readonly op: 'acceptAllRevisions';\n    readonly key: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body"
+          ],
+          "required": [
+            "op",
+            "body"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "document"
+          ],
+          "required": [
+            "op",
+            "document"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "scope"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "key"
+          ],
+          "required": [
+            "op",
+            "key"
+          ]
+        }
+      ]
+    },
+    "rejectAllRevisions": {
+      "parameters": "{\n    readonly op: 'rejectAllRevisions';\n    readonly body: AutomationHandle;\n}\n | {\n    readonly op: 'rejectAllRevisions';\n    readonly document: AutomationHandle;\n}\n | {\n    readonly op: 'rejectAllRevisions';\n    readonly scope: AutomationSpanRef;\n}\n | {\n    readonly op: 'rejectAllRevisions';\n    readonly key: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "body"
+          ],
+          "required": [
+            "op",
+            "body"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "document"
+          ],
+          "required": [
+            "op",
+            "document"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "scope"
+          ]
+        },
+        {
+          "fields": [
+            "op",
+            "key"
+          ],
+          "required": [
+            "op",
+            "key"
+          ]
+        }
+      ]
+    },
+    "selectSpan": {
+      "parameters": "{\n    readonly op: 'selectSpan';\n    readonly span: AutomationSpanRef;\n    readonly mode: AutomationSelectionMode;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "span",
+            "mode"
+          ],
+          "required": [
+            "op",
+            "span",
+            "mode"
+          ]
+        }
+      ]
+    },
+    "selectBookmark": {
+      "parameters": "{\n    readonly op: 'selectBookmark';\n    readonly bookmark: AutomationHandle;\n    readonly mode: AutomationSelectionMode;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "bookmark",
+            "mode"
+          ],
+          "required": [
+            "op",
+            "bookmark",
+            "mode"
+          ]
+        }
+      ]
+    },
+    "getContentControls": {
+      "parameters": "{\n    readonly op: 'getContentControls';\n    readonly scope: AutomationContentControlScope;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope"
+          ],
+          "required": [
+            "op",
+            "scope"
+          ]
+        }
+      ]
+    },
+    "getContentControlById": {
+      "parameters": "{\n    readonly op: 'getContentControlById';\n    readonly scope: AutomationContentControlScope;\n    readonly id: number;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope",
+            "id"
+          ],
+          "required": [
+            "op",
+            "scope",
+            "id"
+          ]
+        }
+      ]
+    },
+    "getContentControlsByTag": {
+      "parameters": "{\n    readonly op: 'getContentControlsByTag';\n    readonly scope: AutomationContentControlScope;\n    readonly tag: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope",
+            "tag"
+          ],
+          "required": [
+            "op",
+            "scope",
+            "tag"
+          ]
+        }
+      ]
+    },
+    "getContentControlsByTitle": {
+      "parameters": "{\n    readonly op: 'getContentControlsByTitle';\n    readonly scope: AutomationContentControlScope;\n    readonly title: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "scope",
+            "title"
+          ],
+          "required": [
+            "op",
+            "scope",
+            "title"
+          ]
+        }
+      ]
+    },
+    "getContentControlTag": {
+      "parameters": "{\n    readonly op: 'getContentControlTag';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlTitle": {
+      "parameters": "{\n    readonly op: 'getContentControlTitle';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlFileId": {
+      "parameters": "{\n    readonly op: 'getContentControlFileId';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlSubtype": {
+      "parameters": "{\n    readonly op: 'getContentControlSubtype';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlLock": {
+      "parameters": "{\n    readonly op: 'getContentControlLock';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlIsBound": {
+      "parameters": "{\n    readonly op: 'getContentControlIsBound';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlPlaceholderShown": {
+      "parameters": "{\n    readonly op: 'getContentControlPlaceholderShown';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlTemporary": {
+      "parameters": "{\n    readonly op: 'getContentControlTemporary';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlText": {
+      "parameters": "{\n    readonly op: 'getContentControlText';\n    readonly contentControl: AutomationHandle;\n    readonly projection?: AutomationTextProjection;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl",
+            "projection"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlParagraphs": {
+      "parameters": "{\n    readonly op: 'getContentControlParagraphs';\n    readonly contentControl: AutomationHandle;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "getContentControlRange": {
+      "parameters": "{\n    readonly op: 'getContentControlRange';\n    readonly contentControl: AutomationHandle;\n    readonly location?: AutomationContentControlRangeLocation;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl",
+            "location"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "setContentControlValue": {
+      "parameters": "{\n    readonly op: 'setContentControlValue';\n    readonly contentControl: AutomationHandle;\n    readonly value: AutomationContentControlValue;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl",
+            "value"
+          ],
+          "required": [
+            "op",
+            "contentControl",
+            "value"
+          ]
+        }
+      ]
+    },
+    "setContentControlProperties": {
+      "parameters": "{\n    readonly op: 'setContentControlProperties';\n    readonly cannotEdit?: boolean;\n    readonly cannotDelete?: boolean;\n    readonly contentControl: AutomationHandle;\n    readonly tag?: string | null;\n    readonly title?: string | null;\n    readonly lock?: AutomationContentControlLock;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "cannotEdit",
+            "cannotDelete",
+            "contentControl",
+            "tag",
+            "title",
+            "lock"
+          ],
+          "required": [
+            "op",
+            "contentControl"
+          ]
+        }
+      ]
+    },
+    "deleteContentControl": {
+      "parameters": "{\n    readonly op: 'deleteContentControl';\n    readonly contentControl: AutomationHandle;\n    readonly keepContent: boolean;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl",
+            "keepContent"
+          ],
+          "required": [
+            "op",
+            "contentControl",
+            "keepContent"
+          ]
+        }
+      ]
+    },
+    "insertContentControlText": {
+      "parameters": "{\n    readonly op: 'insertContentControlText';\n    readonly contentControl: AutomationHandle;\n    readonly text: string;\n    readonly at: 'replace' | 'start' | 'end';\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "contentControl",
+            "text",
+            "at"
+          ],
+          "required": [
+            "op",
+            "contentControl",
+            "text",
+            "at"
+          ]
+        }
+      ]
+    },
+    "insertContentControl": {
+      "parameters": "{\n    readonly op: 'insertContentControl';\n    readonly returnHandle?: boolean;\n    readonly span: AutomationSpanRef;\n    readonly subtype: AutomationContentControlSubtype;\n    readonly tag?: string;\n    readonly title?: string;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "returnHandle",
+            "span",
+            "subtype",
+            "tag",
+            "title"
+          ],
+          "required": [
+            "op",
+            "span",
+            "subtype"
+          ]
+        }
+      ]
+    },
+    "insertCustomNode": {
+      "parameters": "{\n    readonly op: 'insertCustomNode';\n    readonly at?: AutomationPoint;\n    readonly span?: AutomationSpanRef;\n    readonly tag: string;\n    readonly text: string;\n    readonly title?: string;\n    readonly lock?: AutomationContentControlLock;\n    readonly payload?: AutomationCustomNodePayload;\n}",
+      "variants": [
+        {
+          "fields": [
+            "op",
+            "at",
+            "span",
+            "tag",
+            "text",
+            "title",
+            "lock",
+            "payload"
+          ],
+          "required": [
+            "op",
+            "tag",
+            "text"
+          ]
+        }
+      ]
+    }
+  },
+  "nativeCommands": {
+    "insertText": {
+      "parameters": "insertText: {\n        target: DocTarget;\n        text: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "text"
+      ],
+      "required": [
+        "type",
+        "target",
+        "text"
+      ]
+    },
+    "replaceText": {
+      "parameters": "replaceText: {\n        target: DocTarget;\n        text: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "text"
+      ],
+      "required": [
+        "type",
+        "target",
+        "text"
+      ]
+    },
+    "deleteText": {
+      "parameters": "deleteText: {\n        target: DocTarget;\n    };",
+      "fields": [
+        "type",
+        "target"
+      ],
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "applyFormatting": {
+      "parameters": "applyFormatting: {\n        target: DocTarget;\n        marks: RunFormatting;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "marks"
+      ],
+      "required": [
+        "type",
+        "target",
+        "marks"
+      ]
+    },
+    "setParagraphStyle": {
+      "parameters": "setParagraphStyle: {\n        target: DocTarget;\n        styleId: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "styleId"
+      ],
+      "required": [
+        "type",
+        "target",
+        "styleId"
+      ]
+    },
+    "insertTable": {
+      "parameters": "insertTable: {\n        target: DocTarget;\n        rows: number;\n        cols: number;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "rows",
+        "cols"
+      ],
+      "required": [
+        "type",
+        "target",
+        "rows",
+        "cols"
+      ]
+    },
+    "insertImage": {
+      "parameters": "insertImage: {\n        data: Uint8Array;\n        mime: SupportedImageMime;\n        widthPoints: number;\n        heightPoints: number;\n        expectedPackageRevision?: number;\n        title?: string;\n        description?: string;\n        hyperlink?: string;\n    };",
+      "fields": [
+        "type",
+        "data",
+        "mime",
+        "widthPoints",
+        "heightPoints",
+        "expectedPackageRevision",
+        "title",
+        "description",
+        "hyperlink"
+      ],
+      "required": [
+        "type",
+        "data",
+        "mime",
+        "widthPoints",
+        "heightPoints"
+      ]
+    },
+    "insertHyperlink": {
+      "parameters": "insertHyperlink: {\n        target: DocTarget;\n        href: string;\n        text?: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "href",
+        "text"
+      ],
+      "required": [
+        "type",
+        "target",
+        "href"
+      ]
+    },
+    "removeHyperlink": {
+      "parameters": "removeHyperlink: {\n        target: DocTarget;\n    };",
+      "fields": [
+        "type",
+        "target"
+      ],
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "insertBreak": {
+      "parameters": "insertBreak: {\n        target: DocTarget;\n        kind: 'page' | 'column' | 'line' | 'section' | 'sectionContinuous';\n    };",
+      "fields": [
+        "type",
+        "target",
+        "kind"
+      ],
+      "required": [
+        "type",
+        "target",
+        "kind"
+      ]
+    },
+    "adjustIndent": {
+      "parameters": "adjustIndent: {\n        target: DocTarget;\n        direction: 'increase' | 'decrease';\n    };",
+      "fields": [
+        "type",
+        "target",
+        "direction"
+      ],
+      "required": [
+        "type",
+        "target",
+        "direction"
+      ]
+    },
+    "toggleList": {
+      "parameters": "toggleList: {\n        kind: 'bullet' | 'ordered';\n    };",
+      "fields": [
+        "type",
+        "kind"
+      ],
+      "required": [
+        "type",
+        "kind"
+      ]
+    },
+    "splitParagraph": {
+      "parameters": "splitParagraph: {\n        target: DocTarget;\n    };",
+      "fields": [
+        "type",
+        "target"
+      ],
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "mergeParagraphs": {
+      "parameters": "mergeParagraphs: {\n        target: DocTarget;\n    };",
+      "fields": [
+        "type",
+        "target"
+      ],
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "setVariable": {
+      "parameters": "setVariable: {\n        name: string;\n        value: string;\n    };",
+      "fields": [
+        "type",
+        "name",
+        "value"
+      ],
+      "required": [
+        "type",
+        "name",
+        "value"
+      ]
+    },
+    "applyVariables": {
+      "parameters": "applyVariables: {\n        values: Record<string, string>;\n    };",
+      "fields": [
+        "type",
+        "values"
+      ],
+      "required": [
+        "type",
+        "values"
+      ]
+    },
+    "proposeReplacement": {
+      "parameters": "proposeReplacement: {\n        target: DocTarget;\n        replaceWith: string;\n        author: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "replaceWith",
+        "author"
+      ],
+      "required": [
+        "type",
+        "target",
+        "replaceWith",
+        "author"
+      ]
+    },
+    "proposeInsertion": {
+      "parameters": "proposeInsertion: {\n        target: DocTarget;\n        text: string;\n        author: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "text",
+        "author"
+      ],
+      "required": [
+        "type",
+        "target",
+        "text",
+        "author"
+      ]
+    },
+    "proposeDeletion": {
+      "parameters": "proposeDeletion: {\n        target: DocTarget;\n        author: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "author"
+      ],
+      "required": [
+        "type",
+        "target",
+        "author"
+      ]
+    },
+    "addComment": {
+      "parameters": "addComment: {\n        target: DocTarget;\n        text: string;\n        author: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "text",
+        "author"
+      ],
+      "required": [
+        "type",
+        "target",
+        "text",
+        "author"
+      ]
+    },
+    "replyComment": {
+      "parameters": "replyComment: {\n        commentId: string;\n        text: string;\n        author: string;\n    };",
+      "fields": [
+        "type",
+        "commentId",
+        "text",
+        "author"
+      ],
+      "required": [
+        "type",
+        "commentId",
+        "text",
+        "author"
+      ]
+    },
+    "resolveComment": {
+      "parameters": "resolveComment: {\n        commentId: string;\n    };",
+      "fields": [
+        "type",
+        "commentId"
+      ],
+      "required": [
+        "type",
+        "commentId"
+      ]
+    },
+    "acceptRevision": {
+      "parameters": "acceptRevision: {\n        id: number;\n        part?: 'body' | 'footnote' | 'endnote';\n        noteId?: number;\n    };",
+      "fields": [
+        "type",
+        "id",
+        "part",
+        "noteId"
+      ],
+      "required": [
+        "type",
+        "id"
+      ]
+    },
+    "rejectRevision": {
+      "parameters": "rejectRevision: {\n        id: number;\n        part?: 'body' | 'footnote' | 'endnote';\n        noteId?: number;\n    };",
+      "fields": [
+        "type",
+        "id",
+        "part",
+        "noteId"
+      ],
+      "required": [
+        "type",
+        "id"
+      ]
+    },
+    "acceptAllRevisions": {
+      "parameters": "acceptAllRevisions: Record<never, never>;"
+    },
+    "rejectAllRevisions": {
+      "parameters": "rejectAllRevisions: Record<never, never>;"
+    },
+    "insertContentControl": {
+      "parameters": "insertContentControl: {\n        target: DocTarget;\n        subtype: InsertableContentControlType;\n        tag?: string;\n        title?: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "subtype",
+        "tag",
+        "title"
+      ],
+      "required": [
+        "type",
+        "target",
+        "subtype"
+      ]
+    },
+    "setContentControlValue": {
+      "parameters": "setContentControlValue: {\n        target: DocTarget;\n        value: string;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "value"
+      ],
+      "required": [
+        "type",
+        "target",
+        "value"
+      ]
+    },
+    "removeContentControl": {
+      "parameters": "removeContentControl: {\n        target: DocTarget;\n    };",
+      "fields": [
+        "type",
+        "target"
+      ],
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "addRepeatingSectionItem": {
+      "parameters": "addRepeatingSectionItem: {\n        target: DocTarget;\n        index?: number;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "index"
+      ],
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "removeRepeatingSectionItem": {
+      "parameters": "removeRepeatingSectionItem: {\n        target: DocTarget;\n        index: number;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "index"
+      ],
+      "required": [
+        "type",
+        "target",
+        "index"
+      ]
+    },
+    "toggleDocumentProtection": {
+      "parameters": "toggleDocumentProtection: Record<never, never>;"
+    },
+    "resolveAllReviewChanges": {
+      "parameters": "resolveAllReviewChanges: ResolveReviewChangesOptions;"
+    },
+    "setReviewChangesAuthor": {
+      "parameters": "setReviewChangesAuthor: SetReviewChangesAuthorOptions;"
+    },
+    "toggleMark": {
+      "parameters": "toggleMark: {\n        mark: string;\n    };",
+      "fields": [
+        "type",
+        "mark"
+      ],
+      "required": [
+        "type",
+        "mark"
+      ]
+    },
+    "setMarkAttr": {
+      "parameters": "setMarkAttr: {\n        mark: string;\n        attr: string;\n        value: unknown;\n    };",
+      "fields": [
+        "type",
+        "mark",
+        "attr",
+        "value"
+      ],
+      "required": [
+        "type",
+        "mark",
+        "attr",
+        "value"
+      ]
+    },
+    "clearFormatting": {
+      "parameters": "clearFormatting: Record<never, never>;"
+    },
+    "setAlignment": {
+      "parameters": "setAlignment: {\n        align: 'left' | 'center' | 'right' | 'justify';\n    };",
+      "fields": [
+        "type",
+        "align"
+      ],
+      "required": [
+        "type",
+        "align"
+      ]
+    },
+    "setParagraphDirection": {
+      "parameters": "setParagraphDirection: {\n        direction: 'ltr' | 'rtl';\n    };",
+      "fields": [
+        "type",
+        "direction"
+      ],
+      "required": [
+        "type",
+        "direction"
+      ]
+    },
+    "setLineSpacing": {
+      "parameters": "setLineSpacing: {\n        rule: 'multiple' | 'exact' | 'atLeast';\n        value: number;\n    };",
+      "fields": [
+        "type",
+        "rule",
+        "value"
+      ],
+      "required": [
+        "type",
+        "rule",
+        "value"
+      ]
+    },
+    "setParagraphSpacing": {
+      "parameters": "setParagraphSpacing: {\n        beforePt?: number | null;\n        afterPt?: number | null;\n    };",
+      "fields": [
+        "type",
+        "beforePt",
+        "afterPt"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "setIndent": {
+      "parameters": "setIndent: {\n        left?: number | null;\n        right?: number | null;\n        firstLine?: number | null;\n    };",
+      "fields": [
+        "type",
+        "left",
+        "right",
+        "firstLine"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "setParagraphFormat": {
+      "parameters": "setParagraphFormat: ParagraphFormatCommand;"
+    },
+    "insertRow": {
+      "parameters": "insertRow: {\n        where: 'above' | 'below';\n        target?: TableRowOccurrenceTarget;\n    };",
+      "fields": [
+        "type",
+        "where",
+        "target"
+      ],
+      "required": [
+        "type",
+        "where"
+      ]
+    },
+    "insertColumn": {
+      "parameters": "insertColumn: {\n        where: 'left' | 'right';\n        target?: TableColumnOccurrenceTarget;\n    };",
+      "fields": [
+        "type",
+        "where",
+        "target"
+      ],
+      "required": [
+        "type",
+        "where"
+      ]
+    },
+    "deleteRow": {
+      "parameters": "deleteRow: {\n        target?: TableRowOccurrenceTarget;\n    };",
+      "fields": [
+        "type",
+        "target"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "deleteColumn": {
+      "parameters": "deleteColumn: {\n        target?: TableColumnOccurrenceTarget;\n    };",
+      "fields": [
+        "type",
+        "target"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "deleteTable": {
+      "parameters": "deleteTable: Record<never, never>;"
+    },
+    "mergeCells": {
+      "parameters": "mergeCells: Record<never, never>;"
+    },
+    "splitCell": {
+      "parameters": "splitCell: {\n        rows: number;\n        cols: number;\n    };",
+      "fields": [
+        "type",
+        "rows",
+        "cols"
+      ],
+      "required": [
+        "type",
+        "rows",
+        "cols"
+      ]
+    },
+    "setCellFill": {
+      "parameters": "setCellFill: {\n        color: ColorValue | null;\n    };",
+      "fields": [
+        "type",
+        "color"
+      ],
+      "required": [
+        "type",
+        "color"
+      ]
+    },
+    "setTableCellVerticalAlignment": {
+      "parameters": "setTableCellVerticalAlignment: {\n        alignment: TableCellVerticalAlignment;\n    };",
+      "fields": [
+        "type",
+        "alignment"
+      ],
+      "required": [
+        "type",
+        "alignment"
+      ]
+    },
+    "toggleHeaderRow": {
+      "parameters": "toggleHeaderRow: Record<never, never>;"
+    },
+    "setTableBorders": {
+      "parameters": "setTableBorders: {\n        scope: 'none';\n        target: TableBorderEdgeTarget;\n    } | {\n        scope: TableBorderEdgeTarget;\n        spec: TableBorderSpec;\n    };",
+      "fields": [
+        "type",
+        "scope",
+        "target"
+      ],
+      "required": [
+        "type",
+        "scope",
+        "target"
+      ]
+    },
+    "commitTableColumnDividerResize": {
+      "parameters": "commitTableColumnDividerResize: {\n        target: TableColumnDividerResizeTarget;\n        leftWidthTwips: number;\n        rightWidthTwips: number;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "leftWidthTwips",
+        "rightWidthTwips"
+      ],
+      "required": [
+        "type",
+        "target",
+        "leftWidthTwips",
+        "rightWidthTwips"
+      ]
+    },
+    "commitTableRightEdgeResize": {
+      "parameters": "commitTableRightEdgeResize: {\n        target: TableRightEdgeResizeTarget;\n        columnWidthTwips: number;\n        tableWidthTwips: number;\n    };",
+      "fields": [
+        "type",
+        "target",
+        "columnWidthTwips",
+        "tableWidthTwips"
+      ],
+      "required": [
+        "type",
+        "target",
+        "columnWidthTwips",
+        "tableWidthTwips"
+      ]
+    },
+    "setTableProperties": {
+      "parameters": "setTableProperties: {\n        width?: number | null;\n        widthType?: string | null;\n        justification?: 'left' | 'center' | 'right' | null;\n    };",
+      "fields": [
+        "type",
+        "width",
+        "widthType",
+        "justification"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "setPageSetup": {
+      "parameters": "setPageSetup: {\n        pageWidth?: number;\n        pageHeight?: number;\n        marginTop?: number;\n        marginRight?: number;\n        marginBottom?: number;\n        marginLeft?: number;\n        orientation?: 'portrait' | 'landscape';\n        scope?: 'document' | 'section';\n    };",
+      "fields": [
+        "type",
+        "pageWidth",
+        "pageHeight",
+        "marginTop",
+        "marginRight",
+        "marginBottom",
+        "marginLeft",
+        "orientation",
+        "scope"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "removeTabMark": {
+      "parameters": "removeTabMark: {\n        positionTwips: number;\n    };",
+      "fields": [
+        "type",
+        "positionTwips"
+      ],
+      "required": [
+        "type",
+        "positionTwips"
+      ]
+    },
+    "replaceAllMatches": {
+      "parameters": "replaceAllMatches: {\n        query: string;\n        text: string;\n        matchCase?: boolean;\n        wholeWord?: boolean;\n    };",
+      "fields": [
+        "type",
+        "query",
+        "text",
+        "matchCase",
+        "wholeWord"
+      ],
+      "required": [
+        "type",
+        "query",
+        "text"
+      ]
+    },
+    "setImageWrapType": {
+      "parameters": "setImageWrapType: {\n        drawingNodeId?: string;\n        expectedPackageRevision?: number;\n        target: 'inline' | 'square' | 'squareLeft' | 'squareRight' | 'tight' | 'through' | 'topAndBottom' | 'behind' | 'inFront';\n        initialPositionEmu?: {\n            horizontalEmu: number;\n            verticalEmu: number;\n        };\n    };",
+      "fields": [
+        "type",
+        "drawingNodeId",
+        "expectedPackageRevision",
+        "target",
+        "initialPositionEmu"
+      ],
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "transformImage": {
+      "parameters": "transformImage: {\n        drawingNodeId?: string;\n        expectedPackageRevision?: number;\n        action: 'rotateCW' | 'rotateCCW' | 'flipH' | 'flipV';\n    };",
+      "fields": [
+        "type",
+        "drawingNodeId",
+        "expectedPackageRevision",
+        "action"
+      ],
+      "required": [
+        "type",
+        "action"
+      ]
+    },
+    "setImagePosition": {
+      "parameters": "setImagePosition: {\n        drawingNodeId?: string;\n        expectedPackageRevision?: number;\n        horizontalEmu?: number;\n        verticalEmu?: number;\n        relativeToH?: string;\n        relativeToV?: string;\n    };",
+      "fields": [
+        "type",
+        "drawingNodeId",
+        "expectedPackageRevision",
+        "horizontalEmu",
+        "verticalEmu",
+        "relativeToH",
+        "relativeToV"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "setImageProperties": {
+      "parameters": "setImageProperties: {\n        drawingNodeId?: string;\n        expectedPackageRevision?: number;\n        selectionParagraphId?: string;\n        selectionOffset?: number;\n        widthEmu?: number;\n        heightEmu?: number;\n        alt?: string;\n        title?: string;\n        description?: string;\n        hyperlink?: string | null;\n        crop?: ImageCropPercent;\n        resetToNaturalSize?: boolean;\n        wrap?: ImageWrapTarget;\n        horizontalEmu?: number;\n        verticalEmu?: number;\n        relativeToH?: string;\n        relativeToV?: string;\n        borderWidthEmu?: number;\n        borderColor?: ColorValue;\n    };",
+      "fields": [
+        "type",
+        "drawingNodeId",
+        "expectedPackageRevision",
+        "selectionParagraphId",
+        "selectionOffset",
+        "widthEmu",
+        "heightEmu",
+        "alt",
+        "title",
+        "description",
+        "hyperlink",
+        "crop",
+        "resetToNaturalSize",
+        "wrap",
+        "horizontalEmu",
+        "verticalEmu",
+        "relativeToH",
+        "relativeToV",
+        "borderWidthEmu",
+        "borderColor"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "insertTextBox": {
+      "parameters": "insertTextBox: Record<never, never>;"
+    },
+    "replaceImage": {
+      "parameters": "replaceImage: {\n        data: Uint8Array;\n        mime?: SupportedImageMime;\n        drawingNodeId?: string;\n        expectedPackageRevision?: number;\n    };",
+      "fields": [
+        "type",
+        "data",
+        "mime",
+        "drawingNodeId",
+        "expectedPackageRevision"
+      ],
+      "required": [
+        "type",
+        "data"
+      ]
+    },
+    "deleteImage": {
+      "parameters": "deleteImage: {\n        drawingNodeId?: string;\n        expectedPackageRevision?: number;\n    };",
+      "fields": [
+        "type",
+        "drawingNodeId",
+        "expectedPackageRevision"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "setWatermark": {
+      "parameters": "setWatermark: {\n        watermark: Watermark | null;\n    };",
+      "fields": [
+        "type",
+        "watermark"
+      ],
+      "required": [
+        "type",
+        "watermark"
+      ]
+    },
+    "insertToc": {
+      "parameters": "insertToc: Record<never, never>;"
+    },
+    "refreshToc": {
+      "parameters": "refreshToc: {\n        tocId?: string;\n        mode?: 'entire' | 'pageNumbers';\n    };",
+      "fields": [
+        "type",
+        "tocId",
+        "mode"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "removeHeaderFooter": {
+      "parameters": "removeHeaderFooter: HeaderFooterSlotArgs;"
+    },
+    "linkHeaderFooterToPrevious": {
+      "parameters": "linkHeaderFooterToPrevious: HeaderFooterSlotArgs;"
+    },
+    "unlinkHeaderFooterFromPrevious": {
+      "parameters": "unlinkHeaderFooterFromPrevious: HeaderFooterSlotArgs;"
+    },
+    "setHeaderFooterOptions": {
+      "parameters": "setHeaderFooterOptions: {\n        sectionIndex?: number;\n        titlePage?: boolean;\n        evenAndOddHeaders?: boolean;\n        headerDistanceTwips?: number;\n        footerDistanceTwips?: number;\n    };",
+      "fields": [
+        "type",
+        "sectionIndex",
+        "titlePage",
+        "evenAndOddHeaders",
+        "headerDistanceTwips",
+        "footerDistanceTwips"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "insertPageField": {
+      "parameters": "insertPageField: {\n        field: 'PAGE' | 'NUMPAGES' | 'SECTIONPAGES' | 'PAGE_X_OF_Y';\n    };",
+      "fields": [
+        "type",
+        "field"
+      ],
+      "required": [
+        "type",
+        "field"
+      ]
+    },
+    "insertNote": {
+      "parameters": "insertNote: {\n        noteKind: NoteKind;\n    };",
+      "fields": [
+        "type",
+        "noteKind"
+      ],
+      "required": [
+        "type",
+        "noteKind"
+      ]
+    },
+    "deleteNote": {
+      "parameters": "deleteNote: {\n        noteKind: NoteKind;\n        noteId: number;\n    };",
+      "fields": [
+        "type",
+        "noteKind",
+        "noteId"
+      ],
+      "required": [
+        "type",
+        "noteKind",
+        "noteId"
+      ]
+    },
+    "convertNote": {
+      "parameters": "convertNote: {\n        fromKind: NoteKind;\n        noteId: number;\n    };",
+      "fields": [
+        "type",
+        "fromKind",
+        "noteId"
+      ],
+      "required": [
+        "type",
+        "fromKind",
+        "noteId"
+      ]
+    },
+    "convertAllNotes": {
+      "parameters": "convertAllNotes: {\n        fromKind: NoteKind;\n    };",
+      "fields": [
+        "type",
+        "fromKind"
+      ],
+      "required": [
+        "type",
+        "fromKind"
+      ]
+    },
+    "setNoteProperties": {
+      "parameters": "setNoteProperties: {\n        scope?: 'document' | 'section';\n        sectionIndex?: number;\n        footnote?: {\n            numFmt?: string;\n            numRestart?: string;\n            position?: string;\n            numStart?: number;\n        };\n        endnote?: {\n            numFmt?: string;\n            numRestart?: string;\n            position?: string;\n            numStart?: number;\n        };\n    };",
+      "fields": [
+        "type",
+        "scope",
+        "sectionIndex",
+        "footnote",
+        "endnote"
+      ],
+      "required": [
+        "type"
+      ]
+    },
+    "insertBookmark": {
+      "parameters": "insertBookmark: {\n        name: string;\n    };",
+      "fields": [
+        "type",
+        "name"
+      ],
+      "required": [
+        "type",
+        "name"
+      ]
+    },
+    "deleteBookmark": {
+      "parameters": "deleteBookmark: {\n        name: string;\n    };",
+      "fields": [
+        "type",
+        "name"
+      ],
+      "required": [
+        "type",
+        "name"
+      ]
+    },
+    "keepFirstBookmark": {
+      "parameters": "keepFirstBookmark: {\n        name: string;\n    };",
+      "fields": [
+        "type",
+        "name"
+      ],
+      "required": [
+        "type",
+        "name"
+      ]
+    }
+  },
+  "manualOnly": [
+    "undo",
+    "redo",
+    "selectAll",
+    "setSelection",
+    "cut",
+    "copy",
+    "paste",
+    "setEditingMode",
+    "toggleReviewPane",
+    "openRevisionMarkupDialog",
+    "toggleParagraphMarks",
+    "navigateReviewChange",
+    "setReviewDisplayMode",
+    "editHeaderFooter",
+    "exitHeaderFooter",
+    "editNote",
+    "exitNote",
+    "captureFormatting",
+    "applyFormatPainter",
+    "cancelFormatPainter",
+    "editTextFormField",
+    "pasteWithoutFormatting",
+    "copyFormatting",
+    "pasteFormatting",
+    "selectTableRegion",
+    "goToBookmark",
+    "toggleBookmarks",
+    "openGoTo",
+    "replaceMatch"
+  ]
+}

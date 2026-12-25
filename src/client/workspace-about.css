@@ -1,0 +1,15 @@
+.workspace-about span, .about-cloustra h2 { text-autospace:ideograph-alpha; }
+.setup-dialog.about-cloustra { width:min(368px,calc(100vw - 28px)); padding:20px; }
+.about-cloustra > header { gap:8px; margin-bottom:16px; }
+.about-cloustra h2 { font-size:18px; }
+.about-release { display:flex; align-items:center; gap:14px; color:var(--muted); font-size:14px; }
+.about-version { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px; }
+.about-version strong { color:var(--ink); font-size:21px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.about-version span { padding:3px 7px; border-radius:6px; color:var(--accent); background:var(--accent-soft); font-size:13px; }
+.about-actions { display:grid; gap:10px; margin-top:20px; }
+.about-actions .button { width:100%; min-height:44px; font-size:14px; font-weight:500; }
+.about-actions .button:not(.primary, .danger) { color:var(--ink); }
+.about-actions .button.danger { color:var(--danger); }
+.about-actions > p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+.about-cloustra > p { margin:14px 0 0; color:var(--muted); font-size:14px; line-height:1.5; }
+.about-cloustra > [role=alert] { color:var(--danger); }

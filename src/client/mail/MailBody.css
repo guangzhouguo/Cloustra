@@ -1,0 +1,36 @@
+/* Included only in the isolated mail document. */
+body {
+ margin: 0 auto;
+ max-width: 76ch;
+ padding: 12px;
+ color: #202833;
+ font: 15px/1.65 system-ui, sans-serif;
+ overflow-wrap: anywhere;
+}
+body > :first-child { margin-top: 0; }
+p, ul, ol, blockquote, pre { margin-block: 0.75em; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.35; margin-block: 1em 0.5em; }
+h1 { font-size: 1.55em; }
+h2 { font-size: 1.35em; }
+a[href] { color: #1757b6; text-decoration: underline; text-underline-offset: 0.15em; }
+a.mail-image {
+ display: inline-block;
+ padding: 4px 8px;
+ margin-block: 4px;
+ border: 1px solid #d3dfea;
+ border-radius: 6px;
+ background: #f4f8fd;
+ font-size: 0.9em;
+}
+img { max-width: 100%; height: auto; vertical-align: middle; }
+table { border-collapse: collapse; max-width: 100%; }
+td, th { padding: 5px 8px; vertical-align: top; }
+table:has(th) > :is(thead, tbody, tfoot) > tr > :is(td, th) { border: 1px solid #dce2ec; }
+th { background: #f4f6fa; text-align: start; }
+pre { white-space: pre-wrap; font-size: 0.9em; }
+blockquote { border-left: 3px solid #dce2ec; padding-left: 14px; margin-inline: 0; }
+hr { border: 0; border-top: 1px solid #dce2ec; }
+@media (max-width: 480px) {
+ body { padding: 8px; font-size: 16px; }
+ td, th { padding: 4px; }
+}

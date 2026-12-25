@@ -1,0 +1,9 @@
+import {z} from 'zod';import {SessionToolError} from '../session-mcp/service.js';import type {LoginHandoffService} from './login-handoff.js';
+const schemas={cloustra_browser_request_login:z.object({requestId:z.string().uuid(),provider:z.literal('github'),sessionId:z.string().uuid().optional()}).strict(),cloustra_browser_login_status:z.object({id:z.string().uuid()}).strict()};
+export const loginHandoffTools=Object.entries(schemas).map(([name,schema])=>({name,inputSchema:z.toJSONSchema(schema),description:name.endsWith('_status')?'Read metadata of a host daily-profile login handoff. Only done means the host independently verified GitHub login. Wait without reading login pages or handling credentials. A lost/cancelled request is not success.':'Request owner-authorized GitHub login in the selected HOST Cloustra daily browser profile. A human takes it from 后台网页, logs in natively and explicitly completes. This is not the isolated task profile and does not migrate live DOM/forms. Reuse requestId on uncertain creation, wait via cloustra_browser_login_status, never read credentials or solve verification. Optional real App Session association.',annotations:{readOnlyHint:name.endsWith('_status'),destructiveHint:false,idempotentHint:true,openWorldHint:true}}));
+export const isLoginHandoffTool=(name:string)=>Object.hasOwn(schemas,name);
+export async function callLoginHandoffTool(service:LoginHandoffService,name:string,args:unknown,assertSession:(id:string)=>void){try{
+ if(name==='cloustra_browser_request_login'){const input=schemas.cloustra_browser_request_login.parse(args);if(input.sessionId)assertSession(input.sessionId);return await service.request(input);}
+ if(name==='cloustra_browser_login_status')return service.status(schemas.cloustra_browser_login_status.parse(args).id);
+ throw Error();
+}catch(error){throw new SessionToolError(error instanceof Error&&'status'in error?error.message:'主机登录交接未完成，请查询原请求状态后重试。');}}

@@ -1,0 +1,11 @@
+import {FixtureToolWindows} from './tool-window-provider';
+import {ThemeProvider} from '../../src/client/ThemeToggle';
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {setToken} from '../../src/client/api';
+import {CodexServerWorkspace} from '../../src/client/agent-workbench/CodexServerWorkspace';
+import '../../src/client/styles.css';
+import '../../src/client/mobile.css';
+import '../../src/client/compact-composer.css';
+setToken('fixture');
+createRoot(document.getElementById('root')!).render(<ThemeProvider><FixtureToolWindows><div className="workspace-shell" style={{gridTemplateColumns:"minmax(0,1fr)"}}><CodexServerWorkspace/></div></FixtureToolWindows></ThemeProvider>);

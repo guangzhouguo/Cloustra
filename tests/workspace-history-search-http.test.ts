@@ -1,0 +1,23 @@
+import {afterEach,expect,it} from 'vitest';
+import {createServer} from 'node:http';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {Store} from '../src/server/store';
+import {WorkspaceStore} from '../src/server/agent-workspace';
+import {CodexAdapter} from '../src/server/adapters/codex';
+import {createApp} from '../src/server/app';
+import {matchRemoteCall} from '../src/shared/remote/registry';
+import {isAllowedPublicRequest} from '../src/server/public-policy';
+const cleanup:Array<()=>Promise<void>>=[];afterEach(async()=>{for(const close of cleanup.splice(0))await close();});
+it('serves exact-session text search equally over HTTP and direct, with validation and revocation checks',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'workspace-search-')),store=new Store(join(root,'state.sqlite')),workspace=new WorkspaceStore(join(root,'workspace.sqlite')),native=randomUUID();const p=workspace.createProjectDraft(randomUUID(),'search',[root]);workspace.publishProject(p.id);const s=workspace.createSessionDraft(randomUUID(),p.id,'original',root);workspace.publishSession(s.id);workspace.bindSession(s.id,native);
+ let gate:Promise<void>|undefined,entered=()=>{};
+ const adapter={read:async()=>{throw Error('unused');},searchHistoryPage:async(id:string)=>{entered();if(gate)await gate;return {threadId:id,hits:[{itemId:'old',turnId:'turn',role:'assistant',kind:'agentMessage',timestamp:null,snippet:'old needle',before:'original-page'}],nextCursor:null,scanned:200,partial:false};}} as unknown as CodexAdapter;
+ const app=createApp({store,workspace,adapter,projectRoot:root,dataDir:root,credentialConfigured:false,token:'fixture-token',runtime:{send:async()=>{throw Error('search must never execute');},stop:async()=>{},close:async()=>{}}});const server=createServer(app);await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));cleanup.push(async()=>{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));workspace.close();store.close();rmSync(root,{recursive:true,force:true});});
+ const path=`/api/workspace/sessions/${s.id}/search?query=needle`,response=await fetch(`http://127.0.0.1:${(server.address() as {port:number}).port}`+path);expect(response.status).toBe(200);const result=await response.json();expect(result).toMatchObject({sessionId:s.id,nativeThreadId:native,source:'native',hits:[{itemId:'old',before:'original-page'}]});expect(isAllowedPublicRequest('GET',path.split('?')[0])).toBe(true);
+ let revoked=false;const context={accessMode:'public' as const,csrfToken:'fixture-token',signal:new AbortController().signal,assertAuthorized(){if(revoked)throw Object.assign(Error('revoked'),{status:403});}};const call=matchRemoteCall('GET',path)!;expect((await app.locals.executeRemote(call,context)).body).toEqual(result);
+ expect((await fetch(`http://127.0.0.1:${(server.address() as {port:number}).port}`+path+'&limit=201')).status).toBe(400);
+ let release=()=>{};gate=new Promise<void>(r=>{release=r;});let started=()=>{};const waiting=new Promise<void>(r=>{started=r;});entered=started;const inflight=app.locals.executeRemote(call,context);await waiting;revoked=true;release();expect((await inflight).status).toBe(403);
+});

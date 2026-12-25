@@ -1,0 +1,2 @@
+import {test,expect} from 'vitest';import {spawnSync} from 'node:child_process';
+test('native assessment policy and source-separated summary contracts',()=>{const r=spawnSync(process.execPath,['--test','tests/code-assessment/criteria.test.mjs','tests/code-assessment/summary.test.mjs','tests/code-assessment/feedback.test.mjs','tests/code-assessment/preflight.test.mjs'],{encoding:'utf8',timeout:15000});expect(r.status,r.stdout+r.stderr).toBe(0);});

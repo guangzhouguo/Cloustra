@@ -1,0 +1,21 @@
+<resources>
+    <style name="CloustraPlatform" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <bool name="workspace_light_bars">true</bool>
+    <color name="workspace_canvas">#f5f6f8</color>
+    <color name="workspace_surface">#ffffff</color>
+    <color name="workspace_inset">#f0f2f5</color>
+    <color name="workspace_ink">#20242c</color>
+    <color name="workspace_muted">#5d6773</color>
+    <color name="workspace_line">#dce1e7</color>
+    <color name="workspace_accent">#205dcd</color>
+    <color name="workspace_solid">#205dcd</color>
+    <color name="workspace_selection">#e8effc</color>
+    <color name="workspace_positive">#247453</color>
+    <color name="workspace_positive_soft">#e4f2e9</color>
+    <color name="workspace_attention">#8a601a</color>
+    <color name="workspace_attention_soft">#f8eedb</color>
+    <color name="workspace_danger">#ac413c</color>
+    <color name="workspace_danger_soft">#fbece9</color>
+    <color name="workspace_violet">#6e559e</color>
+    <color name="workspace_violet_soft">#efeaf8</color>
+</resources>

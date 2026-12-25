@@ -1,0 +1,4 @@
+<resources>
+    <string name="phone_tap_description">云舱可在你选定的应用中确认后点一次。你点「备份 QQ 聊天记录」时，云舱会在 QQ 里依次打开电脑备份，授权和聊天选择由你确认。</string>
+    <string name="phone_assistant_shortcut">手机助手</string>
+</resources>

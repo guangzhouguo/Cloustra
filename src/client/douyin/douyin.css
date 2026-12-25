@@ -1,0 +1,12 @@
+.douyin-app { display:flex; flex-direction:column; height:100%; min-height:0; background:var(--white); color:var(--ink); }
+.douyin-app > .chrome-browser { flex:1; min-height:0; }
+.douyin-bar { display:flex; flex:none; align-items:center; gap:16px; padding:6px 14px; border-bottom:1px solid var(--line); }
+.douyin-bar h1 { margin:0; font-size:1rem; font-weight:650; }
+.douyin-bar button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 10px; color:var(--ink); background:transparent; border:0; border-radius:8px; cursor:pointer; }
+.douyin-bar button:hover { background:var(--raised); }
+.douyin-bar button:focus-visible { outline:2px solid var(--accent); }
+.douyin-back svg { transform:rotate(180deg); }
+.douyin-refresh { margin-left:auto; }
+.douyin-notice { margin:0; padding:10px 16px; background:var(--raised); }
+.douyin-notice a { color:var(--accent); }
+.android-workspace .douyin-bar h1,.android-workspace .douyin-back { display:none; }

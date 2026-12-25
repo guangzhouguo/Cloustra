@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "云舱 Cloustra · 日常 Chrome",
+  "description": "仅连接云舱打开的网页，并联页面数据和交互。",
+  "version": "0.1.0",
+  "minimum_chrome_version": "125",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0JU3CX8/tGxshQ238+OymnRzUqowkGK7y8Y5b1Byqgc5qJJH3d4t4482hIcAd5LTJkgHedVQNTinHQ89pmMZcw8QuBv/FCUmbOaYL2RbZ1A+R6bCWqra+yD5FuHol0iHYNskxv1MqUy4uPJGKh/xddG4FySeE6xXkTuOk/P5qVaA9G5+9U2wLQXEfmO5m4+7SsLhhpoZKvynKt5X50g0mKU/a5oHsrROk3bxdOEiflgCf66pns+I/PuaTHt7TUZ+i+ZclPd91+PSRYdgEr5SF4hJx7O96d89jfl8Pk8wonWdRSwNukg0vP+SLjr7tsVkgLnB4kZneccA24bCIW3+1QIDAQAB",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "debugger",
+    "nativeMessaging",
+    "storage",
+    "search",
+    "webNavigation"
+  ]
+}

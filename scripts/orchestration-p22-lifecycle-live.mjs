@@ -1,0 +1,32 @@
+/** Explicit local lifecycle E2E; only operates the supplied managed host.
+ * Raw receipts, HTTP details, injected crashes and restored checkpoint are retained. */
+import assert from 'node:assert/strict';
+import{readFileSync,writeFileSync,mkdirSync,readdirSync,cpSync,existsSync}from'node:fs';
+import{resolve,join}from'node:path';import{spawnSync}from'node:child_process';import{randomUUID,createHash}from'node:crypto';import{setTimeout as delay}from'node:timers/promises';import{DatabaseSync}from'node:sqlite';
+const a=process.argv.slice(2),get=k=>a[a.indexOf(k)+1];for(const k of ['--control','--job','--profiles','--out'])assert(a.includes(k));
+const control=resolve(get('--control')),out=resolve(get('--out'));assert(!existsSync(out));mkdirSync(out,{recursive:true,mode:0o700});
+const target=a.includes('--release')?get('--release'):'candidate',rollback=a.includes('--rollback')?get('--rollback'):'initial';
+const config=JSON.parse(readFileSync(join(control,'config.json'),'utf8')),base='http://127.0.0.1:'+config.port,rows=[];let token;
+const save=(n,v)=>writeFileSync(join(out,n),JSON.stringify(v,null,2)+'\n',{mode:0o600});const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+function cli(action,...args){const r=spawnSync(process.execPath,['scripts/orchestration-host.mjs',action,'--control',control,...args],{encoding:'utf8',timeout:60000});rows.push({action,args,status:r.status,signal:r.signal,stdout:r.stdout,stderr:r.stderr,at:Date.now()});save('commands.private.json',rows);assert.equal(r.status,0,r.stderr);console.log(action+' OK');return JSON.parse(r.stdout);}
+async function connect(){token=(await(await fetch(base+'/api/bootstrap')).json()).csrfToken;}
+async function call(path,body){const r=await fetch(base+'/api/orchestration/code'+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-butler-token':token},...(body?{body:JSON.stringify(body)}:{})});const v=await r.json();assert(r.ok,JSON.stringify(v));return v;}
+async function collect(ids){const value={capabilities:await call('/capabilities'),jobs:await Promise.all(ids.map(id=>call('/jobs/'+id)))};return value;}
+function fault(expression,name){const r=spawnSync(process.execPath,['--input-type=module','-e',`import * as h from './scripts/orchestration-host.mjs';const control=${JSON.stringify(control)};${expression}`],{encoding:'utf8',timeout:60000});save(name,{status:r.status,signal:r.signal,stdout:r.stdout,stderr:r.stderr});assert.equal(r.signal,'SIGKILL');}
+try{
+assert.notEqual(JSON.parse(readFileSync(join(control,'state.json'),'utf8')).current,target,'Start on a different release to test an actual upgrade');
+await connect();const id=get('--job');const product=new DatabaseSync(join(config.dataDir,'code-tasks/product.sqlite'),{readOnly:true});const ids=product.prepare('SELECT id FROM jobs ORDER BY rowid').all().map(r=>r.id);product.close();assert(ids.includes(id));const before=await collect(ids);assert.equal(before.jobs.find(j=>j.id===id).status,'completed');assert.equal(before.jobs.find(j=>j.id===id).acceptance.decision,'accept');save('before-upgrade.private.json',before);
+cli('stop');fault(`h.switchManagedRelease(control,${JSON.stringify(target)},'upgrade',{afterState(){process.kill(process.pid,'SIGKILL')}})`,'switch-crash.private.json');const recovery=cli('recover');assert(recovery.some(r=>r.state==='committed'));cli('start');await connect();const upgraded=await collect(ids);assert.equal(hash(upgraded),hash(before));save('after-upgrade.private.json',upgraded);
+const requestId=randomUUID();const registration=cli('register','--profiles',resolve(get('--profiles')),'--request-id',requestId);const replay=cli('register','--profiles',resolve(get('--profiles')),'--request-id',requestId);assert.deepEqual(replay,registration);
+const profile=JSON.parse(readFileSync(resolve(get('--profiles')),'utf8')).profiles[0];
+const preview=await call('/previews',{requestId:randomUUID(),profileId:profile.id,objective:'Retained unstarted lifecycle contract. Do not execute automatically; used to verify upgrade/rollback preservation.'});
+const request={requestId:randomUUID(),previewId:preview.id,contractHash:preview.contractHash};const job=await call('/jobs',request);assert.equal(job.commands.length,0);assert.equal(job.active,false);save('new-after-upgrade.private.json',{request,job});const expected=await collect([...ids,job.id]);save('before-rollback.private.json',expected);
+cli('stop');cli('rollback','--release',rollback);cli('start');await connect();const rolled=await collect([...ids,job.id]);assert.equal(hash(rolled),hash(expected));save('after-rollback.private.json',rolled);assert.equal((await call('/jobs',request)).id,job.id);
+cli('stop');fault("await h.startManagedHost(control,{afterLaunch(){process.kill(process.pid,'SIGKILL')}})",'launch-crash.private.json');
+for(let i=0;i<100;i++){try{const h=await fetch(base+'/api/health');if(h.ok)break;}catch{}await delay(300);}
+const launched=cli('recover');assert(launched.some(r=>r.state==='ready'));await connect();const restarted=await collect([...ids,job.id]);assert.equal(hash(restarted),hash(expected));save('after-launch-recovery.private.json',restarted);
+cli('stop');const checkpoint=cli('checkpoint');const dir=join(control,'checkpoints',checkpoint.id),manifest=JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8')),restore=join(out,'restored-data');cpSync(join(dir,'data'),restore,{recursive:true});let dbs=0;
+for(const [file,digest] of Object.entries(manifest.files)){const bytes=readFileSync(join(restore,file));assert.equal(createHash('sha256').update(bytes).digest('hex'),digest);if(file.endsWith('.sqlite')){const db=new DatabaseSync(join(restore,file),{readOnly:true});try{assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');dbs++;}finally{db.close();}}}
+save('checkpoint-restore.private.json',{checkpoint,files:Object.keys(manifest.files).length,databases:dbs,allHashes:true,sqliteIntegrity:true,relocatedRunnable:false});
+cli('upgrade','--release',target);const host=cli('start');await connect();const final=await collect([...ids,job.id]);assert.equal(hash(final),hash(expected));save('final.private.json',{host,records:final});save('result.private.json',{passed:true,port:config.port,completedJob:id,queuedJob:job.id,recordsHash:hash(final),crashes:['after-state-before-ack','after-launch-before-ready'],checkpoint,files:Object.keys(manifest.files).length,databases:dbs});console.log('P22 lifecycle verified');
+}catch(e){save('failure.private.json',{message:e.message,stack:e.stack});throw e;}

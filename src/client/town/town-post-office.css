@@ -1,0 +1,42 @@
+.town-workspace:has(> .town-post-office:not([inert],[data-revealing])) {
+ display:flex;
+ flex-direction:column;
+ padding-block:0;
+ height:100%;
+ min-height:0;
+}
+/* Standalone town roots have no parent height. Inline browser frames
+   need a definite block size before requesting their first projection. */
+#root > .town-workspace:has(> .town-post-office:not([inert],[data-revealing])) {height:100dvh}
+.town-post-office {
+ position:relative;
+ flex:1;
+ min-width:0;
+ margin:6px 0;
+ border:1px solid var(--theme-border,#dce3d5);
+ border-radius:14px;
+ background:var(--theme-surface,#fff);
+ overflow:hidden;
+ min-height:420px;
+}
+.town-post-office > .mail-workspace {position:absolute;inset:0;height:auto;min-height:0}
+@media(min-width:701px){
+ .town-post-office .mail-top{padding-block:6px}
+}
+@media(max-width:700px){
+ .town-post-office{margin:4px 0;border-radius:10px;min-height:380px}
+}
+/* Lay out the host's inbox without covering the town, accepting focus,
+   changing its scroll range or exposing the inactive controls. */
+.town-workspace:has(> .town-post-office:is([inert],[data-revealing])) {position:relative}
+.town-workspace > .town-post-office:is([inert],[data-revealing]) {
+ position:absolute;
+ inset:0;
+ min-height:0;
+ z-index:3;
+ contain:strict;
+}
+.town-workspace > .town-post-office[inert] {
+ visibility:hidden;
+ pointer-events:none;
+}

@@ -1,0 +1,29 @@
+import {it,expect,afterEach} from 'vitest';
+import {createServer} from 'node:http';
+import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID} from 'node:crypto';
+import {createApp} from '../src/server/app';import {Store} from '../src/server/store';import type {CodexAdapter} from '../src/server/adapters/codex';
+const cleanup:Array<()=>Promise<unknown>>=[];afterEach(async()=>{for(const f of cleanup.splice(0).reverse())await f();});
+async function fixture(){const dir=await mkdtemp(join(tmpdir(),'space-http-'));const state=new Store(join(dir,'state.sqlite'));const app=createApp({store:state,adapter:{} as CodexAdapter,projectRoot:process.cwd(),dataDir:dir,token:'owner-token',credentialConfigured:false,runtime:{send:async()=>{throw Error('unused');},stop:async()=>{},close:async()=>{}}});const server=createServer(app);await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));cleanup.push(async()=>{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));app.locals.closeWebSpaces?.();app.locals.closeUploadTransfers();app.locals.closeMspaceShares?.();state.close();await rm(dir,{recursive:true,force:true});});const base=`http://127.0.0.1:${(server.address() as any).port}`;const post=(path:string,body:unknown,token='owner-token')=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','X-Butler-Token':token},body:JSON.stringify(body)});return {dir,base,post};}
+it('keeps source files live and guests scoped through real HTTP Range, while owner writes require CSRF',async()=>{
+ const {dir,base,post}=await fixture();const path=join(dir,'readme.txt');await writeFile(path,'first version');
+ expect((await post('/api/web-spaces',{title:'资料',requestId:randomUUID()},'')).status).toBe(403);
+ const created=await post('/api/web-spaces',{title:'资料',requestId:randomUUID()});expect(created.status).toBe(200);let space=await created.json();
+ const source=await post(`/api/web-spaces/${space.id}/files`,{requestId:randomUUID(),revision:space.revision,pageId:space.homePageId,source:{kind:'local',path}});expect(source.status).toBe(200);const added=await source.json();space=added.space;
+ const shared=await post(`/api/web-spaces/${space.id}/shares`,{requestId:randomUUID(),pageIds:[space.homePageId],fileIds:[],download:true,includeChildren:false});expect(shared.status).toBe(200);const grant=await shared.json(),headers={'X-Cloustra-Space-Token':grant.token};
+ const manifest=base+`/spaces/api/${grant.id}`;expect((await fetch(manifest)).status).toBe(403);const data=await(await fetch(manifest,{headers})).json();expect(data.space.files[0].name).toBe('readme.txt');expect(JSON.stringify(data)).not.toContain(dir);
+ const rendered=await(await fetch(base+`/spaces/api/${grant.id}/pages/${space.homePageId}`,{headers})).text();expect(rendered).toContain('#key='+grant.token);
+ const url=base+`/spaces/api/${grant.id}/files/${added.file.id}`;const range=await fetch(url,{headers:{...headers,Range:'bytes=0-4'}});expect(range.status).toBe(206);expect(range.headers.get('content-range')).toBe('bytes 0-4/13');expect(await range.text()).toBe('first');expect(range.headers.get('etag')).toBeTruthy();expect((await fetch(url+'?version=wrong',{headers})).status).toBe(409);
+ const preparation=await fetch(base+`/spaces/api/${grant.id}/receives`,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({requestId:randomUUID()})});expect(preparation.status).toBe(200);const frozen=await preparation.json(),original=frozen.files.find((f:any)=>f.path.endsWith('/readme.txt'));const frozenURL=base+`/spaces/api/${grant.id}/receives/${frozen.id}/files/${original.id}`;expect((await fetch(frozenURL)).status).toBe(403);expect(await(await fetch(frozenURL,{headers:{...headers,Range:'bytes=0-4','If-Match':'"'+original.sha256+'"'}})).text()).toBe('first');
+ await writeFile(path,'changed source');expect(await(await fetch(url,{headers})).text()).toBe('changed source');expect(await readFile(path,'utf8')).toBe('changed source');
+ expect((await fetch(base+`/spaces/api/${grant.id}/files/${randomUUID()}`,{headers})).status).toBe(404);
+ expect((await post(`/api/web-spaces/${space.id}/shares/${grant.id}/revoke`,{requestId:randomUUID()})).status).toBe(200);expect((await fetch(url,{headers})).status).toBe(403);
+});
+it('does not expand a grant to later private files and enforces download versus safe preview',async()=>{
+ const {dir,base,post}=await fixture();await writeFile(join(dir,'one.html'),'<script>fetch("/api/settings")</script>');await writeFile(join(dir,'private.txt'),'private');
+ let space=await(await post('/api/web-spaces',{title:'space',requestId:randomUUID()})).json();const a=await(await post(`/api/web-spaces/${space.id}/files`,{requestId:randomUUID(),revision:space.revision,pageId:space.homePageId,source:{kind:'local',path:join(dir,'one.html')}})).json();space=a.space;
+ const grant=await(await post(`/api/web-spaces/${space.id}/shares`,{requestId:randomUUID(),pageIds:[space.homePageId],fileIds:[],download:false})).json();const headers={'X-Cloustra-Space-Token':grant.token};
+ const b=await(await post(`/api/web-spaces/${space.id}/files`,{requestId:randomUUID(),revision:space.revision,pageId:space.homePageId,source:{kind:'local',path:join(dir,'private.txt')}})).json();
+ const view=await(await fetch(base+`/spaces/api/${grant.id}`,{headers})).json();expect(view.space.files).toHaveLength(1);expect((await fetch(base+`/spaces/api/${grant.id}/files/${b.file.id}`,{headers})).status).toBe(404);
+ const url=base+`/spaces/api/${grant.id}/files/${a.file.id}`;expect((await fetch(url,{headers})).status).toBe(403);const preview=await fetch(url+'?preview=1',{headers});expect(preview.status).toBe(200);expect(preview.headers.get('content-type')).toMatch(/text\/plain/);expect(preview.headers.get('content-security-policy')).toContain('sandbox');
+});

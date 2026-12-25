@@ -1,0 +1,86 @@
+import {afterEach,beforeEach,expect,it} from 'vitest';
+import {mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import sharp from 'sharp';
+import {UwDocuments} from '../src/server/uw/documents';
+import {matchRemoteCall} from '../src/shared/remote/registry';
+const thread='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+let home:string,documents:UwDocuments;
+const python=resolve('.local/pdf-editor-venv/bin/python');
+beforeEach(async()=>{home=await mkdtemp(join(tmpdir(),'original-draft-'));documents=new UwDocuments({directory:join(home,'store'),python});});
+afterEach(async()=>{await rm(home,{recursive:true,force:true});});
+const ink=()=>({version:1 as const,objects:[{id:randomUUID(),page:1,type:'ink' as const,color:'#ff0000',points:[{x:.1,y:.2},{x:.8,y:.2}]}]});
+it('loads native image pixels on demand and reuses a single background after annotation saves',async()=>{
+ const source=await sharp({create:{width:3200,height:1800,channels:3,background:'white'}}).png().toBuffer();
+ const path=join(home,'photo.png');await writeFile(path,source);const doc=await documents.open(thread,path);
+ const preview=await documents.png(thread,doc.id,1,0,true);
+ expect((await sharp(preview.bytes).metadata()).width).toBeLessThanOrEqual(2000);
+ const original=await (documents.png as any)(thread,doc.id,1,0,true,'original');
+ expect(original.bytes).toEqual(source);
+ expect(await sharp(original.bytes).metadata()).toMatchObject({width:3200,height:1800});
+ const marks=ink();let current=doc;
+ for(let i=0;i<2;i++)current=await documents.save(thread,doc.id,{requestId:randomUUID(),revision:current.revision,edits:[],ink:marks});
+ expect(current).toMatchObject({revision:2,backgroundRevision:0});
+ expect((await documents.list(thread)).items).toHaveLength(1);
+ expect(await readFile(path)).toEqual(source);
+ const files=await readdir(join(home,'store',doc.id));expect(files.filter(name=>/^revision-.*\.(png|pdf)$/.test(name))).toEqual([]);
+ expect((await documents.png(thread,doc.id,1,2,true)).bytes).toEqual(preview.bytes);
+ const after=await readdir(join(home,'store','.preview-cache','assets'));expect(after.filter(name=>/^[a-f0-9]{64}\.png$/.test(name))).toHaveLength(1);
+});
+it('makes only the requested PDF page sharper and changes background identity for a text edit',async()=>{
+ const file=join(home,'page.pdf');execFileSync(python,['-c','import pymupdf,sys\nd=pymupdf.open();p=d.new_page(width=600,height=800);p.insert_text((40,50),"Original text");d.save(sys.argv[1])',file]);
+ const doc=await documents.open(thread,file),preview=await documents.png(thread,doc.id,1,0,true),original=await (documents.png as any)(thread,doc.id,1,0,true,'original');
+ expect(original.mime).toBe('application/pdf');expect(original.bytes).toEqual(await readFile(file));
+ expect((await sharp(preview.bytes).metadata()).width).toBeGreaterThan(0);
+ expect(await readdir(join(home,'store','.preview-cache','assets'))).toHaveLength(1);
+ const block=(await documents.page(thread,doc.id,1,0,true)).blocks[0];
+ const saved=await documents.save(thread,doc.id,{requestId:randomUUID(),revision:0,edits:[{page:1,type:'replaceText',blockId:block.id,text:'Changed text',fontSize:block.fontSize,rect:{x:.05,y:.05,width:.7,height:.12}}],ink:{version:1,objects:[]}});
+ expect(saved).toMatchObject({revision:1,backgroundRevision:1});
+});
+it('sends an annotated immutable copy while leaving the file, saved ink and collection unchanged',async()=>{
+ const source=await sharp({create:{width:300,height:200,channels:3,background:'white'}}).png().toBuffer();
+ const file=join(home,'source.png');await writeFile(file,source);const doc=await documents.open(thread,file),requestId=randomUUID(),draft={edits:[],ink:ink(),comments:[]};
+ const request=await documents.buildDispatch(thread,doc.id,0,{requestId,note:'看看这些批注',draft} as any);
+ expect(await documents.get(thread,doc.id)).toMatchObject({revision:0,ink:{version:1,objects:[]}});
+ expect((await documents.list(thread)).items).toHaveLength(1);expect(await readFile(file)).toEqual(source);
+ const link=/批注副本[^\n]*\]\(<([^>]+)>\)/.exec(request.text);expect(link).not.toBeNull();
+ const sent=await readFile(link![1]);expect(sent).not.toEqual(source);
+ const {data,info}=await sharp(sent).raw().toBuffer({resolveWithObject:true}),offset=(Math.round(info.height*.2)*info.width+Math.round(info.width*.4))*info.channels;
+ expect(data[offset]).toBeGreaterThan(220);expect(data[offset+1]).toBeLessThan(60);
+ expect(await documents.buildDispatch(thread,doc.id,0,{requestId,note:'看看这些批注',draft} as any)).toEqual(request);
+ await expect(documents.buildDispatch(thread,doc.id,0,{requestId,note:'different',draft} as any)).rejects.toMatchObject({status:409});
+ await expect(documents.buildDispatch(other,doc.id,0,{requestId:randomUUID(),draft} as any)).rejects.toMatchObject({status:404});
+ const saved=await documents.save(thread,doc.id,{requestId:randomUUID(),revision:0,...draft});expect(saved.revision).toBe(1);expect(saved.ink).toEqual(draft.ink);
+});
+it('recognizes original-quality reads and draft sends on the same HTTP and direct contracts',()=>{
+ const base=`/api/uw/codex/sessions/${thread}/documents/${randomUUID()}`;
+ for(const path of [`${base}/background/pages/1/image?revision=0&quality=original`,`${base}/pages/1/image?revision=0&quality=original`])expect(matchRemoteCall('GET',path),path).not.toBeNull();
+ const request={requestId:randomUUID(),revision:0,note:'Review',draft:{edits:[],ink:ink(),comments:[]}};
+ expect(matchRemoteCall('POST',base+'/send',request)).not.toBeNull();
+ expect(matchRemoteCall('GET',`${base}/background/pages/1/image?revision=0&quality=unbounded`)).toBeNull();
+});
+it('renders the unsaved drawing for image attachments and retains saved history after a returned result',async()=>{
+ const file=join(home,'source.png'),source=await sharp({create:{width:300,height:200,channels:3,background:'white'}}).png().toBuffer();await writeFile(file,source);
+ let attachment:Buffer|undefined;
+ documents=new UwDocuments({directory:join(home,'store'),python,prepareImages:async paths=>{expect(paths).toHaveLength(1);attachment=await readFile(paths[0]);return [randomUUID()];}});
+ const doc=await documents.open(thread,file),savedInk=ink(),saved=await documents.save(thread,doc.id,{requestId:randomUUID(),revision:0,edits:[],ink:savedInk});
+ const unsaved=ink();unsaved.objects[0].points=unsaved.objects[0].points.map(point=>({...point,y:.7}));
+ const dispatch=await documents.buildDispatch(thread,doc.id,1,{requestId:randomUUID(),draft:{edits:[],ink:unsaved,comments:[]}});
+ expect(dispatch.attachmentIds).toHaveLength(1);
+ const {data,info}=await sharp(attachment!).raw().toBuffer({resolveWithObject:true});
+ const pixel=(y:number)=>{const offset=(Math.round(info.height*y)*info.width+Math.round(info.width*.4))*info.channels;return [...data.subarray(offset,offset+3)];};
+ expect(pixel(.2)).toEqual([255,255,255]);expect(pixel(.7)[0]).toBeGreaterThan(220);expect(pixel(.7)[1]).toBeLessThan(60);
+ expect(await documents.get(thread,doc.id)).toEqual(saved);
+ const target=/结果路径：([^\n]+)/.exec(dispatch.text)![1];await writeFile(target,await sharp({create:{width:300,height:200,channels:3,background:'#0000ff'}}).png().toBuffer());
+ await documents.refresh(thread);documents=new UwDocuments({directory:join(home,'store'),python});
+ expect(await documents.get(thread,doc.id)).toMatchObject({revision:1,ink:savedInk});expect(await readFile(file)).toEqual(source);
+});
+
+it('returns JPEG original bytes without creating any high-resolution derivative',async()=>{
+ const source=await sharp({create:{width:2200,height:1600,channels:3,background:'#87aadd'}}).jpeg({quality:91}).toBuffer(),path=join(home,'source.jpg');await writeFile(path,source);const doc=await documents.open(thread,path);
+ const original=await documents.png(thread,doc.id,1,0,true,'original');expect(original.mime).toBe('image/jpeg');expect(original.bytes).toEqual(source);
+ expect(await readdir(join(home,'store','.preview-cache','assets')).catch(()=>[])).toEqual([]);
+});

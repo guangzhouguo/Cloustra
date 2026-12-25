@@ -1,0 +1,28 @@
+.town-room-map-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--town-muted);font-size:12px;margin:4px 0 12px}.town-room-map-tools button{font-size:12px;white-space:nowrap}.town-room-map{position:relative;overflow:visible;isolation:isolate;--room-wall:#e5eee2;--room-accent:#e2be84;color:#5d8874}.room-theme-research{--room-wall:#e2ebf2;--room-accent:#b4d8dd;color:#668eac}.room-theme-school{--room-wall:#f4eadd;--room-accent:#f0cb85;color:#b38962}.room-theme-library{--room-wall:#eee6ef;--room-accent:#d8b1a3;color:#9b7ca4}.room-theme-archive{--room-wall:#eee9dd;--room-accent:#cfb993;color:#9d906f}.town-room-trails{position:absolute;inset:0;pointer-events:none;overflow:visible}.town-room-trails path{fill:none;stroke:currentColor;stroke-width:2;opacity:.16}.town-room-trails path+path{stroke-dasharray:4 9;opacity:.26}.town-room-node{position:absolute;z-index:1;display:block;filter:drop-shadow(0 9px 12px #213b2d09)}.town-room-node.is-moving{z-index:3;filter:drop-shadow(0 12px 14px #213b2d25)}.town-workspace .town-room-open{display:flex;flex-direction:column;align-items:center;width:100%;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:22px;background:var(--town-paper);color:inherit;padding:0 16px 13px;min-height:160px;cursor:pointer;transition:box-shadow .15s,border-color .15s;touch-action:pan-y}.town-room-open:hover{box-shadow:0 8px 28px #213b2d12;border-color:currentColor}.town-room-art{width:112px;height:94px;flex:none;margin-top:-12px}.town-room-open strong{color:var(--town-ink);font-size:16px;font-weight:650;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:center;line-height:1.45;margin-top:3px}.town-room-open small{color:var(--town-muted);font-size:11px;line-height:20px;margin-top:5px}.town-room-open small span{margin-left:5px}.town-workspace .town-room-drag{position:absolute;right:5px;top:5px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:12px;background:transparent;color:inherit;cursor:grab;touch-action:none;user-select:none}.town-room-drag:hover,.town-room-drag:focus-visible{background:var(--room-wall)}.town-room-node.is-moving .town-room-drag{cursor:grabbing}.town-room-open:focus-visible,.town-room-drag:focus-visible{outline:2px solid currentColor;outline-offset:3px}.town-room-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:600px){.town-room-map-tools{font-size:10px;gap:6px}.town-room-map-tools button{font-size:11px}.town-workspace .town-room-open{padding:0 8px 10px;min-height:156px;border-radius:18px}.town-room-art{width:98px;height:86px;margin-top:-8px}.town-room-open strong{font-size:14px}.town-workspace .town-room-drag{width:40px;height:40px;right:0;top:0}}
+@media(prefers-reduced-motion:reduce){.town-workspace .town-room-open{transition:none}}
+.town-workspace .town-room-manage {
+ display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;
+ color:var(--town-muted);background:transparent;
+}
+.town-room-node .town-room-manage {position:absolute;left:0;top:0}
+.town-workspace .town-room-manage:is(:hover,:focus-visible) {background:var(--room-wall,var(--accent-soft));color:var(--town-ink)}
+.town-room-management {width:420px;overflow-wrap:anywhere}
+.town-room-management header h3 {min-width:0}
+.town-room-menu {display:grid;gap:5px;margin-top:10px}
+.town-workspace .town-room-menu button {
+ display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:10px;
+ background:transparent;color:inherit;min-height:44px;text-align:start;
+}
+.town-workspace .town-room-menu button:is(:hover,:focus-visible,:active) {background:var(--accent-soft)}
+.town-workspace .town-room-management p {margin:14px 0;line-height:1.6;font-size:14px}
+.town-workspace .town-room-management form p {margin:0}
+.town-room-management footer {flex-wrap:wrap}
+.town-workspace .town-room-management .town-primary {white-space:normal}
+@media(max-width:400px){.town-room-management footer button{flex:auto}}
+.town-room-removal-notice {
+ position:sticky;top:8px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin:10px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--town-line);background:var(--town-paper);
+ color:var(--town-ink);overflow-wrap:anywhere;font-size:14px;
+}
+.town-room-removal-notice button {flex:none}

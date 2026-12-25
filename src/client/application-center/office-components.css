@@ -1,0 +1,16 @@
+.optional-office{box-sizing:border-box;width:100%;max-width:100%;padding:12px 16px;margin:12px 0;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:15px;text-align:left;overflow-wrap:anywhere;font-size:14px}
+.optional-office h2{font-size:16px;margin:0 0 6px}
+.optional-office-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0}
+.optional-office-row+.optional-office-row{border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.optional-office-row p{font-size:13px;margin:4px 0;line-height:1.5}
+.optional-office-row small{opacity:.8}
+.optional-office button{font:inherit;color:inherit;cursor:pointer;border:0;background:color-mix(in srgb,currentColor 9%,transparent);border-radius:10px;padding:8px 15px}
+.optional-office button+button{margin-left:6px}
+.optional-office-buttons button:first-child,.optional-office-confirm button:last-child{background:#205ec1;color:white}
+.optional-office-confirm{width:100%}
+.optional-office progress{display:block;max-width:100%;margin-top:5px}
+.optional-office [role=alert]{color:#be4734}
+.generic-file-preview:has(.office-preview-actions){overflow:auto;justify-content:safe center}
+.generic-file-preview .optional-office{max-width:510px;flex-shrink:0}
+.office-preview-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:510px}
+.office-preview-actions button,.office-preview-actions a{border-radius:10px;padding:8px 12px;cursor:pointer;background:color-mix(in srgb,currentColor 9%,transparent);border:0;color:inherit}

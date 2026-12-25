@@ -1,0 +1,22 @@
+.codex-session-settings{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 2px;color:var(--muted,#6b7280);font-size:11px;min-width:0}
+.codex-session-settings-fields{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
+.codex-session-settings-fields label{display:flex;align-items:center;gap:5px;min-width:0}
+.codex-session-settings-fields label>span{flex:none;white-space:nowrap}
+.codex-session-settings-fields select{max-width:170px;min-width:0;border:1px solid var(--border,#d9dde4);border-radius:7px;background:var(--surface,#fff);color:var(--text,#222);padding:4px 20px 4px 6px;font:inherit;text-overflow:ellipsis;cursor:pointer}
+.codex-session-settings-fields select:disabled{opacity:.65;cursor:default}
+.codex-session-settings-fields select:focus-visible{outline:2px solid var(--accent,#537cf2);outline-offset:2px}
+.codex-session-settings-notice{min-width:0;overflow-wrap:anywhere}
+.codex-session-settings-notice.is-error{color:var(--danger,#b42318)}
+@media(max-width:420px){.codex-session-settings-fields{gap:8px}.codex-session-settings-fields label:first-child{flex:1}.codex-session-settings-fields select{max-width:135px}.codex-session-settings-fields label:last-child select{max-width:110px}}
+.uw-settings-pane .codex-session-settings{display:block;padding:0;font-size:13px}
+.uw-settings-pane .codex-session-settings-fields{display:grid;gap:16px;width:100%}
+.uw-settings-pane .codex-session-settings-fields label{display:grid;gap:7px}
+.uw-settings-pane .codex-session-settings-fields select{width:100%;max-width:none;min-height:42px;padding:8px 28px 8px 10px;font-size:16px}
+.uw-settings-pane .codex-session-settings-fields label:last-child select{max-width:none}
+.uw-settings-pane .codex-session-settings-notice{display:block;margin-top:16px;line-height:1.7}
+.gpt-mode-status{display:grid;gap:7px;min-width:0;line-height:1.6}
+.gpt-mode-status p{margin:0;color:var(--text,#222)}
+.gpt-mode-status small{color:var(--muted,#6b7280)}
+.codex-permission-setting small{max-width:32em;white-space:normal;line-height:1.6;color:var(--muted,#6b7280)}
+
+.codex-fork-settings{margin-top:20px;padding-top:16px;border-top:1px solid var(--theme-border,#d6dfd4)}.codex-fork-settings .button{min-height:42px;max-width:100%;white-space:normal}.codex-fork-settings p{font-size:12px;line-height:1.7;overflow-wrap:anywhere;color:var(--muted)}

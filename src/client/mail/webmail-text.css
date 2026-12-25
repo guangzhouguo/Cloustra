@@ -1,0 +1,131 @@
+.mail-plain > p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+.mail-plain > p + p {
+  margin-block-start: .65em;
+}
+.mail-plain a {
+  color: var(--mail-accent, #1757b6);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.mail-text-table {
+  margin-block: .65em;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.mail-text-table table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.mail-text-table td {
+  padding: .35em .65em;
+  border: 1px solid var(--mail-line, #dce2ec);
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mail-plain.mail-rich,
+.mail-plain.mail-rich p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mail-rich :is(p,ul,ol,pre,blockquote,h3) {
+  margin-block: .65em;
+}
+.mail-rich :is(ul,ol,blockquote) {
+  padding-inline-start: 1.35em;
+}
+.mail-rich blockquote {
+  margin-inline: 0;
+  border-inline-start: 3px solid var(--mail-line, #dce2ec);
+}
+.mail-rich h3 {
+  font-size: 1.12em;
+  line-height: 1.4;
+}
+.mail-rich pre {
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+.mail-rich :is(th,td) {
+  padding: .35em .65em;
+  border: 1px solid var(--mail-line, #dce2ec);
+  text-align: start;
+  vertical-align: top;
+  white-space: normal;
+}
+.mail-rich th {
+  background: color-mix(in srgb, var(--mail-accent, #1757b6) 5%, transparent);
+}
+.mail-rich tr > td:only-child {
+  padding: 0;
+  border: none;
+}
+.mail-rich img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+.mail-rich .mail-link-destination,
+.mail-rich .mail-text-missing {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.45;
+  font-size: .85em;
+  color: var(--mail-muted, #626e7c);
+}
+.mail-rich .mail-link-destination { margin-inline-start: .4em; }
+.mail-rich .mail-text-missing {
+  border: 1px solid var(--mail-line, #dce2ec);
+  border-radius: 4px;
+  padding: .1em .35em;
+  box-sizing: border-box;
+}
+
+.mail-reader .mail-plain.mail-rich { max-width: 100%; }
+.mail-rich > div {
+  box-sizing: border-box;
+  max-width: 100%;
+  isolation: isolate;
+  color-scheme: light;
+  overflow-wrap: anywhere;
+  background: #fff;
+  color: #202124;
+  padding: 1px;
+}
+.mail-rich :is(a, div, img, span, td, th, table) {
+  box-sizing: border-box;
+}
+.mail-rich a[style*="background-color"] {
+  text-decoration: none;
+  cursor: pointer;
+  padding: .55em 1.1em;
+  border-radius: .45em;
+  margin-block: .6em 1.1em;
+  line-height: 1.45;
+  text-align: center;
+  max-width: 100%;
+}
+.mail-rich a[style*="background-color"] .mail-link-destination {
+  color: inherit;
+}
+.mail-rich a:hover { text-decoration: underline; }
+.mail-rich .mail-text-table:has(table[style]) { margin-block: 0; }
+.mail-rich .mail-text-table table[style] :is(th,td) {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.mail-rich a:focus-visible { outline: 2px solid #246ad6; outline-offset: 2px; }
+
+/* Let table cells reserve whole words before assigning percentage widths.
+   The scroll container handles wider content without widening the reader. */
+.mail-rich .mail-text-table :is(th,td),
+.mail-rich .mail-text-table :is(th,td) p {
+  overflow-wrap: break-word;
+  word-break: normal;
+}

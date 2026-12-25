@@ -1,0 +1,13 @@
+.agent-evidence-trace{display:grid;gap:12px;margin-top:18px;overflow-wrap:anywhere}
+.agent-evidence-trace h5,.agent-evidence-trace h6,.agent-evidence-trace p{margin:0}
+.agent-evidence-trace h5{font-size:1em}.agent-evidence-trace h6{font-size:1em;line-height:1.5}
+.agent-evidence-criteria,.agent-evidence-tests,.agent-evidence-sources{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.agent-evidence-criterion{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.agent-evidence-test{display:grid;gap:8px;padding:12px;background:var(--paper);border-inline-start:3px solid var(--line)}
+.agent-evidence-source{display:grid;gap:6px;font-size:.9em}
+.agent-evidence-review,.agent-evidence-binding{padding-top:6px}
+.agent-evidence-note,.agent-evidence-trace details{color:var(--muted);font-size:.9em}
+.agent-evidence-trace summary{cursor:pointer;min-height:28px;line-height:1.5}
+.agent-evidence-trace details p{margin-top:6px}
+.agent-evidence-gap{padding:9px 11px;border-radius:8px;background:var(--accent-soft)}
+@media(max-width:600px){.agent-evidence-criterion{padding:12px}.agent-evidence-test{padding:10px}}

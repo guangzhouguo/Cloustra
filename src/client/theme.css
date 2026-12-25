@@ -1,0 +1,60 @@
+/* Daytime keeps the existing palette. Component fallbacks preserve its exact
+   colors; these semantic tokens apply only to the nighttime interface. */
+:root { color-scheme:light; }
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --paper:#151d19;
+  --white:#202923;
+  --surface:#202923;
+  --ink:#e6eee8;
+  --muted:#abb9b0;
+  --line:#3c4b42;
+  --border:var(--line);
+  --accent:#9bd4bf;
+  --accent-solid:#356b59;
+  --accent-soft:#293e33;
+  --sidebar:#1a231e;
+  --danger:#f2a294;
+  --theme-text:var(--ink);
+  --theme-muted:var(--muted);
+  --theme-accent:var(--accent);
+  --theme-danger:var(--danger);
+  --theme-warning:#e8bd80;
+  --theme-purple:#c8b2ed;
+  --theme-blue:#9dc6eb;
+  --theme-border:var(--line);
+  --theme-surface:var(--white);
+  --theme-soft:#27352d;
+  --theme-raised:#33453a;
+  background:var(--paper);
+  color:var(--ink);
+}
+html[data-theme="dark"] body { background:var(--paper); color:var(--ink); }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color:#98a79d; opacity:1; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select { color:var(--ink); }
+html[data-theme="dark"] .application-rail { background:#121a16; }
+html[data-theme="dark"] .main,
+html[data-theme="dark"] .topbar { background:var(--paper); }
+html[data-theme="dark"] .inspector { background:var(--sidebar); }
+html[data-theme="dark"] .codex-thread-row.selected { background:var(--accent-soft); }
+html[data-theme="dark"] :is(button,a,summary,input,textarea,select):focus-visible { outline-color:var(--accent); }
+html[data-theme="dark"] .composer-drop-hint { background:#253d36f2; }
+html[data-theme="dark"] .uw-composer-row>button.uw-send,
+html[data-theme="dark"] .uw-document-dialog button.primary { background:var(--accent-solid); }
+html[data-theme="dark"] ::selection { background:#456f59; color:#fff; }
+
+.rail-footer { margin-top:auto; display:flex; flex-direction:column; align-items:center; gap:16px; padding-top:24px; }
+.rail-footer .rail-bottom { margin-top:0; padding-top:0; }
+.theme-toggle { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:10px; background:var(--white); color:var(--accent); font-size:12px; line-height:1.3; white-space:nowrap; }
+.theme-toggle:hover { background:var(--accent-soft); }
+.application-rail .theme-toggle { flex-direction:column; width:58px; min-height:54px; padding:8px 4px; font-size:10px; }
+.mobile-connection-status .theme-toggle { min-height:44px; }
+
+/* Document content and editing colors are not app chrome. Never recolor or
+   filter artwork, rendered PDF pages, annotation masks or embedded editors. */
+.uw-document-page,.uw-document-original-mask { color-scheme:light; }
+.paint-stage iframe { color-scheme:normal; }
+@media (prefers-reduced-motion:reduce) { .theme-toggle { transition:none; } }

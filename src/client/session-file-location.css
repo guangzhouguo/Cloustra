@@ -1,0 +1,8 @@
+[data-session-file] { -webkit-touch-callout: none; }
+.session-file-location { color: inherit; background: var(--surface,Canvas); border: 1px solid var(--line,#d6ddd8); border-radius: 12px; max-width: min(90vw,34rem); padding: 0; }
+.session-file-location::backdrop { background: rgb(0 0 0 / .2); }
+.session-file-location section { padding: 1rem 3rem 1rem 1rem; min-width: 12rem; }
+.session-file-location .location-close { position:absolute; right:.35rem; top:.35rem; }
+.session-file-location button { padding:.5rem .7rem; cursor:pointer; }
+.session-file-location .location-path,.location-value { display:block; margin:.65rem 0; max-width:100%; overflow-wrap:anywhere; text-align:start; user-select:text; }
+.session-file-location .location-path { color:var(--accent,#34695a); text-decoration:underline; }

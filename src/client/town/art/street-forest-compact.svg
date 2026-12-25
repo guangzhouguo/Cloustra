@@ -1,0 +1,247 @@
+<svg viewBox="0 0 400 440" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="shape1">
+      <path d="M-4 4 L-7 -2 M3 3 L8 -3 M-1 4 L2 -4" fill="none" stroke="#7fbd90" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" />
+      <circle cx="-7" cy="-3" r="3" fill="#fff" />
+      <circle cx="1" cy="-7" r="3" fill="#f0a890" />
+      <circle cx="9" cy="-4" r="2.2" fill="#fff" />
+      <circle cx="-7" cy="-3" r="1" fill="#f0cf74" />
+    </g>
+    <g id="shape2">
+      <g opacity="0.6">
+        <use href="#shape3" />
+      </g>
+      <path d="M-7 -3 L-4 -3" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
+    </g>
+    <g id="shape3">
+      <ellipse cx="2" cy="2" rx="15" ry="3" fill="#c7d9b8" />
+      <rect x="-10" y="-6" width="13" height="9" rx="5" fill="#a9bca0" />
+      <rect x="5" y="-3" width="7" height="6" rx="3" fill="#a9bca0" />
+    </g>
+    <g id="shape4">
+      <ellipse cx="1" cy="2" rx="15" ry="3" fill="#65b9b8" />
+      <path d="M-12 -7 Q-9 4 2 1 Q11 1 8 -10 L4 -10 Q2 -5 -12 -7" fill="#fff" />
+      <circle cx="6" cy="-10" r="5" fill="#fff" />
+      <circle cx="7" cy="-11" r="1" fill="#394d5f" />
+      <path d="M10 -10 L16 -8 L10 -7Z" fill="#edaa55" />
+    </g>
+    <g id="shape5">
+      <g transform="translate(13 -7) scale(1.13)">
+        <use href="#shape6" />
+      </g>
+      <g transform="translate(-13 -2) scale(0.82)">
+        <use href="#shape8" />
+      </g>
+      <g transform="translate(13 2) scale(0.74)">
+        <use href="#shape9" />
+      </g>
+    </g>
+    <g id="shape6">
+      <g opacity="0.26">
+        <ellipse cx="4" cy="0" rx="21" ry="5" fill="#709778" />
+      </g>
+      <ellipse cx="0" cy="-30" rx="18" ry="21" fill="#7fbd90" />
+      <g opacity="0.35">
+        <use href="#shape7" />
+      </g>
+      <g opacity="0.5">
+        <path d="M-15 -22 Q0 -11 16 -28 Q14 -8 0 -9 Q-10 -9 -15 -22" fill="#709778" />
+      </g>
+      <path d="M0 -1 L0 -24 M0 -11 L-7 -19 M0 -16 L6 -23" fill="none" stroke="#709778" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" />
+    </g>
+    <g id="shape7">
+      <path d="M-12 -32 Q-12 -42 -4 -44" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" />
+      <circle cx="1" cy="-45" r="1.8" fill="#fff" />
+    </g>
+    <g id="shape8">
+      <g opacity="0.26">
+        <ellipse cx="4" cy="0" rx="21" ry="5" fill="#709778" />
+      </g>
+      <ellipse cx="0" cy="-30" rx="18" ry="21" fill="#accd78" />
+      <g opacity="0.35">
+        <use href="#shape7" />
+      </g>
+      <g opacity="0.5">
+        <path d="M-15 -22 Q0 -11 16 -28 Q14 -8 0 -9 Q-10 -9 -15 -22" fill="#709778" />
+      </g>
+      <path d="M0 -1 L0 -24 M0 -11 L-7 -19 M0 -16 L6 -23" fill="none" stroke="#709778" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" />
+    </g>
+    <g id="shape9">
+      <g opacity="0.2">
+        <ellipse cx="1" cy="0" rx="24" ry="5" fill="#709778" />
+      </g>
+      <circle cx="-11" cy="-7" r="8" fill="#accd78" />
+      <circle cx="3" cy="-11" r="12" fill="#7fbd90" />
+      <circle cx="15" cy="-6" r="6" fill="#accd78" />
+      <g opacity="0.55">
+        <circle cx="0" cy="-16" r="3" fill="#fff" />
+        <circle cx="-5" cy="-12" r="1.8" fill="#fff" />
+      </g>
+    </g>
+    <g id="shape10">
+      <g opacity="0.26">
+        <ellipse cx="4" cy="0" rx="21" ry="5" fill="#709778" />
+      </g>
+      <ellipse cx="0" cy="-30" rx="18" ry="21" fill="#f0cf74" />
+      <g opacity="0.35">
+        <use href="#shape7" />
+      </g>
+      <g opacity="0.5">
+        <path d="M-15 -22 Q0 -11 16 -28 Q14 -8 0 -9 Q-10 -9 -15 -22" fill="#709778" />
+      </g>
+      <path d="M0 -1 L0 -24 M0 -11 L-7 -19 M0 -16 L6 -23" fill="none" stroke="#709778" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" />
+    </g>
+    <g id="shape11">
+      <g opacity="0.15">
+        <ellipse cx="3" cy="2" rx="26" ry="6" fill="#709778" />
+      </g>
+      <path d="M-14 -17 V1 M14 -17 V1" fill="none" stroke="#709778" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" />
+      <rect x="-21" y="-19" width="42" height="8" rx="2" fill="#bf8e5c" />
+      <rect x="-22" y="-9" width="44" height="6" rx="2" fill="#bf8e5c" />
+      <rect x="-21" y="-19" width="42" height="5" rx="2" fill="#f5cc8e" />
+      <rect x="-22" y="-9" width="44" height="3" rx="2" fill="#f5cc8e" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="1360" height="520" rx="0" fill="#e5f2de" />
+  <path d="M-20 82C70 129 106 -35 229 40S350 91 430 68V-20H-20Z" fill="#d5ebce" />
+  <path d="M-20 316C110 355 101 243 209 296S330 191 421 250V458H-20Z" fill="#d5ebce" />
+  <path d="M-20 440 Q135 361 228 418 T440 345 V451Z" fill="#c5e3bf" />
+  <g transform="translate(108 26) scale(0.55)">
+    <use href="#shape1" />
+  </g>
+  <g transform="translate(381 24) scale(0.6)">
+    <use href="#shape1" />
+  </g>
+  <g transform="translate(291 260) scale(0.6)">
+    <use href="#shape1" />
+  </g>
+  <g transform="translate(195 332) scale(0.52)">
+    <use href="#shape1" />
+  </g>
+  <g transform="translate(22 267) scale(0.55)">
+    <use href="#shape1" />
+  </g>
+  <g transform="translate(93 417) scale(0.53)">
+    <use href="#shape1" />
+  </g>
+  <g transform="translate(332 310) scale(0.53)">
+    <use href="#shape1" />
+  </g>
+  <g transform="translate(27 393) scale(0.65)">
+    <use href="#shape2" />
+  </g>
+  <g transform="translate(182 121) scale(0.57)">
+    <use href="#shape2" />
+  </g>
+  <g transform="translate(375 197) scale(0.57)">
+    <use href="#shape2" />
+  </g>
+  <g opacity="0.44">
+    <path d="M148 132 Q190 65 243 86" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+  </g>
+  <g opacity="0.44">
+    <path d="M375 314 Q345 357 316 368" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="17" />
+  </g>
+  <g opacity="0.44">
+    <path d="M213 151 Q162 159 188 228 T182 312" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="17" />
+  </g>
+  <g opacity="0.44">
+    <path d="M191 403 Q201 355 147 322" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+  </g>
+  <g opacity="0.44">
+    <path d="M317 96 Q246 142 302 217 Q361 261 275 306" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="19" />
+  </g>
+  <g opacity="0.44">
+    <path d="M82 137 Q136 185 80 239 T95 304" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="17" />
+  </g>
+  <g opacity="0.44">
+    <path d="M-18 337 Q60 280 120 314 T249 314 T427 314" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="24" />
+  </g>
+  <g opacity="0.44">
+    <path d="M-20 141 C76 162 83 106 142 128 S283 171 300 115 Q338 66 420 116" fill="none" stroke="#c7d9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="24" />
+  </g>
+  <path d="M148 132 Q190 65 243 86" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" />
+  <path d="M375 314 Q345 357 316 368" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" />
+  <path d="M213 151 Q162 159 188 228 T182 312" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" />
+  <path d="M191 403 Q201 355 147 322" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" />
+  <path d="M317 96 Q246 142 302 217 Q361 261 275 306" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="15" />
+  <path d="M82 137 Q136 185 80 239 T95 304" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" />
+  <path d="M-18 337 Q60 280 120 314 T249 314 T427 314" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="20" />
+  <path d="M-20 141 C76 162 83 106 142 128 S283 171 300 115 Q338 66 420 116" fill="none" stroke="#fffae8" stroke-linecap="round" stroke-linejoin="round" stroke-width="20" />
+  <path d="M156 300 Q127 278 162 264 C170 263 205 247 215 269 Q235 300 196 305 Q166 314 156 300Z" fill="#aad2a7" stroke="#aad2a7" stroke-linecap="round" stroke-linejoin="round" stroke-width="19" />
+  <path d="M156 300 Q127 278 162 264 C170 263 205 247 215 269 Q235 300 196 305 Q166 314 156 300Z" fill="#96d8d3" stroke="#d9f7ec" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" />
+  <g opacity="0.55">
+    <path d="M156 300 Q127 278 162 264 C170 263 205 247 215 269 Q235 300 196 305 Q166 314 156 300Z" fill="none" stroke="#65b9b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" />
+  </g>
+  <g transform="translate(187 286) scale(0.61)">
+    <use href="#shape4" />
+  </g>
+  <g transform="translate(168 294) scale(0.33)">
+    <use href="#shape4" />
+  </g>
+  <g transform="translate(17 53) scale(0.54)">
+    <use href="#shape5" />
+  </g>
+  <g transform="translate(255 35) scale(0.56)">
+    <g transform="translate(13 -7) scale(1.13)">
+      <use href="#shape8" />
+    </g>
+    <g transform="translate(-13 -2) scale(0.82)">
+      <use href="#shape10" />
+    </g>
+    <g transform="translate(13 2) scale(0.74)">
+      <use href="#shape9" />
+    </g>
+  </g>
+  <g transform="translate(251 419) scale(0.52)">
+    <use href="#shape5" />
+  </g>
+  <g transform="translate(375 373) scale(0.58)">
+    <use href="#shape5" />
+  </g>
+  <g transform="translate(16 349) scale(0.55)">
+    <use href="#shape8" />
+  </g>
+  <g transform="translate(286 84) scale(0.58)">
+    <use href="#shape10" />
+  </g>
+  <g transform="translate(373 107) scale(0.55)">
+    <use href="#shape6" />
+  </g>
+  <g transform="translate(94 168) scale(0.55)">
+    <use href="#shape6" />
+  </g>
+  <g transform="translate(272 177) scale(0.55)">
+    <use href="#shape8" />
+  </g>
+  <g transform="translate(228 267) scale(0.53)">
+    <use href="#shape10" />
+  </g>
+  <g transform="translate(68 268) scale(0.54)">
+    <use href="#shape8" />
+  </g>
+  <g transform="translate(37 109) scale(0.44)">
+    <use href="#shape9" />
+  </g>
+  <g transform="translate(381 297) scale(0.44)">
+    <use href="#shape9" />
+  </g>
+  <g transform="translate(239 105) scale(0.49)">
+    <use href="#shape9" />
+  </g>
+  <g transform="translate(139 419) scale(0.48)">
+    <use href="#shape9" />
+  </g>
+  <g transform="translate(295 372) scale(0.49)">
+    <use href="#shape9" />
+  </g>
+  <g transform="translate(330 141) rotate(7) scale(0.51)">
+    <use href="#shape11" />
+  </g>
+  <g transform="translate(132 274) rotate(-16) scale(0.55)">
+    <use href="#shape11" />
+  </g>
+  <g transform="translate(225 322) rotate(8) scale(0.52)">
+    <use href="#shape11" />
+  </g>
+</svg>

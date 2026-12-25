@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "云舱 Cloustra",
+  "short_name": "云舱",
+  "description": "连接主机，继续你的 AI 会话与工作。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f4",
+  "theme_color": "#f7f7f4",
+  "icons": [
+    {
+      "src": "/icons/cloustra-octopus-192.png?v=octopus-v2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/cloustra-octopus-512.png?v=octopus-v2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/cloustra-octopus-maskable-512.png?v=octopus-v2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

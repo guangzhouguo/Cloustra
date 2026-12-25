@@ -1,0 +1,13 @@
+import {createRoot} from 'react-dom/client';
+import {FixtureToolWindows} from './tool-window-provider';
+import {UwDocumentHost} from '../../src/client/UwDocumentEditor';
+import {FilePreviewHost} from '../../src/client/FilePreview';
+import {openUwDocument} from '../../src/client/uw-document-client';
+import {openFilePreview} from '../../src/client/file-preview-client';
+import {setToken,clearAccess} from '../../src/client/api';
+import '../../src/client/styles.css';
+import '../../src/client/mobile.css';
+import '../../src/client/tablet.css';
+const thread='11111111-1111-4111-8111-111111111111',query=new URLSearchParams(location.search),id=query.get('document')!,path=query.get('source')!;
+setToken('markdown-document-fixture');window.addEventListener('fixture-revoke-access',()=>clearAccess());
+createRoot(document.getElementById('root')!).render(<FixtureToolWindows><button onClick={()=>openUwDocument(thread,{documentId:id})}>打开 MD</button><button onClick={()=>openFilePreview(thread,{path})}>只读预览</button><UwDocumentHost threadId={thread} sessionTitle="Markdown 保存验证"/><FilePreviewHost threadId={thread} sessionTitle="Markdown 保存验证"/></FixtureToolWindows>);

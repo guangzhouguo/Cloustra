@@ -1,0 +1,17 @@
+import {it,expect} from 'vitest';
+import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {UwDocuments} from '../src/server/uw/documents';
+const thread='11111111-1111-4111-8111-111111111111';
+for(const encoding of ['utf8','utf16le','utf16be'] as const)it(`reads an entire large ${encoding} script in bounded versioned chunks without changing history`,async()=>{
+ const home=await mkdtemp(join(tmpdir(),'text-chunks-'));try{const text='# 中文🙂 and a quoted value\r\n'.repeat(40000),raw=Buffer.from(text,encoding==='utf8'?'utf8':'utf16le'),bytes=encoding==='utf8'?raw:Buffer.concat([encoding==='utf16le'?Buffer.from([0xff,0xfe]):Buffer.from([0xfe,0xff]),encoding==='utf16be'?raw.swap16():raw]);const docs=new UwDocuments({directory:join(home,'docs'),python:'/missing-python'}),doc=await docs.openBytes(thread,bytes,'large.py',{convertToPages:false}),history=await docs.history(thread,doc.id);let offset=0,result='',pages=0;
+ do{const chunk=await docs.textContent(thread,doc.id,0,offset);expect(chunk.offset).toBe(offset);expect(chunk.totalBytes).toBe(bytes.length);expect(chunk.text.length).toBeLessThan(text.length);result+=chunk.text;offset=chunk.nextOffset??bytes.length;pages++;expect(pages).toBeLessThan(100);}while(offset<bytes.length);
+ expect(pages).toBeGreaterThan(1);expect(result).toBe(text.replaceAll('\r\n','\n'));expect((await docs.history(thread,doc.id)).currentVersionId).toBe(history.currentVersionId);expect((await docs.downloadOriginal(thread,doc.id)).bytes).toEqual(bytes);
+ }finally{await rm(home,{recursive:true,force:true});}
+},20000);
+it('rejects a continuation inside a UTF-8 character and retains binary validation',async()=>{
+ const home=await mkdtemp(join(tmpdir(),'text-chunks-invalid-'));try{const docs=new UwDocuments({directory:join(home,'docs')}),doc=await docs.openBytes(thread,Buffer.from('中文脚本'),'x.py');await expect(docs.textContent(thread,doc.id,0,1)).rejects.toMatchObject({status:400});const binary=await docs.openBytes(thread,Buffer.from([0,1,2]),'bad.py');await expect(docs.textContent(thread,binary.id,0)).rejects.toMatchObject({status:415});}finally{await rm(home,{recursive:true,force:true});}
+});
+it('accepts continuation positions through the document HTTP route contract',async()=>{
+ const home=await mkdtemp(join(tmpdir(),'text-chunks-http-'));const express=(await import('express')).default,{createServer}=await import('node:http'),{uwDocumentRoutes}=await import('../src/server/uw/document-routes');const docs=new UwDocuments({directory:join(home,'docs')}),doc=await docs.openBytes(thread,Buffer.from('const answer=42;\n'.repeat(30000)),'large.ts'),app=express();app.use('/api/uw',uwDocumentRoutes({documents:docs}));const server=createServer(app);await new Promise<void>(done=>server.listen(0,'127.0.0.1',done));try{const base=`http://127.0.0.1:${(server.address() as {port:number}).port}/api/uw/codex/sessions/${thread}/documents/${doc.id}/text?revision=0`;const first=await(await fetch(base)).json();expect(first.nextOffset).toBeGreaterThan(0);const response=await fetch(base+'&offset='+first.nextOffset);expect(response.status).toBe(200);expect((await response.json()).offset).toBe(first.nextOffset);expect((await fetch(base+'&offset=-1')).status).toBe(400);}finally{server.closeAllConnections();await new Promise<void>(done=>server.close(()=>done()));await rm(home,{recursive:true,force:true});}
+});

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="UTF-8">
+<style>[data-message-author-role]{white-space:pre-wrap}</style>
+<nav aria-label="Chat mode"><button aria-pressed="true">MODE</button></nav>
+<button data-testid="accounts-profile-button">Private account</button>
+<div id="prompt-textarea" contenteditable="true" role="textbox"></div>
+<button data-testid="send-button" disabled>Send</button>
+<article>Chat Work /c/ffffffff-ffff-4fff-8fff-ffffffffffff</article>
+<section id="messages"></section>
+<script>
+const editor=document.querySelector('#prompt-textarea'),button=document.querySelector('[data-testid=send-button]');
+editor.addEventListener('input',()=>setTimeout(()=>button.disabled=false,100));
+button.addEventListener('click',()=>{
+ const text=editor.innerText;
+ fetch('/submitted',{method:'POST',body:text});
+ const item=document.createElement('div');item.dataset.messageAuthorRole='user';item.textContent=text;document.querySelector('#messages').append(item);
+ button.disabled=true;editor.innerText='';
+ if(!location.search.includes('lost'))setTimeout(()=>history.replaceState({},'', '/c/11111111-1111-4111-8111-111111111111'),200);
+});
+</script>

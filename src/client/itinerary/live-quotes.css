@@ -1,0 +1,66 @@
+.tq-box .tq-query .tq-check { display:inline-flex; vertical-align:middle; margin-inline-start:12px; }
+@container (max-width:590px) {
+  .tq-box .tq-query .tq-check { margin-inline-start:0; padding-inline-end:8px; }
+}
+.tq-live { margin:12px 0; display:grid; gap:10px; grid-template-columns:minmax(0,1fr); }
+.tq-live>div:first-child strong { font-size:1rem; }
+.tq-live small { display:block; }
+.tq-live .tql-empty { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; margin:0; padding:12px 14px; background:var(--theme-bg); border-radius:10px; font-size:.84rem; }
+.tq-live .tql-empty dt { font-weight:600; }
+.tq-live .tql-empty dd { margin:0; color:var(--muted); overflow-wrap:anywhere; }
+.tq-live .tql-empty button { vertical-align:baseline; padding:0; }
+.tq-live .tql-sort { gap:5px 14px; }
+.tq-live select { background:var(--theme-bg); color:var(--ink); font:inherit; font-size:.82rem; padding:5px 9px; border:1px solid var(--line); border-radius:8px; max-width:100%; }
+.tq-live .tql-item { border-radius:12px; border:1px solid var(--line); overflow:hidden; }
+.tq-live .tql-item header { background:var(--theme-bg); display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:3px 10px; padding:10px 15px; }
+.tq-live .tql-item header span { color:var(--tq-green); font-size:.8rem; font-weight:580; }
+.tq-live .tql-row { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(145px,auto) 124px; gap:6px 18px; margin:0 15px; padding:9px 0; }
+.tq-live .tql-row+.tql-row { border-top:1px solid var(--line); }
+.tq-live .tql-row a { justify-self:end; font-weight:560; }
+.tq-live .tql-amount { text-align:end; font-size:.82rem; }
+.tq-live .tql-amount b { color:var(--tq-green); font-size:1.09rem; }
+.tq-live .tql-warning { color:light-dark(#92430e,#fcc58e); font-size:.84rem; }
+.tq-live .tql-item .tql-warning { padding:8px 15px 0; }
+.tq-box :is(.tq-live,.tq-links) summary { color:var(--tq-green); cursor:pointer; width:fit-content; font-size:.83rem; padding:5px 0; }
+.tq-box .tq-links { border-top:1px solid var(--line); padding:7px 0; }
+.tq-live .tql-item details { margin:0 15px 5px; }
+.tq-live .tql-item details p { color:var(--muted); font-size:.82rem; margin:0 0 9px; }
+.tq-live .tql-item details summary { padding:0 0 5px; }
+.tq-live>button { justify-self:center; }
+@container (max-width:590px) {
+  .tq-live .tql-empty { gap:8px 10px; padding:10px; }
+  .tq-live .tql-empty button { display:flex; }
+  .tq-live .tql-item header { padding:9px 10px; }
+  .tq-live .tql-row { margin:0 10px; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; }
+  .tq-live .tql-row a { grid-column:2; }
+  .tq-live .tql-row>div:first-child { grid-row:1/span 2; }
+  .tq-live .tql-item details { margin:0 10px 5px; }
+  .tq-live .tql-amount small { font-size:.77rem; }
+  .tq-live .tql-item header small { font-size:.78rem; }
+}
+@container (max-width:310px) {
+  .tq-live .tql-row { display:flex; flex-wrap:wrap; justify-content:space-between; }
+  .tq-live .tql-row>div:first-child { width:100%; }
+  .tq-live .tql-amount { text-align:start; }
+}
+
+.tq-live .tql-split>.tq-note { padding:8px 15px 10px; background:var(--theme-bg); }
+.tq-live .tql-apply { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:6px 15px; background:var(--tq-surface); }
+.tq-live .tql-apply strong { color:var(--tq-green); }
+.tq-live .tql-apply .tq-actions { margin:0 0 0 auto; }
+.tq-live .tql-apply [role=alert] { margin:0; font-size:.85rem; }
+.tq-live .tql-split header { gap:6px 12px; }
+@container (max-width:590px) {
+  .tq-live .tql-apply { padding:7px 10px; }
+  .tq-live .tql-split header .tql-amount { text-align:start; }
+  .tq-live .tql-split .tql-row { gap:2px 10px; }
+  .tq-live .tql-split>.tq-note { padding:8px 10px; font-size:.78rem; }
+}
+
+.tq-live .tql-comparison { margin:0; padding:7px 15px; font-size:.82rem; line-height:1.5; color:var(--muted); border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.tq-live .tql-comparison.is-match { background:var(--tq-surface); color:var(--tq-green); font-weight:560; }
+.tq-live .tql-row small.tql-delta { color:var(--tq-green); font-weight:600; }
+@container (max-width:590px) {
+  .tq-live .tql-comparison { padding-inline:10px; }
+  .tq-live .tql-amount { max-width:145px; overflow-wrap:anywhere; }
+}

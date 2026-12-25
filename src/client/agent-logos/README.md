@@ -1,0 +1,1 @@
+Monochrome SVGs from [Lobe Icons](https://github.com/lobehub/lobe-icons/tree/master/packages/static-svg/icons), MIT license included. The ZCode shortcut uses a plain letter Z. These marks identify their respective applications.

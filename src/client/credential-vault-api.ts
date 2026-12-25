@@ -1,0 +1,7 @@
+import {captureAccessCheck,getAccessSignal,getToken,requirePairing} from './api';import {computerUrl} from './computer-scope';
+export class KeeperClaimRequired extends Error{
+ constructor(readonly digest:string){super('请在主机确认 SSH 与工具凭据的归属。');}
+}
+export async function credentialRequest<T>(action:'personal-list'|'list'|'claim'|'challenge'|'save'|'remove'|'agent',body?:unknown,signal?:AbortSignal):Promise<T>{const list=action==='list'||action==='personal-list';const active=AbortSignal.any([getAccessSignal(),AbortSignal.timeout(20000),...(signal?[signal]:[])]),check=captureAccessCheck(active);check();let response:Response;try{response=await fetch(computerUrl('/api/credentials'+(action==='personal-list'?'?personal=1':list?'':'/'+action)),{method:list?'GET':'POST',headers:{'Content-Type':'application/json','X-Butler-Token':getToken()},...(list?{}:{body:JSON.stringify(body)}),cache:'no-store',credentials:'same-origin',redirect:'error',signal:active});}catch{throw Error('凭据操作结果尚未确认，请刷新目录；不会自动重试。');}check();if(response.status===401){requirePairing();throw Error('主机连接授权已失效。');}const value=await response.json();check();
+ if(list&&response.status===409&&value?.code==='KEEPER_CLAIM_REQUIRED'&&typeof value.keeperDigest==='string'&&/^[a-f0-9]{64}$/.test(value.keeperDigest))throw new KeeperClaimRequired(value.keeperDigest);
+ if(!response.ok)throw Error(typeof value?.error==='string'?value.error:'凭据操作未完成。');return value as T;}

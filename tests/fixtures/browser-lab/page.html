@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Independent DOM fixture</title>
+<style>
+body{margin:0;font:16px system-ui;background:white;color:#222}.block{padding:16px}#editor{font-size:18px;width:85%}#rich{min-height:70px;border:1px solid #888;padding:10px}#nested{height:240px;overflow:auto;border:2px solid #456;margin:20px}#nestedContent{height:1400px}.sticky{position:sticky;top:0;background:#cef;padding:8px}#nestedTarget{margin-top:700px}#spacer{height:750px}#target{font-size:20px;margin:20px}#lazy{height:220px;overflow:auto;margin:20px;border:2px solid #846}.row{height:100px}#virtual{height:200px;overflow:auto;margin:20px;border:2px solid #684}#virtualContent{height:700px}#tail{height:900px}
+</style>
+<div class="block"><h1>DOM fixture</h1><form id="form"><input id="editor" value=""><input id="password" type="password" value="" autocomplete="off"><div id="rich" contenteditable="true"><b>Bold</b> plain 😀 <i>italic</i></div><div id="emptyRich" contenteditable="true" style="min-height:35px;border:1px solid #999"><p><br></p></div><div id="unsupportedRich" contenteditable="true"><span contenteditable="false">Token</span> rest</div><button id="submit" type="submit">Submit</button><output id="submitted"></output><output id="result">none</output></form></div>
+<div id="nested"><div id="nestedContent"><div class="sticky"><button id="stickyButton">Sticky</button></div><button id="nestedTarget">Nested target</button></div></div>
+<div id="spacer"></div><button id="target">Target far down</button><button id="wrong">Wrong target</button>
+<div id="lazy"><div class="row">Lazy 0</div><div class="row">Lazy 1</div><div class="row">Lazy 2</div><div class="row">Lazy 3</div></div><output id="loaded">0</output>
+<div id="virtual"><div id="virtualContent"><button id="retiring-target">Retiring target</button></div></div><div id="tail"></div>
+<script>
+window.clicks=[];
+for(const id of ['target','wrong','nestedTarget','stickyButton','retiring-target'])document.getElementById(id).addEventListener('click',()=>{document.getElementById('result').textContent=id;window.clicks.push(id);});
+document.getElementById('submit').onclick=()=>{document.getElementById('submitted').textContent=document.getElementById('editor').value+'|'+document.getElementById('rich').innerHTML;};
+window.submissions=[];document.getElementById('form').onsubmit=event=>{event.preventDefault();window.submissions.push(document.getElementById('editor').value);document.getElementById('submitted').textContent=document.getElementById('editor').value+'|'+document.getElementById('rich').innerHTML;};
+for(const id of ['rich','emptyRich'])document.getElementById(id).addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();document.getElementById('form').requestSubmit();}});
+let count=0;const lazy=document.getElementById('lazy');lazy.addEventListener('scroll',()=>{if(lazy.scrollTop+lazy.clientHeight>=lazy.scrollHeight-3&&count<3){count++;const row=document.createElement('div');row.className='row';row.textContent='Added '+count;lazy.appendChild(row);document.getElementById('loaded').textContent=String(count);}});
+window.retire=()=>{document.getElementById('retiring-target').remove();};
+</script>

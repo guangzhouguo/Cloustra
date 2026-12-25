@@ -1,0 +1,13 @@
+import {uiText} from './language';
+import {RemoteDownload} from './RemoteDownload';
+import {useEffect,useRef,useState} from 'react';
+import {apiGet,apiPost,errorText} from './api';
+import {Icon} from './icons';
+export function PaintHostProject({id,beforeExport,onClose}:{id:string;beforeExport:()=>Promise<void>;onClose:()=>void}){
+ const [layers,setLayers]=useState<Array<{id:string;name:string;editable:boolean;visible:boolean}>>([]),[busy,setBusy]=useState(false),[url,setUrl]=useState(''),[error,setError]=useState('');
+ useEffect(()=>{const ctrl=new AbortController();void apiGet<{layers:typeof layers}>(`/api/paint/layered/${id}`,ctrl.signal).then(result=>setLayers(result.layers)).catch(e=>{if(!ctrl.signal.aborted)setError(errorText(e));});return()=>ctrl.abort();},[id]);
+ useEffect(()=>{if(!busy)return;let closed=false;const ctrl=new AbortController();const timer=setInterval(()=>{void apiGet<{state:string;url?:string;error?:string}>(`/api/paint/layered/${id}/export`,ctrl.signal).then(result=>{if(closed)return;if(result.state==='ready'){setUrl(result.url??'');setBusy(false);}else if(result.state==='failed'||result.state==='idle'){setError(result.error??'导出已中断，请重试。');setBusy(false);}}).catch(e=>{if(!closed){setError(errorText(e));setBusy(false);}});},1500);return()=>{closed=true;ctrl.abort();clearInterval(timer);};},[id,busy]);
+ const saving=useRef(false),[preparing,setPreparing]=useState(false);
+ const exportFile=async()=>{if(saving.current)return;saving.current=true;setPreparing(true);setError('');setUrl('');try{await beforeExport();const result=await apiPost<{state:string;url?:string}>(`/api/paint/layered/${id}/export`,{});if(result.state==='ready')setUrl(result.url??'');else setBusy(true);}catch(e){setError(errorText(e));}finally{saving.current=false;setPreparing(false);}};
+ return <aside className="paint-works" aria-label={uiText('主机工程图层')}><header><strong>{uiText('工程图层')}</strong><button type="button" aria-label={uiText('关闭工程图层')} onClick={onClose}><Icon name="close"/></button></header><p>{uiText('绘画自动保存在主机，同一电脑的各设备共享。原工程图层保留；本版在独立绘画层创作。')}</p><ul>{layers.map(layer=><li key={layer.id}><strong>{layer.name||uiText('未命名图层')}</strong><small>{layer.editable?uiText('可绘画'):uiText('原图层 · 只读')}{!layer.visible?uiText(' · 已隐藏'):''}</small></li>)}</ul><p>{uiText('需要在电脑继续分层编辑时，可导出完整工程。导出不会覆盖原文件。')}</p><button type="button" disabled={busy||preparing} onClick={()=>void exportFile()}>{busy||preparing?<><span className="paint-spinner"/>{uiText('主机正在导出')}</>:uiText('导出分层文件')}</button>{url&&<p><RemoteDownload path={url} download>{uiText('下载分层文件')}</RemoteDownload><small>{uiText('手机日常绘画无需下载完整工程。')}</small></p>}{error&&<p className="paint-error" role="alert">{uiText(error)}</p>}</aside>;
+}

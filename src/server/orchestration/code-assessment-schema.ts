@@ -1,0 +1,4 @@
+/** Schemas describe model arguments; pure validators and host evidence binding are authoritative. */
+import {z} from 'zod';
+export const assessmentPolicySchema=z.object({version:z.literal(1),criteria:z.array(z.object({id:z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/),label:z.string().trim().min(1).max(120),required:z.boolean()}).strict()).min(1).max(8)}).strict();
+export const assessmentSchema=z.object({publicationHash:z.string().regex(/^[a-f0-9]{64}$/),ratings:z.array(z.object({criterionId:z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/),status:z.enum(['pass','fail','unknown']),reason:z.string().trim().min(1).max(2000),evidence:z.array(z.discriminatedUnion('kind',[z.object({kind:z.literal('file'),path:z.string().min(1).max(200)}).strict(),z.object({kind:z.literal('test'),receiptKey:z.string().trim().min(1).max(300)}).strict()])).max(8)}).strict()).min(1).max(8)}).strict();

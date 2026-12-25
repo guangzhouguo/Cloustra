@@ -1,0 +1,120 @@
+import {officeStyleSchema} from '../office-format.js';
+import {wordAssistanceRequestSchema} from '../word-assistance.js';
+import {sessionInputRequestSchema} from '../session-files.js';
+import {collectionQuery,pagesQuery} from './collection.js';
+import {remoteFileUrl} from '../remote-file-links.js';
+import {z} from 'zod';
+import {UW_ARTIFACT_READ_MS} from '../uw.js';
+import {contract} from './contracts.js';
+import {MAX_TEXT_BYTES,textEditableKind,type UwDocumentInk} from '../uw-documents.js';
+import {managerQuery,fileManagerSettings,fileManagerPreferences} from '../file-manager.js';
+import {MAX_DOCUMENT_REVISION} from '../document-history.js';
+const uuid=z.string().uuid();
+export const artifactLookupQuery=z.object({lookup:z.union([z.literal('start'),uuid]).optional()}).strict();
+const unit=z.number().finite().min(0).max(1);
+const point=z.object({x:unit,y:unit,width:z.number().finite().min(.1).max(12).optional()}).strict();
+const rect=z.object({x:unit,y:unit,width:unit.refine(v=>v>0),height:unit.refine(v=>v>0)}).strict().refine(v=>v.x+v.width<=1.000001&&v.y+v.height<=1.000001);
+const edit=z.object({id:uuid.optional(),page:z.number().int().min(1).max(200),type:z.enum(['replaceText','text','rect','ink','highlight']),blockId:z.string().max(100).optional(),rect:rect.optional(),text:z.string().max(12000).optional(),fontSize:z.number().finite().min(4).max(144).optional(),color:z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),strokeWidth:z.number().finite().min(.5).max(12).optional(),points:z.array(point).min(2).max(2000).optional()}).strict().superRefine((v,c)=>{
+  if(v.type==='replaceText'&&(!v.blockId||v.text===undefined)||v.type==='text'&&(!v.rect||!v.text?.trim())||(v.type==='rect'||v.type==='highlight')&&!v.rect||v.type==='ink'&&!v.points)c.addIssue({code:'custom',message:'编辑参数不完整。'});
+});
+const comment=z.object({id:uuid,text:z.string().trim().min(1).max(4000),markIds:z.array(uuid).min(1).max(10000)}).strict();
+export const inkSchema=z.object({version:z.literal(1),objects:z.array(edit.refine(value=>!!value.id&&value.type!=='replaceText',{message:'对象需要稳定编号，且不能替换背景文字。'})).max(1000)}).strict().superRefine((value,ctx)=>{if(new Set(value.objects.map(object=>object.id)).size!==value.objects.length)ctx.addIssue({code:'custom',message:'对象编号重复。'});}).transform(value=>value as UwDocumentInk);
+export const documentSaveSchema=z.object({requestId:uuid,revision:z.number().int().min(0).max(MAX_DOCUMENT_REVISION),edits:z.array(edit).max(100),comments:z.array(comment).max(200).optional(),ink:inkSchema.optional(),writeSource:z.boolean().optional(),expectedVersionId:uuid.optional()}).strict().refine(value=>value.edits.length>0||value.comments!==undefined||value.ink!==undefined,{message:'请添加修改或批注。'});
+export const documentRestoreSchema=z.object({requestId:uuid,expectedVersionId:uuid,targetVersionId:uuid,writeSource:z.boolean()}).strict();
+export const documentDiscardSchema=z.object({transactionId:uuid}).strict();
+export const documentApplyResultSchema=z.object({requestId:uuid,resultRequestId:uuid,expectedVersionId:uuid,expectedCandidateId:uuid}).strict();
+export const documentDraftSchema=z.object({edits:z.array(edit).max(100),comments:z.array(comment).max(200).optional(),ink:inkSchema.optional()}).strict();
+export const documentSendSchema=z.object({requestId:uuid,revision:z.number().int().min(0).max(MAX_DOCUMENT_REVISION),targetThreadId:uuid.optional(),note:z.string().max(12000).optional(),focusPage:z.number().int().positive().optional(),draft:documentDraftSchema.optional()}).strict();
+export const textSaveSchema=z.object({requestId:uuid,revision:z.number().int().min(0).max(MAX_DOCUMENT_REVISION),text:z.string().max(MAX_TEXT_BYTES).refine(text=>!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text)&&new TextEncoder().encode(text).length<=MAX_TEXT_BYTES,'文本超过 128 KB 或含有非文本字符。')}).strict();
+export const textSavePartSchema=textSaveSchema.omit({text:true}).extend({index:z.number().int().min(0).safe(),text:textSaveSchema.shape.text,final:z.boolean()}).strict();
+export const textCreateSchema=z.object({requestId:uuid,name:z.string().min(1).max(200).refine(name=>name===name.trim()&&!/[\\/:\u0000-\u001f\u007f]/u.test(name)&&!!textEditableKind(name),'请输入受支持的文本文件名，例如 script.py。'),text:textSaveSchema.shape.text}).strict();
+export const nativeSaveQuery=z.object({requestId:uuid,revision:z.coerce.number().int().min(0).max(MAX_DOCUMENT_REVISION),uploadId:uuid.optional(),name:z.string().max(3000).optional(),mime:z.string().max(100).optional()}).strict();
+export const libraryQuery=z.object({q:z.string().max(200).default(''),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict();
+export const libraryAddSchema=z.object({id:z.string().min(1).max(100)}).strict();
+export const sourceDownloadQuery=z.object({path:z.string().trim().min(1).max(8192).refine(value=>!/[\u0000-\u001f\u007f]/u.test(value))}).strict();
+const officeUnit=z.number().finite().min(0).max(1);
+const officeRect=z.object({x:officeUnit,y:officeUnit,width:officeUnit.refine(v=>v>0),height:officeUnit.refine(v=>v>0)}).strict().refine(v=>v.x+v.width<=1.000001&&v.y+v.height<=1.000001);
+export const officeSaveSchema=z.object({requestId:z.string().uuid(),revision:z.number().int().min(0).max(MAX_DOCUMENT_REVISION),changes:z.array(z.object({id:z.string().min(1).max(200),text:z.string().max(20000),valueType:z.enum(['string','number','formula']).optional(),style:officeStyleSchema.optional(),rect:officeRect.optional()}).strict()).min(1).max(500)}).strict().refine(value=>new Set(value.changes.map(change=>change.id)).size===value.changes.length,'同一内容不能重复修改。');
+export const noQuery=z.object({}).strict();
+export const revisionQuery=z.object({revision:z.coerce.number().int().min(0).max(MAX_DOCUMENT_REVISION).optional()}).strict();
+export const previewQuery=z.object({revision:z.coerce.number().int().min(0).max(0).optional()}).strict();
+export const textQuery=revisionQuery.extend({offset:z.coerce.number().int().min(0).safe().optional()}).strict();
+export const markdownImageQuery=z.object({revision:z.coerce.number().int().min(0).max(MAX_DOCUMENT_REVISION),ref:z.string().min(1).max(4096)}).strict();
+export const previewTextQuery=previewQuery.extend({offset:z.coerce.number().int().min(0).safe().optional()}).strict();
+export const imageQuery=revisionQuery.extend({quality:z.enum(['preview','original','thumbnail','compact']).optional()}).strict();
+export const previewImageQuery=previewQuery.extend({quality:z.enum(['preview','original','thumbnail','compact']).optional()}).strict();
+export const uploadQuery=z.object({membership:z.literal('deferred').optional()}).strict();
+export const openSchema=z.union([z.object({path:z.string().trim().min(1).max(8192)}).strict(),z.object({url:z.string().max(8192).refine(value=>value.startsWith('/api/')||!!remoteFileUrl(value))}).strict()]);
+/** Explicit legacy misclassifications, shared by compatibility and journal migration. */
+export const documentOpenSchema=z.union([openSchema,z.object({resultPath:z.string().trim().min(1).max(8192)}).strict()]);
+export const isLegacyPreviewReadOperation=(operation:string)=>operation==='documents.postCodexSessionsByThreadIdDocumentsPreview'||operation==='documents.postCodexSessionsByThreadIdDocumentsResolve';
+/** Public domain destinations; business validators remain shared with HTTP handlers. */
+export const DOCUMENTS_CONTRACTS=[
+ contract('documents.sourceDownload','GET','/api/uw/codex/sessions/:threadId/documents/source/download',{params:z.object({threadId:uuid}).strict(),query:sourceDownloadQuery,responseKind:'file'}),
+ contract('documents.fileManagerDownload','GET','/api/uw/codex/sessions/:threadId/documents/manager/download',{params:z.object({threadId:uuid}).strict(),query:libraryAddSchema,responseKind:'file'}),
+ contract('documents.createText','POST','/api/uw/codex/sessions/:threadId/documents/text/create',{params:z.object({threadId:uuid}).strict(),query:noQuery,body:textCreateSchema,bodyLimit:1048576,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.sessionFilesCapability','GET','/api/uw/codex/sessions/:threadId/documents/inputs/capabilities',{params:z.object({threadId:uuid}).strict(),query:noQuery}),
+ contract('documents.prepareSessionInputs','POST','/api/uw/codex/sessions/:threadId/documents/inputs',{params:z.object({threadId:uuid}).strict(),query:noQuery,body:sessionInputRequestSchema,mutation:'idempotent',receiptOwner:'domain'}),
+ contract('documents.sessionInputsReceipt','GET','/api/uw/codex/sessions/:threadId/documents/inputs/:requestId',{params:z.object({threadId:uuid,requestId:uuid}).strict(),query:noQuery}),
+ contract('documents.fileManagerPreferences','GET','/api/uw/codex/sessions/:threadId/documents/manager/preferences',{params:z.object({threadId:uuid}).strict(),query:noQuery}),
+ contract('documents.updateFileManagerPreferences','POST','/api/uw/codex/sessions/:threadId/documents/manager/preferences',{params:z.object({threadId:uuid}).strict(),query:noQuery,body:fileManagerPreferences,mutation:'idempotent',receiptOwner:'domain'}),
+ contract('documents.fileManagerCatalog','GET','/api/uw/codex/sessions/:threadId/documents/manager',{params:z.object({threadId:uuid}).strict(),query:managerQuery}),
+ contract('documents.fileManagerSettings','POST','/api/uw/codex/sessions/:threadId/documents/manager/settings',{params:z.object({threadId:uuid}).strict(),query:noQuery,body:fileManagerSettings,bodyLimit:262144,mutation:'idempotent',receiptOwner:'domain'}),
+ contract('documents.fileManagerOpen','POST','/api/uw/codex/sessions/:threadId/documents/manager/open',{timeoutMs:120000,params:z.object({threadId:uuid}).strict(),query:noQuery,body:libraryAddSchema,mutation:'idempotent',receiptOwner:'domain'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsLibrary','GET','/api/uw/codex/sessions/:threadId/documents/library',{params:z.object({threadId:uuid}).strict(),query:libraryQuery}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsLibraryAdd','POST','/api/uw/codex/sessions/:threadId/documents/library/add',{params:z.object({threadId:uuid}).strict(),query:noQuery,body:libraryAddSchema,mutation:'idempotent',receiptOwner:'domain'}),
+ contract('documents.getCodexSessionsByThreadIdDocuments','GET','/api/uw/codex/sessions/:threadId/documents',{params:z.object({threadId:z.string().uuid()}).strict(),query:collectionQuery,bodyLimit:524288}),
+ // Current-source reconciliation is owned by UwDocuments' persisted identities,
+ // refresh lock and result hash/order checks, not an original-result receipt.
+ contract('documents.postCodexSessionsByThreadIdDocumentsRefresh','POST','/api/uw/codex/sessions/:threadId/documents/refresh',{params:z.object({threadId:z.string().uuid()}).strict(),query:pagesQuery,body:z.unknown(),bodyLimit:524288,mutation:'idempotent',receiptOwner:'domain'}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsByDocIdMembership','POST','/api/uw/codex/sessions/:threadId/documents/:docId/membership',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:pagesQuery,body:z.object({member:z.boolean()}).strict(),bodyLimit:524288}),
+ // These POSTs carry source locators for collection lookup or disposable
+ // reader caches. Neither saves, adds, edits or sends the user's document.
+ contract('documents.applicationFileLocation','POST','/api/uw/apps/:app/sessions/:sessionId/file-location',{params:z.object({app:z.enum(['zcode','chatgpt','butler','paint']),sessionId:z.string().min(1).max(512)}).strict(),query:noQuery,body:openSchema,bodyLimit:16384,mutation:'read'}),
+ contract('documents.fileLocation','POST','/api/uw/codex/sessions/:threadId/documents/location',{params:z.object({threadId:uuid}).strict(),query:noQuery,body:openSchema,bodyLimit:16384,mutation:'read'}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsResolve','POST','/api/uw/codex/sessions/:threadId/documents/resolve',{params:z.object({threadId:z.string().uuid()}).strict(),query:noQuery,body:openSchema,bodyLimit:524288,mutation:'read'}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsPreview','POST','/api/uw/codex/sessions/:threadId/documents/preview',{timeoutMs:120000,params:z.object({threadId:z.string().uuid()}).strict(),query:noQuery,body:openSchema,bodyLimit:524288,mutation:'read'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsPreviewsByDocId','GET','/api/uw/codex/sessions/:threadId/documents/previews/:docId',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:previewQuery,bodyLimit:524288}),
+ ...(['previews/',''] as const).map(prefix=>contract(prefix?'documents.previewMarkdownImage':'documents.markdownImage','GET',`/api/uw/codex/sessions/:threadId/documents/${prefix}:docId/markdown-image`,{params:z.object({threadId:uuid,docId:uuid}).strict(),query:markdownImageQuery,responseKind:'file'})),
+ contract('documents.getCodexSessionsByThreadIdDocumentsPreviewsByDocIdText','GET','/api/uw/codex/sessions/:threadId/documents/previews/:docId/text',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:previewTextQuery}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsPreviewsByDocIdPageSizes','GET','/api/uw/codex/sessions/:threadId/documents/previews/:docId/page-sizes',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:previewQuery,bodyLimit:524288}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsPreviewsByDocIdPagesByPage','GET','/api/uw/codex/sessions/:threadId/documents/previews/:docId/pages/:page',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid(),page:z.string().regex(/^\d+$/)}).strict(),query:previewQuery,bodyLimit:524288}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsPreviewsByDocIdPagesByPageImage','GET','/api/uw/codex/sessions/:threadId/documents/previews/:docId/pages/:page/image',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid(),page:z.string().regex(/^\d+$/)}).strict(),query:previewImageQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsPreviewsByDocIdDownload','GET','/api/uw/codex/sessions/:threadId/documents/previews/:docId/download',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:previewQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsPreviewsByDocIdOriginalDownload','GET','/api/uw/codex/sessions/:threadId/documents/previews/:docId/original/download',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:noQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsOpen','POST','/api/uw/codex/sessions/:threadId/documents/open',{params:z.object({threadId:z.string().uuid()}).strict(),query:noQuery,body:documentOpenSchema,bodyLimit:524288}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsUpload','POST','/api/uw/codex/sessions/:threadId/documents/upload',{params:z.object({threadId:z.string().uuid()}).strict(),query:uploadQuery.extend({name:z.string().max(3000).optional(),mime:z.string().max(100).optional()}).strict(),body:z.undefined(),bodyKind:'binary',bodyLimit:52428800}),
+ contract('documents.documentHistory','GET','/api/uw/codex/sessions/:threadId/documents/:docId/history',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery}),
+ contract('documents.documentHistoryVersion','GET','/api/uw/codex/sessions/:threadId/documents/:docId/history/:versionId',{params:z.object({threadId:uuid,docId:uuid,versionId:uuid}).strict(),query:noQuery}),
+ contract('documents.documentRestore','POST','/api/uw/codex/sessions/:threadId/documents/:docId/history/restore',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery,body:documentRestoreSchema,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.documentDiscard','POST','/api/uw/codex/sessions/:threadId/documents/:docId/history/discard',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery,body:documentDiscardSchema,mutation:'idempotent',receiptOwner:'domain'}),
+ contract('documents.documentApplyResult','POST','/api/uw/codex/sessions/:threadId/documents/:docId/history/apply-result',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery,body:documentApplyResultSchema,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocId','GET','/api/uw/codex/sessions/:threadId/documents/:docId',{timeoutMs:120000,params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:revisionQuery,bodyLimit:524288}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdBackgroundPageSizes','GET','/api/uw/codex/sessions/:threadId/documents/:docId/background/page-sizes',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:revisionQuery}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdBackgroundPagesByPage','GET','/api/uw/codex/sessions/:threadId/documents/:docId/background/pages/:page',{params:z.object({threadId:uuid,docId:uuid,page:z.string().regex(/^\d+$/)}).strict(),query:revisionQuery}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdBackgroundPagesByPageImage','GET','/api/uw/codex/sessions/:threadId/documents/:docId/background/pages/:page/image',{params:z.object({threadId:uuid,docId:uuid,page:z.string().regex(/^\d+$/)}).strict(),query:imageQuery,responseKind:'file'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdText','GET','/api/uw/codex/sessions/:threadId/documents/:docId/text',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:textQuery}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsByDocIdText','POST','/api/uw/codex/sessions/:threadId/documents/:docId/text',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery,body:textSaveSchema,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.textSavePart','POST','/api/uw/codex/sessions/:threadId/documents/:docId/text/parts',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery,body:textSavePartSchema,bodyLimit:524288,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsByDocIdNative','POST','/api/uw/codex/sessions/:threadId/documents/:docId/native',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:nativeSaveQuery,body:z.undefined(),bodyKind:'binary',bodyLimit:52428800,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdPageSizes','GET','/api/uw/codex/sessions/:threadId/documents/:docId/page-sizes',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:revisionQuery,bodyLimit:524288}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdPagesByPage','GET','/api/uw/codex/sessions/:threadId/documents/:docId/pages/:page',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid(),page:z.string().regex(/^\d+$/)}).strict(),query:revisionQuery,bodyLimit:524288}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdPagesByPageImage','GET','/api/uw/codex/sessions/:threadId/documents/:docId/pages/:page/image',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid(),page:z.string().regex(/^\d+$/)}).strict(),query:imageQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdDownload','GET','/api/uw/codex/sessions/:threadId/documents/:docId/download',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:revisionQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdOriginalDownload','GET','/api/uw/codex/sessions/:threadId/documents/:docId/original/download',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:noQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdNativeDownload','GET','/api/uw/codex/sessions/:threadId/documents/:docId/native/download',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:revisionQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.getCodexSessionsByThreadIdDocumentsByDocIdContent','GET','/api/uw/codex/sessions/:threadId/documents/:docId/content',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:revisionQuery,bodyLimit:524288}),
+ contract('documents.exportOfficeCopy','POST','/api/uw/codex/sessions/:threadId/documents/:docId/native-copy',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery,body:officeSaveSchema,bodyLimit:2097152,responseKind:'file',mutation:'read'}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsByDocIdContent','POST','/api/uw/codex/sessions/:threadId/documents/:docId/content',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:noQuery,body:officeSaveSchema,bodyLimit:2097152,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsByDocIdSave','POST','/api/uw/codex/sessions/:threadId/documents/:docId/save',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:noQuery,body:documentSaveSchema,bodyLimit:524288,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.wordAssistanceStart','POST','/api/uw/codex/sessions/:threadId/documents/:docId/word-assistance',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:noQuery,body:wordAssistanceRequestSchema,bodyLimit:2097152,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.wordAssistanceResult','GET','/api/uw/codex/sessions/:threadId/documents/:docId/word-assistance',{params:z.object({threadId:uuid,docId:uuid}).strict(),query:z.object({requestId:uuid.optional()}).strict()}),
+ contract('documents.postCodexSessionsByThreadIdDocumentsByDocIdSend','POST','/api/uw/codex/sessions/:threadId/documents/:docId/send',{params:z.object({threadId:z.string().uuid(),docId:z.string().uuid()}).strict(),query:noQuery,body:documentSendSchema,bodyLimit:524288,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.getCodexSessionsByIdArtifacts','GET','/api/uw/codex/sessions/:id/artifacts',{timeoutMs:UW_ARTIFACT_READ_MS,params:z.object({id:z.string().uuid()}).strict(),query:artifactLookupQuery,bodyLimit:524288}),
+ contract('documents.getCodexSessionsById','GET','/api/uw/codex/sessions/:id',{params:z.object({id:z.string().uuid()}).strict(),query:pagesQuery.extend({before:uuid.optional(),taskBefore:uuid.optional()}).strict(),bodyLimit:524288}),
+ contract('documents.uwMessageFile','GET','/api/uw/codex/sessions/:id/messages/:messageId/:kind',{params:z.object({id:uuid,messageId:uuid,kind:z.enum(['text','source'])}).strict(),query:noQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.postCodexSessionsByIdMessages','POST','/api/uw/codex/sessions/:id/messages',{params:z.object({id:z.string().uuid()}).strict(),query:z.record(z.string(),z.string()),body:z.object({requestId:uuid,text:z.string().max(50000),attachmentIds:z.array(uuid).max(10).refine(ids=>new Set(ids).size===ids.length).optional()}).strict().refine(v=>v.text.trim().length>0||!!v.attachmentIds?.length),bodyLimit:524288,mutation:'receipt',receiptOwner:'domain'}),
+ contract('documents.postCodexSessionsByIdTasksByTaskIdStop','POST','/api/uw/codex/sessions/:id/tasks/:taskId/stop',{params:z.object({id:z.string().uuid(),taskId:z.string().uuid()}).strict(),query:z.record(z.string(),z.string()),body:z.object({}).strict(),bodyLimit:524288}),
+ contract('documents.getPdfByTokenOriginal','GET','/api/uw/pdf/:token/original',{params:z.object({token:z.string().regex(/^[A-Za-z0-9_-]{43}$/)}).strict(),query:noQuery,bodyLimit:524288,responseKind:'file'}),
+ contract('documents.getPdfByTokenPageByPage','GET','/api/uw/pdf/:token/page/:page',{params:z.object({token:z.string().regex(/^[A-Za-z0-9_-]{43}$/),page:z.string().regex(/^\d+$/)}).strict(),query:noQuery,bodyLimit:524288,responseKind:'file'}),
+];

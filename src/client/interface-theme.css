@@ -1,0 +1,93 @@
+.interface-themes { min-width:0; margin:0; padding:0; border:0; }
+.interface-themes legend { padding:0 0 8px; font-weight:600; }
+.interface-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:10px; }
+.interface-choice {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 8px;
+  padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--white); cursor:pointer;
+}
+.interface-choice[data-selected=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.interface-choice:focus-within { outline:2px solid var(--accent); outline-offset:3px; }
+.interface-choice-name { color:var(--ink); font-weight:650; }
+.interface-choice input { width:1.1rem; height:1.1rem; margin:0; accent-color:var(--accent); }
+.interface-choice small { grid-column:1/-1; color:var(--muted); font-size:.86rem; overflow-wrap:anywhere; }
+.interface-preview {
+  grid-column:1/-1; display:grid; grid-template-columns:1fr 30%; height:48px; margin-bottom:5px;
+  overflow:hidden; border:1px solid var(--line); border-radius:6px; background:var(--sidebar);
+}
+.building-navigator { min-width:0; }
+.town-workspace .building-navigator h2 { font-size:1.22rem; letter-spacing:0; line-height:1.3; }
+
+.design-settings { display:grid; gap:18px; padding:18px 20px 22px; }
+.design-settings>label { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center; }
+.design-settings select { color:var(--ink); background:var(--white); border:1px solid var(--line); border-radius:9px; min-height:40px; padding:6px 9px; }
+.town-scenery-settings img.interface-preview { width:100%; height:auto; aspect-ratio:1360/520; }
+.interface-choice[data-palette=river] { --sample:#2d64b9; }
+.interface-choice[data-palette=forest] { --sample:#19735e; }
+.interface-choice[data-palette=square] { --sample:#aa5129; }
+.interface-choice-name::before {
+  content:""; display:inline-block; vertical-align:.06em; width:.64em; height:.64em;
+  border-radius:50%; margin-right:.45em; background:var(--sample);
+}
+.interface-choice:hover { border-color:var(--sample); }
+@media (max-width:600px) {
+  .town-scenery-settings .interface-choices { grid-template-columns:1fr; }
+  .town-scenery-settings .interface-choice { grid-template-columns:32% 1fr auto; }
+  .town-scenery-settings img.interface-preview { grid-column:1; grid-row:1/3; margin:0; align-self:center; }
+  .town-scenery-settings .interface-choice small { grid-column:2; }
+  .town-scenery-settings .interface-choice input { grid-column:3; grid-row:1/3; align-self:center; }
+}
+.rail-footer .theme-toggle { max-width:100%; }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .building-navigator { margin-top:24px; }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) {
+  --theme-text:var(--ink); --theme-muted:var(--muted); --theme-accent:var(--accent);
+  --theme-danger:var(--danger); --theme-warning:var(--attention); --theme-purple:var(--violet);
+  --theme-blue:var(--accent); --theme-border:var(--line); --theme-surface:var(--white);
+  --theme-soft:var(--sidebar); --theme-raised:var(--raised);
+  --theme-bg:var(--paper); --theme-background:var(--paper); --theme-surface-muted:var(--sidebar);
+  --theme-confirm-text:var(--positive); --theme-confirm-bg:var(--positive-soft);
+  --surface:var(--white); --panel:var(--white); --surface-secondary:var(--sidebar); --surface-soft:var(--sidebar);
+  --bg:var(--paper); --text:var(--ink); --text-muted:var(--muted); --text-secondary:var(--muted);
+  --error:var(--danger); --border:var(--line); --font-sans:var(--ui-font);
+  font-family:var(--ui-font); color:var(--ink); background:var(--paper);
+}
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .application-rail { background:var(--sidebar); border-color:var(--line); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) :is(.main,.topbar,.office-session-page,.workspace-body,.topbar-controls) { background:var(--paper); color:var(--ink); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .town-quick { margin-block:0 24px; gap:16px; }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .town-topbar { background:var(--paper); border-color:var(--line); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .town-workspace .town-welcome { flex-wrap:wrap; }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .town-workspace .town-day-stats { flex-wrap:wrap; }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .town-workspace .town-welcome h1 { color:var(--ink); }
+:root[data-interface-theme=navigator] .town-resume-section { border-top:3px solid var(--accent); background:var(--white); }
+/* Keep the message palette local. Previews and document canvases retain their own colors. */
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) :is(.workspace-shell,.office-session-page,.application-workspace) .message.user.has-message-bubble .message-bubble {
+  --theme-text:var(--on-accent); --theme-muted:var(--on-accent); --theme-accent:var(--on-accent);
+  background:var(--accent-solid); color:var(--on-accent); border:1px solid var(--accent-solid); border-radius:18px 18px 5px 18px;
+}
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .message.user .message-bubble :is(.message-heading,.message-text,.message-content>p,a,.codex-message-receipt,.send-status-detail,.synced-image-unavailable) { color:inherit; }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .message.user .message-bubble a { text-decoration:underline; }
+/* Markdown surfaces need their own text color inside the colored user bubble. */
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .message.user .message-bubble .markdown-body :is(pre,code) { color:var(--ink); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .message.user .message-bubble .markdown-body :is(h1,h2,h3,h4,h5,h6) { color:inherit; }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .message.user .message-bubble .markdown-body .message-table-scroll { color:var(--ink); background:var(--white); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .session-history.synced-conversation .message.assistant { color:var(--ink); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .session-history.synced-conversation .message.assistant .message-content { line-height:1.72; }
+.session-details { max-width:760px; margin-inline:auto; }
+.session-details>summary { cursor:pointer; }
+.session-details[open] { text-align:start; font-size:13px; color:var(--ink); }
+.session-details[open]>summary { margin-bottom:12px; font-weight:600; }
+.session-details[open]>p { color:var(--muted); font-size:12px; }
+
+/* Keep ordinary panel edges neutral. A subtle tint distinguishes editable
+   areas and dialogs, with a stronger outline on keyboard or text focus. */
+:root[data-town-scenery] :is(dialog,.setup-dialog,.town-create-dialog,.session-composer,.composer,.browser-composer) {
+  border-color:var(--control-border);
+}
+:root[data-town-scenery] :is(.session-composer,.composer,.browser-composer):focus-within {
+  border-color:var(--accent); box-shadow:0 0 0 3px var(--focus-ring);
+}
+:root[data-town-scenery] :is(dialog,.design-settings) :is(input:not([type=radio],[type=checkbox]),textarea,select):focus-visible {
+  border-color:var(--accent); outline:2px solid var(--focus-ring);
+}
+:root[data-town-scenery] .send-button:hover:not(:disabled),
+:root[data-town-scenery] .session-compose-send:hover:not(:disabled)::before { background:var(--accent-pressed); }
+:root[data-town-scenery] .uw-composer-row>button.uw-send:not(:disabled) { background:var(--accent-solid); }

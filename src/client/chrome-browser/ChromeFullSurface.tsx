@@ -1,0 +1,62 @@
+import {uiText} from '../language';
+import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import type {PointerEvent as ReactPointerEvent} from 'react';
+import {CHROME_RENDER_LIMITS,type ChromeRenderAction,type ChromeRenderFrame} from '../../shared/chrome-render';
+import type {ChromeRenderSession,ChromeRenderBinding} from './render-session';
+import {nativeTextActions} from './render-input';
+import './chrome-full-surface.css';
+export function ChromeFullSurface({session,active,online,zoom=1,onZoom,gestureSupported=false,hostName='主机'}:{session:ChromeRenderSession;active:boolean;online:boolean;zoom?:number;onZoom?:(factor:number)=>void;gestureSupported?:boolean;hostName?:string}){
+ const state=useSyncExternalStore(session.subscribe,session.getSnapshot,session.getSnapshot),image=useRef<HTMLImageElement>(null),area=useRef<HTMLDivElement>(null),[url,setUrl]=useState(''),[keyboard,setKeyboard]=useState(false),[drag,setDrag]=useState(false),[error,setError]=useState('');
+ const nativeInput=useRef<HTMLTextAreaElement>(null),imageMeta=useRef<ChromeRenderFrame|undefined>(undefined),[size,setSize]=useState({width:0,height:0});
+ const buffer=useRef(''),composing=useRef(false),pointer=useRef<{id:number;x:number;y:number;lastX:number;lastY:number;moved:boolean;dragIntent:boolean;points:{x:number;y:number}[];started:number;expected:ChromeRenderBinding;rect:{left:number;top:number;width:number;height:number}}|undefined>(undefined),onlineRef=useRef(online),keyboardRef=useRef(keyboard);onlineRef.current=online;keyboardRef.current=keyboard;
+ const feedback=useRef<HTMLDivElement>(null),gestureTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+ const pinch=useRef(0),zoomHandler=useRef(onZoom);zoomHandler.current=onZoom;
+ const epoch=()=>{const current=session.getSnapshot();return JSON.stringify([current.generation,current.scope]);},edit=useRef({epoch:epoch(),serial:0,blocked:false}),composition=useRef<{epoch:string;serial:number}|undefined>(undefined);
+ useEffect(()=>{if(!online)session.disconnect();else if(!active)void session.pause();},[session,online,active]);
+ const usable=active&&online&&state.ready;
+ const send=(action:ChromeRenderAction,expected?:ChromeRenderBinding)=>{if(!onlineRef.current)return;void session.input(action,expected).catch(e=>setError(e.message));};
+ useEffect(()=>{const frame=state.frame;if(!active||!frame){setUrl('');return;}const object=URL.createObjectURL(new Blob([new Uint8Array(frame.bytes)],{type:'image/jpeg'}));let live=true;
+  const decoded=new Image();decoded.src=object;void decoded.decode().then(()=>{if(!live||session.getSnapshot().frame!==frame)return;if(decoded.naturalWidth!==frame.meta.width||decoded.naturalHeight!==frame.meta.height)throw Error('网页画面尺寸不匹配。');setUrl(object);}).catch(e=>{if(live)setError(e.message);});
+  return()=>{live=false;URL.revokeObjectURL(object);};
+ },[state.frame,active,session]);
+ useEffect(()=>{if(!active||!area.current)return;let timer:ReturnType<typeof setTimeout>|undefined,last='';const observer=new ResizeObserver(entries=>{const r=entries[0]?.contentRect;if(!r)return;const width=Math.max(240,Math.min(1280,Math.round(r.width))),height=Math.max(240,Math.min(1920,Math.round(r.height))),size=width+'x'+height;if(last===size)return;last=size;const frame=session.getSnapshot().frame;if(!frame||frame.meta.width===width&&frame.meta.height===height)return;clearTimeout(timer);if(keyboardRef.current&&frame.meta.width===width)return;timer=setTimeout(()=>{void session.resize(width,height).catch(e=>setError(e.message));},180);});observer.observe(area.current);return()=>{observer.disconnect();clearTimeout(timer);};},[session,active,!!state.frame]);
+ // User-originated input alone changes the native keyboard; network frames never focus or blur it.
+ function quarantine(){edit.current.blocked=true;setError('网页已变化，原输入未发送；请重新点选网页和输入框后输入。');}
+ function resetInput(){edit.current={epoch:epoch(),serial:edit.current.serial+1,blocked:composing.current};buffer.current='';if(!composing.current&&nativeInput.current)nativeInput.current.value='';setError('');}
+ function rebind(){if(edit.current.epoch!==epoch()||edit.current.blocked)resetInput();}
+ function commit(value:string){if(edit.current.epoch!==epoch()||edit.current.blocked){quarantine();return;}if(!active||!onlineRef.current||!session.getSnapshot().ready)return;const actions=nativeTextActions(buffer.current,value);if(actions.length>128){setError('修改范围过大，请在网页中选择文字后重新输入。');return;}buffer.current=value;for(const action of actions)send(action);}
+ function point(event:{clientX:number;clientY:number}){const r=image.current?.getBoundingClientRect(),meta=imageMeta.current;if(!r||!meta||!r.width||!r.height)return;return {x:Math.max(0,Math.min(meta.width-0.01,(event.clientX-r.left)*meta.width/r.width)),y:Math.max(0,Math.min(meta.height-0.01,(event.clientY-r.top)*meta.height/r.height))};}
+ function discard(){pointer.current=undefined;clearTimeout(gestureTimer.current);if(feedback.current)feedback.current.hidden=true;}
+ function contact(event:{clientX:number;clientY:number}){const node=feedback.current,box=area.current?.getBoundingClientRect();if(node&&box&&area.current){node.hidden=false;node.style.left=event.clientX-box.left+area.current.scrollLeft+'px';node.style.top=event.clientY-box.top+area.current.scrollTop+'px';}}
+ function sample(p:{x:number;y:number}){const held=pointer.current;if(!held)return false;const last=held.points.at(-1)!;if(performance.now()-held.started>CHROME_RENDER_LIMITS.gestureMs||held.points.length>=CHROME_RENDER_LIMITS.gesturePoints&&(last.x!==p.x||last.y!==p.y)){discard();setError('本次拖动过长，未发送；请缩短后重试。');return false;}if(last.x!==p.x||last.y!==p.y)held.points.push(p);return true;}
+ function stable(){const held=pointer.current,box=image.current?.getBoundingClientRect();return held&&box&&(['left','top','width','height'] as const).every(key=>Math.abs(held.rect[key]-box[key])<.5);}
+ function down(event:ReactPointerEvent){if(!usable||pointer.current||pinch.current||event.button!==0)return;const p=point(event),frame=imageMeta.current,rect=image.current?.getBoundingClientRect();if(!p||!frame||!rect)return;resetInput();const dragIntent=event.pointerType==='mouse'||drag;pointer.current={id:event.pointerId,...p,lastX:p.x,lastY:p.y,moved:false,dragIntent,points:[p],started:performance.now(),expected:{generation:session.getSnapshot().generation,geometryVersion:session.getSnapshot().geometryVersion,frame:{...frame}},rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height}};
+  try{event.currentTarget.setPointerCapture?.(event.pointerId);}catch{/* A cancelled pointer may already have left the surface. */}
+  if(dragIntent){contact(event);gestureTimer.current=setTimeout(()=>{discard();setError('本次拖动过长，未发送；请缩短后重试。');},CHROME_RENDER_LIMITS.gestureMs);}
+ }
+ function move(event:ReactPointerEvent){const held=pointer.current,p=point(event);if(pinch.current||!usable||!held||!p||held.id!==event.pointerId)return;if(!stable()){discard();return;}const dx=held.lastX-p.x,dy=held.lastY-p.y;if(Math.hypot(p.x-held.x,p.y-held.y)>6)held.moved=true;if(zoom>1&&!held.dragIntent&&event.pointerType!=='mouse'){held.lastX=p.x;held.lastY=p.y;return;}
+  if(held.dragIntent){contact(event);const points=event.nativeEvent.getCoalescedEvents?.()??[];for(const e of points){const next=point(e);if(next&&!sample(next))return;}if(!sample(p))return;}
+  else if(held.moved)send({kind:'wheel',deltaX:Math.max(-2000,Math.min(2000,dx)),deltaY:Math.max(-2000,Math.min(2000,dy))});held.lastX=p.x;held.lastY=p.y;
+ }
+ function up(event:ReactPointerEvent,cancel=false){const held=pointer.current;if(!held||held.id!==event.pointerId)return;if(cancel||!usable||!stable()){discard();return;}const p=point(event)??{x:held.lastX,y:held.lastY};if(Math.hypot(p.x-held.x,p.y-held.y)>6)held.moved=true;if(held.dragIntent&&!sample(p))return;discard();
+  if(held.moved&&held.dragIntent){if(!gestureSupported){setError('更新主机后可使用松手提交拖动；本次未发送。');return;}send({kind:'gesture',points:held.points},held.expected);}else if(!held.moved)send({kind:'click',...p},held.expected);
+ }
+ useEffect(()=>{if(!usable)discard();},[usable]);
+ useEffect(()=>{discard();return discard;},[session,state.generation,state.geometryVersion,size.width,size.height,state.scope.tabId,state.scope.documentId,state.scope.leaseId,state.scope.viewId,zoom]);
+ useEffect(()=>{const node=area.current;if(!node)return;const distance=(e:TouchEvent)=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  const start=(e:TouchEvent)=>{if(e.touches.length!==2)return;e.preventDefault();pinch.current=distance(e);discard();};
+  const move=(e:TouchEvent)=>{if(!pinch.current||e.touches.length!==2)return;e.preventDefault();const next=distance(e),factor=next/pinch.current;if(Number.isFinite(factor)&&factor>0){zoomHandler.current?.(factor);pinch.current=next;}};
+  const end=(e:TouchEvent)=>{if(e.touches.length<2)pinch.current=0;};node.addEventListener('touchstart',start,{passive:false});node.addEventListener('touchmove',move,{passive:false});node.addEventListener('touchend',end);node.addEventListener('touchcancel',end);return()=>{pinch.current=0;discard();node.removeEventListener('touchstart',start);node.removeEventListener('touchmove',move);node.removeEventListener('touchend',end);node.removeEventListener('touchcancel',end);};
+ },[session]);
+ useEffect(()=>{if(!area.current)return;const observer=new ResizeObserver(entries=>{const r=entries[0]?.contentRect;if(r)setSize({width:r.width,height:r.height});});observer.observe(area.current);return()=>observer.disconnect();},[]);
+ const meta=state.frame?.meta,fit=meta&&size.width&&size.height?Math.min(size.width/meta.width,size.height/meta.height):1;
+ return <section className="chrome-full-surface" aria-label={uiText('完整网页显示')}>
+  <div className="chrome-full-controls"><span>{!online?uiText('连接已断开，保留最后画面'):state.status==='ready'?uiText('完整显示 · 网页由 {0} 运行', hostName):uiText('等待 {0} 网页画面', hostName)}</span><button type="button" aria-pressed={drag} disabled={!gestureSupported} title={gestureSupported?uiText('本地记录拖动，松手后一次提交；网页动画仍由 {0} 执行', hostName):uiText('更新 {0} 后可使用触屏拖动', hostName)} onClick={()=>{discard();setDrag(!drag);}}>{uiText('拖动')}</button><button type="button" aria-expanded={keyboard} onClick={()=>setKeyboard(!keyboard)}>{uiText('键盘')}</button></div>
+  <div className="chrome-full-image-area" ref={area} aria-disabled={!usable}>
+   <div className="chrome-gesture-contact" ref={feedback} hidden aria-hidden="true"/>
+   {url?<img ref={image} src={url} alt={uiText('{0} Chrome 实际网页画面', hostName)} style={meta?{width:meta.width*fit*zoom,height:meta.height*fit*zoom,maxWidth:'none',maxHeight:'none',flexShrink:0,marginInline:'auto',touchAction:zoom>1&&!drag?'pan-x pan-y':'none'}:undefined} draggable={false} onLoad={e=>{if(e.currentTarget.src===url&&state.frame){imageMeta.current=state.frame.meta;void session.presented(state.frame.meta.frameId);}}} onPointerDown={down} onPointerMove={move} onPointerUp={e=>up(e)} onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)} onWheel={e=>{if(usable&&(zoom<=1||drag))send({kind:'wheel',deltaX:Math.max(-2000,Math.min(2000,e.deltaX)),deltaY:Math.max(-2000,Math.min(2000,e.deltaY))});}}/>:<p>{uiText('正在读取网页…')}</p>}
+  </div>
+  {keyboard&&<div className="chrome-full-keyboard"><label>{uiText('网页输入')}<textarea aria-label={uiText('网页输入')} ref={nativeInput} defaultValue={buffer.current} maxLength={8000} disabled={!usable} onFocus={rebind} onPointerDown={rebind} onCompositionStart={()=>{composing.current=true;composition.current={epoch:edit.current.epoch,serial:edit.current.serial};session.setComposing(true);}} onCompositionEnd={e=>{const token=composition.current;composition.current=undefined;composing.current=false;session.setComposing(false);if(!token||token.epoch!==epoch()||token.serial!==edit.current.serial){quarantine();return;}commit(e.currentTarget.value);}} onChange={e=>{if(!composing.current)commit(e.currentTarget.value);}}/></label><span>{uiText('先点网页输入位置，再在此输入；支持中文和键盘纠错。')}</span><div>{(['Enter','Tab','Backspace','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ControlOrMeta+A'] as const).map(key=><button key={key} type="button" disabled={!usable||state.composing} onClick={()=>{resetInput();send({kind:'key',key});}}>{key==='ControlOrMeta+A'?uiText('全选'):key}</button>)}</div></div>}
+  {(error||state.error)&&<p role="alert">{uiText(error||state.error)}</p>}
+ </section>;
+}

@@ -1,0 +1,10 @@
+<resources>
+    <string name="phone_notifications">云舱 · 读取选中应用的通知</string>
+    <string name="phone_tap">云舱 · 确认后点屏</string>
+    <string name="phone_devices">本机设备</string>
+    <string name="phone_photo_saver">照片节省空间</string>
+    <string name="phone_photos">照片自动备份</string>
+    <string name="phone_migrate">微信与 QQ 换机</string>
+    <string name="phone_chat_files">聊天文件空间</string>
+    <string name="phone_backup">手机数据备份</string>
+</resources>

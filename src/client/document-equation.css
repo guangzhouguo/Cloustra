@@ -1,0 +1,40 @@
+/* Balance short display equations around the centre. On a narrow line the
+   expression may wrap or scroll while its original number keeps its own space. */
+.katex-display > .katex > .katex-html.document-numbered-equation {
+  display: flex;
+  align-items: baseline;
+  column-gap: .45em;
+}
+.document-numbered-equation::before {
+  content: "";
+  flex: 1 1 0;
+}
+.document-numbered-equation > .document-equation-expression {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  text-align: start;
+  white-space: normal;
+}
+.katex-display > .katex > .document-numbered-equation > .tag {
+  position: static;
+  flex: 1 0 0;
+  min-width: max-content;
+  text-align: end;
+}
+.markdown-body .katex-display > .katex:has(> .document-numbered-equation) {
+  width: 100%;
+}
+
+/* Break an unnumbered expression between KaTeX's indivisible groups when
+   possible. A single wide matrix is still reachable by scrolling the formula. */
+:is(.text-file-preview, .markdown-file-section, .cm-md-math-display) .katex-display > .katex:not(:has(.document-numbered-equation)) {
+  width: auto;
+}
+:is(.text-file-preview, .markdown-file-section, .cm-md-math-display) .katex-display > .katex > .katex-html:not(.document-numbered-equation) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: start;
+  white-space: normal;
+}

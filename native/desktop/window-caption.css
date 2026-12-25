@@ -1,0 +1,27 @@
+body { display:flex; align-items:center; height:100vh; margin:0; overflow:hidden; }
+button {
+  display:grid; place-items:center; width:37px; height:36px; padding:0;
+  border:none; border-radius:6px; background:var(--surface,transparent); color:var(--ink);
+}
+button:hover { --surface:color-mix(in srgb,currentColor 9%,transparent); }
+button:active { --surface:color-mix(in srgb,currentColor 16%,transparent); }
+#close:hover { --surface:#c42b34; color:white; }
+#close:active { --surface:#a41d27; }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.2; }
+#maximize:not(.restoring) .restore, #maximize.restoring .expand { display:none; }
+
+/* Keep the whole top edge clickable. Only paint the inset, toolbar-sized surface. */
+:root[data-platform="win32"] {
+  button {
+    flex:1; height:100%; border-radius:0;
+    background:transparent; outline-offset:-6px;
+  }
+  svg {
+    width:20px; height:20px; padding:5px 7px; border-radius:7px;
+    background:var(--surface,transparent); stroke-width:1; stroke-linecap:round; stroke-linejoin:round;
+  }
+  #minimize path { transform:translateY(-2px); }
+  button:hover { --surface:var(--sidebar); }
+  button:active { --surface:var(--raised); }
+}

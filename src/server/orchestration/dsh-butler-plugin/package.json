@@ -1,0 +1,17 @@
+{
+  "name": "@mac-butler/dsh-decision",
+  "version": "0.1.6",
+  "private": true,
+  "type": "module",
+  "description": "Session-bound DeepSeek Harness decision handoff for Mac Butler multi-Agent tasks",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {".": {"types": "./index.d.ts", "default": "./index.js"}},
+  "files": ["file-tools.js", "file-tools.d.ts", "index.js", "index.d.ts", "cordis.patch.yml"],
+  "dsh": {"bundle": {"patch": "./cordis.patch.yml"}},
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.0.4",
+    "@deepseek-ai/dsh-tools": "0.2.0-rc.2 || 0.2.2-alpha.3",
+    "@deepseek-ai/dsh-system-prompt": "0.2.0-rc.2 || 0.2.2-alpha.3"
+  }
+}

@@ -1,0 +1,45 @@
+.codex-quota .quota-credit-action,
+.codex-quota .quota-credit-cancel {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  box-sizing:border-box; max-width:100%; min-height:34px; height:auto;
+  padding:7px 12px; border:1px solid transparent; border-radius:9px;
+  color:var(--accent); background:var(--accent-soft); font:inherit;
+  font-size:13px; line-height:1.4; font-weight:600; cursor:pointer; white-space:normal;
+}
+.codex-quota .quota-credit-open,.codex-quota .quota-credit-count { margin-inline-start:auto; }
+.codex-quota .quota-credit-open span { padding-inline-start:8px; border-inline-start:1px solid color-mix(in srgb,currentColor 26%,transparent); font-size:12px; font-weight:500; }
+.codex-quota .quota-credit-cancel { color:var(--muted); background:transparent; font-weight:500; }
+.codex-quota .quota-credit-action:hover:not(:disabled),.codex-quota .quota-credit-cancel:hover { border-color:var(--accent); color:var(--accent); }
+.codex-quota .quota-credit-action:disabled { opacity:.6; cursor:progress; }
+.codex-quota .quota-credit-panel {
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px; flex:0 0 100%;
+  margin-top:8px; padding:12px; box-sizing:border-box; min-width:0;
+  font-size:13px; line-height:1.55; overflow-wrap:anywhere; white-space:normal;
+  border:1px solid var(--line); border-radius:12px; color:var(--ink); background:var(--paper);
+}
+.codex-quota .quota-credit-panel:focus { outline:none; }
+.codex-quota .quota-credit-detail { flex:1 1 300px; min-width:0; }
+.codex-quota .quota-credit-detail small { display:inline-block; margin-inline-start:8px; }
+.codex-quota .quota-credit-detail select {
+  max-width:100%; min-width:0; height:36px; padding:0 8px; border:1px solid var(--line);
+  border-radius:8px; font:inherit; color:var(--ink); background:var(--white); text-overflow:ellipsis;
+}
+.codex-quota .quota-credit-detail>div { margin-top:5px; }
+.codex-quota .quota-credit-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-inline-start:auto; }
+.codex-quota .quota-credit-actions .quota-credit-action { background:var(--accent-solid); color:var(--on-accent,#fff); }
+.codex-quota .quota-credit-notice { flex-basis:100%; margin-top:6px; font-size:13px; line-height:1.55; white-space:normal; overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  .codex-quota .quota-credit-action,.codex-quota .quota-credit-cancel,.codex-quota .quota-credit-detail select { min-height:44px; }
+  .codex-quota .quota-credit-detail small { display:block; margin:4px 0 0; }
+}
+
+.codex-quota .quota-credit-actions .quota-credit-action:hover:not(:disabled) { background:var(--accent-pressed,var(--accent-solid)); color:var(--on-accent,#fff); }
+.codex-quota .quota-credit-open b { display:none; }
+.android-groups .codex-quota header { container-type:inline-size; }
+@container (max-width:345px) {
+  .android-groups .codex-quota header h2 { font-size:16px; }
+  .android-groups .codex-quota header h2>svg { padding:4px; margin-right:5px; }
+  .codex-quota .quota-credit-open { gap:5px; padding-inline:7px; }
+  .codex-quota .quota-credit-open span { display:none; }
+  .codex-quota .quota-credit-open b { display:inline-grid; place-items:center; min-width:19px; min-height:19px; border-radius:10px; background:var(--white); font-size:12px; font-variant-numeric:tabular-nums; }
+}

@@ -1,0 +1,31 @@
+.session-pages.codex-interaction-card {
+  box-sizing:border-box; width:100%; max-width:760px; min-width:0;
+  margin:0 auto 8px; padding:0 12px; border:1px solid var(--line);
+  border-radius:14px; background:var(--white); color:var(--ink);
+  max-height:clamp(56px,20dvh,148px); overflow:auto; overscroll-behavior:contain;
+}
+.cs-composer .session-pages { max-width:100%; }
+.session-page-prompt {
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:4px 8px;
+  align-items:center; padding:6px 0;
+}
+.session-page-prompt + .session-page-prompt { border-top:1px solid var(--line); }
+.session-page-prompt strong {
+  font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.session-page-prompt .button {
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  color:var(--accent); background:var(--accent-soft); border-color:transparent;
+}
+.session-page-prompt .button:hover { border-color:currentColor; }
+.session-page-dismiss {
+  display:grid; place-items:center; width:34px; height:34px; padding:0;
+  color:var(--muted); background:transparent; border:0; border-radius:8px; cursor:pointer;
+}
+.session-page-dismiss:hover { color:var(--ink); background:var(--accent-soft); }
+.session-page-dismiss:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.session-pages-error { grid-column:1/-1; font-size:13px; color:var(--danger,#a53232); overflow-wrap:anywhere; }
+@media (any-pointer:coarse) {
+  .session-page-prompt .button { min-height:44px; }
+  .session-page-dismiss { width:44px; height:44px; }
+}

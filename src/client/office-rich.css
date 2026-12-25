@@ -1,0 +1,44 @@
+.office-rich { display:flex; flex:1; flex-direction:column; min-height:0; min-width:0; overflow:hidden; }
+.office-rich-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; flex:none; }
+.office-rich-actions small,.office-rich-note { color:var(--theme-muted,#718173); font-size:11px; }
+.office-rich-note { margin:0; padding:0 12px 8px; line-height:1.6; flex:none; }
+.office-rich-surface { flex:1; min-height:220px; min-width:0; overflow:hidden; background:#e9ebee; position:relative; width:100%; border:0; }
+
+.office-rich>.office-content-error { padding:0 12px; }
+@media(max-width:799px) { .office-rich-actions { padding:6px 8px; gap:6px; }.office-rich-note { font-size:10px; max-height:80px; overflow:auto; padding:0 8px 6px; } }
+
+.office-rich-note summary { cursor:pointer; }.office-rich-note p { margin:4px 0; }.office-rich-note { padding-bottom:4px; }
+
+.office-rich-actions .office-rich-note { padding:0; margin-left:auto; }
+
+.uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich.is-focused)>.uw-document-mode-bar,
+.uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich.is-focused)>footer { display:none; }
+
+.office-rich-back { display:none; }
+.tool-window[data-document-tab=true] .uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich)>.uw-document-mode-bar{display:none}
+.tool-window[data-document-tab=true] .office-rich-back{display:inline-block}
+.tool-window[data-document-tab=true] .office-rich-actions{padding:3px 10px;gap:6px;min-height:40px;box-sizing:border-box}
+.tool-window[data-document-tab=true] .office-rich-actions>button{min-height:32px;padding:4px 10px;font-size:13px}
+.tool-window[data-document-tab=true] .office-rich-surface{min-height:0}
+.office-rich-note { position:relative; }
+.office-rich-note[open] { flex-basis:auto; }
+.office-rich-options { position:absolute; top:100%; right:0; z-index:3; width:min(290px,80vw); max-height:min(180px,calc(var(--mobile-viewport-height,100dvh) - 100px)); overflow:auto; padding:12px; border:1px solid var(--theme-border,#d1dad3); border-radius:8px; background:var(--theme-surface,#fff); box-shadow:0 8px 24px #0003; }
+/* Mobile Word follows the visual viewport, with no iframe minimum that can
+   push the editable canvas behind the host footer. */
+@media(max-width:799px),(max-width:1024px) and (pointer:coarse) {
+  .uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich) { top:var(--mobile-viewport-top,0px); bottom:auto; margin:0; left:0; right:0; width:100%; height:var(--mobile-viewport-height,100dvh); max-height:var(--mobile-viewport-height,100dvh); border-radius:0; }
+  .uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich)>header { padding:2px 8px; min-height:36px; }
+  .uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich)>header small,
+  .uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich)>.uw-document-mode-bar,
+  .uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich)>footer,
+  .uw-document-dialog:has(.uw-document-native-content:not([hidden]) .office-rich)>.uw-document-notice { display:none; }
+  .office-rich-surface { min-height:0; flex:1 1 0; height:0; }
+  .office-rich-actions { flex-wrap:nowrap; padding:2px 6px; gap:5px; min-height:40px; }
+  .office-rich-actions>button { font-size:12px; padding:5px 8px; white-space:nowrap; }
+  .office-rich-actions small { font-size:10px; white-space:nowrap; }
+  .office-rich-actions .office-rich-note { font-size:12px; max-height:none; overflow:visible; }
+  .office-rich-focus { display:none; }.office-rich-back { display:inline-block; }
+  .office-rich>.office-content-error { margin:0; max-height:40px; flex:none; overflow:auto; }
+}
+
+.office-load-status { flex:none; margin:0; padding:4px 8px; color:var(--theme-muted,#718173); font-size:12px; }

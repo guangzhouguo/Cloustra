@@ -1,0 +1,13 @@
+{
+  "format": "cloustra.application-plugin",
+  "api": 1,
+  "id": "onlyoffice",
+  "version": "1.0.0",
+  "adapter": "onlyoffice",
+  "name": "ONLYOFFICE",
+  "description": "在主机的文档编辑服务中排版 DOCX、编辑 XLSX。",
+  "openWith": {
+    "label": "ONLYOFFICE 高级编辑",
+    "formats": ["docx", "xlsx"]
+  }
+}

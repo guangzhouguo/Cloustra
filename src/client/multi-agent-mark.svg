@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tile" x1="7" y1="3" x2="58" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#225D50"/>
+      <stop offset=".52" stop-color="#183F43"/>
+      <stop offset="1" stop-color="#25324F"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="24" y1="13" x2="40" y2="35" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D1FFE6"/>
+      <stop offset="1" stop-color="#72DDB3"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="24" y1="13" x2="40" y2="35" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C3EFFF"/>
+      <stop offset="1" stop-color="#70B8F1"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="24" y1="13" x2="40" y2="35" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8DEFF"/>
+      <stop offset="1" stop-color="#B8A0ED"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="15" y1="2" x2="49" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#tile)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="17.5" stroke="url(#edge)"/>
+  <g stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 34C22 30 19 24 23 18C27 12 37 13 40 19C43 25 39 30 32 34Z" stroke="url(#blue)" transform="rotate(120 32 32)"/>
+    <path d="M32 34C22 30 19 24 23 18C27 12 37 13 40 19C43 25 39 30 32 34Z" stroke="url(#violet)" transform="rotate(240 32 32)"/>
+    <path d="M32 34C22 30 19 24 23 18C27 12 37 13 40 19C43 25 39 30 32 34Z" stroke="url(#mint)"/>
+  </g>
+  <path d="M32 26C33 30 34 31 38 32C34 33 33 34 32 38C31 34 30 33 26 32C30 31 31 30 32 26Z" fill="#F5FFF9"/>
+</svg>

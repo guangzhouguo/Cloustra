@@ -1,0 +1,25 @@
+.travel-services{min-width:0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.travel-services .ts-intro,.travel-services .ts-info,.travel-services .ts-details div,.travel-services .ts-check{font-size:13px;color:var(--muted,#667582)}
+.travel-services .ts-intro,.travel-services .ts-select,.travel-services .ts-row,.travel-services .ts-controls,.travel-services .ts-edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.travel-services .ts-intro span,.travel-services .ts-details{flex:1 1 195px;min-width:0}
+.travel-services h4{margin:20px 0 8px;font-size:16px}
+.travel-services .ts-select,.travel-services .ts-row{justify-content:space-between;padding:12px 0;border-top:1px solid var(--border,#dce3e6)}
+.travel-services .ts-details small{display:inline-block;margin-left:8px;font-size:12px;font-weight:500}
+.travel-services button,.travel-services select,.travel-services input{font:inherit;color:inherit;background:transparent;min-height:34px;padding:5px 10px;border-radius:8px;border:1px solid var(--border,#dce3e6);max-width:100%}
+.travel-services button:not(:disabled){cursor:pointer}
+.travel-services button:disabled{opacity:.5}
+.travel-services button:enabled:hover,.travel-services .ts-edit button[type=submit]:first-of-type{background:#06796a;color:white}
+.travel-services .ts-edit,.travel-services .ts-check{width:100%;box-sizing:border-box}
+.travel-services .ts-edit input{flex:1 1 145px;min-width:0;font-size:16px}
+.travel-services .ts-map-help{flex:1 0 100%;font-size:13px;line-height:1.6;color:var(--muted,#667582)}
+.travel-services .ts-map-help a{display:inline-block;margin-bottom:4px;font-weight:600;color:var(--accent,#06796a)}
+.travel-services .ts-edit p[role=alert]{flex-basis:100%;margin:0}
+.travel-services .ts-check{padding:8px 12px;border-left:3px solid #d69a40;background:rgba(218,150,55,.07)}
+.travel-services .ts-check[data-result=ok]{border-left-color:#008978;background:rgba(0,143,115,.07)}
+.travel-services p[role=alert]{color:var(--danger,#c24232)}
+.travel-services p[role=status]:empty{display:none}
+
+.travel-services .ts-import{flex:1 0 100%;min-width:0;font-size:13px}
+.travel-services .ts-import summary{cursor:pointer;color:var(--accent,#06796a)}
+.travel-services .ts-import form{display:grid;justify-items:start;gap:8px;padding:8px 0}
+.travel-services .ts-import input[type=file]{min-width:0;width:100%;max-width:320px}

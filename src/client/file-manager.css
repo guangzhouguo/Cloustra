@@ -1,0 +1,89 @@
+/* The application also supports legacy themes that expose --paper/--line.
+   Every manager token has a fallback: unresolved vars must never erase controls. */
+.file-manager,.file-manager-dialog {
+  --fm-bg:var(--theme-surface,var(--paper,#f7f7f4));
+  --fm-card:var(--theme-surface,var(--white,#fff));
+  --fm-text:var(--theme-text,var(--ink,#27362e));
+  --fm-muted:var(--theme-muted,var(--muted,#748176));
+  --fm-line:var(--theme-border,var(--line,#dce4dd));
+  --fm-accent:var(--theme-accent,var(--accent,#3b7366));
+  --fm-soft:var(--theme-soft,var(--accent-soft,#e8efea));
+  color:var(--fm-text);
+}
+.file-manager { display:flex; flex:1; flex-direction:column; min-height:0; min-width:0; overflow:hidden; background:var(--fm-bg); }
+.file-manager>.file-finder-entry { min-height:0; max-height:65%; overflow:auto; padding:4px 12px; border-top:1px solid var(--fm-line); }
+.file-manager button,.file-manager-dialog button { min-height:44px; border:1px solid var(--fm-line); border-radius:9px; background:var(--fm-card); color:var(--fm-accent); font:inherit; padding:8px 10px; cursor:pointer; }
+.file-manager button:disabled,.file-manager-dialog button:disabled { opacity:.5; cursor:default; }
+.file-manager button:focus-visible,.file-manager-dialog button:focus-visible { outline:2px solid var(--fm-accent); outline-offset:2px; }
+.file-manager-heading { display:flex; align-items:center; gap:6px; padding:4px 10px; flex:none; border-bottom:1px solid var(--fm-line); background:var(--fm-card); }
+.file-manager-heading>div { flex:1; min-width:0; }
+.file-manager-heading strong { display:block; font-size:16px; font-weight:600; }
+.file-manager-heading small { display:block; font-size:11px; color:var(--fm-muted); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.file-manager .file-manager-heading>button { display:grid; place-items:center; flex:none; width:40px; min-height:44px; padding:6px; border:0; background:transparent; }
+.file-manager-back svg { transform:rotate(180deg); }
+.file-manager-controls { padding:10px 12px 12px; flex:none; border-bottom:1px solid var(--fm-line); }
+.file-manager-controls nav { display:flex; gap:3px; padding:3px; border-radius:11px; background:var(--fm-soft); }
+.file-manager .file-manager-controls nav button { flex:1; min-width:0; min-height:40px; font-size:12px; padding:6px 3px; border:0; background:transparent; color:var(--fm-muted); white-space:nowrap; }
+.file-manager .file-manager-controls nav button[aria-pressed=true] { background:var(--fm-card); color:var(--fm-accent); box-shadow:0 1px 4px #193d2c12; font-weight:600; }
+.file-manager-pickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+.file-manager-pickers label { min-width:0; display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--fm-muted); }
+.file-manager select,.file-manager-dialog select,.file-manager-dialog input:not([type=checkbox]),.file-manager-search input { min-width:0; width:100%; min-height:44px; border:1px solid var(--fm-line); border-radius:9px; background:var(--fm-card); color:var(--fm-text); padding:8px; font:inherit; font-size:16px; }
+.file-manager select,.file-manager-dialog select { height:44px; }
+.file-manager-content { overflow:auto; overscroll-behavior:contain; flex:1; min-height:0; padding:8px 12px 16px; }
+.file-manager-section-heading { display:flex; align-items:center; gap:6px; min-height:44px; margin-bottom:8px; }
+.file-manager-section-heading h3 { flex:1; font-size:13px; font-weight:600; white-space:nowrap; }
+.file-manager-tools { display:flex; align-items:center; gap:3px; }
+.file-manager .file-manager-tools button { display:flex; align-items:center; gap:3px; min-height:40px; padding:6px; border:0; background:transparent; font-size:12px; white-space:nowrap; }
+.file-manager-note { font-size:12px; line-height:1.7; color:var(--fm-muted); margin:0 0 10px; overflow-wrap:anywhere; }
+.file-manager-categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:9px; }
+.file-manager .file-manager-categories>button { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-width:0; padding:12px 10px; min-height:88px; text-align:left; border:1px solid var(--fm-line); background:var(--fm-card); border-radius:12px; }
+.file-manager-categories strong { display:block; font-size:14px; font-weight:500; overflow-wrap:anywhere; color:var(--fm-text); }
+.file-manager-categories small { display:block; font-size:11px; line-height:1.6; color:var(--fm-muted); }
+.file-manager-app-icon { display:grid; place-items:center; width:36px; height:40px; flex:none; border-radius:10px; background:var(--fm-soft); color:var(--fm-accent); font-size:23px; font-weight:600; }
+.file-manager-category-label { min-width:0; flex:1; }
+.file-manager-category-count { flex:none; align-self:flex-start; font-size:11px; color:var(--fm-muted); }
+.file-manager-scope-empty { display:flex; align-items:flex-start; flex-direction:column; gap:8px; margin-top:14px; padding:12px; border:1px solid var(--fm-line); border-radius:12px; background:var(--fm-card); }
+.file-manager-scope-empty p { margin:0; color:var(--fm-muted); font-size:12px; line-height:1.7; }
+.file-manager .file-manager-scope-empty button { background:var(--fm-soft); font-size:12px; }
+.file-manager-location { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+.file-manager-location strong { flex:1; min-width:0; overflow-wrap:anywhere; font-size:14px; }
+.file-manager-search { display:flex; gap:6px; margin-bottom:10px; }
+.file-manager-search input { flex:1; width:0; }
+.file-manager-files { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); align-content:start; gap:12px 8px; }
+.file-manager-row { position:relative; min-width:0; border-radius:10px; }
+.file-manager .file-manager-row>button { border:0; background:transparent; }
+.file-manager .file-manager-row>.file-manager-open { display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; min-width:0; padding:12px 6px 6px; text-align:center; touch-action:pan-y pinch-zoom; -webkit-touch-callout:none; user-select:none; }
+.file-manager .file-manager-row>button:last-child { position:absolute; top:0; right:0; width:36px; min-height:36px; padding:6px; border-radius:8px; background:var(--fm-card); }
+.file-manager-row:focus-within,.file-manager-row:hover { background:var(--fm-soft); }
+.file-manager-open svg { flex:none; }
+.file-manager-open .file-manager-file-icon { position:relative; display:flex; align-items:center; justify-content:center; flex:none; width:78px; height:82px; color:#6488ad; }
+.file-manager-file-icon[data-file-type=code] { color:#8b73ac; }.file-manager-file-icon[data-file-type=image] { color:#5b9a88; }.file-manager-file-icon[data-file-type=archive] { color:#ae9265; }
+.file-manager-file-icon img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 3px #203b2918); }
+.file-manager-file-icon em { position:absolute; bottom:10px; max-width:100%; border-radius:4px; padding:2px 4px; background:var(--fm-card); font-size:10px; line-height:1.3; font-style:normal; font-weight:600; }
+.file-manager-file-label { display:block; min-width:0; width:100%; }
+.file-manager-open strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; line-height:1.5; font-weight:500; overflow-wrap:anywhere; color:var(--fm-text); }
+.file-manager-open small { display:block; font-size:11px; line-height:1.7; color:var(--fm-muted); }
+.file-manager-dialog { position:fixed;inset:12px;margin:auto;height:fit-content;z-index:1100;width:min(480px,calc(100% - 24px)); max-width:calc(100% - 24px); max-height:calc(100dvh - 28px); padding:0; border:1px solid var(--fm-line); border-radius:16px; background:var(--fm-card); overflow:auto; overscroll-behavior:contain; }
+.file-manager-dialog::backdrop { background:rgba(0,0,0,.3); }
+.file-manager-dialog>header { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--fm-card); border-bottom:1px solid var(--fm-line); }
+.file-manager-dialog>header strong { flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; }
+.file-manager-dialog>header button { border:0; min-width:44px; }
+.file-manager-dialog-body { padding:12px; min-width:0; }
+.file-manager-dialog-body>label { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; font-size:13px; }
+.file-manager-dialog-body p { font-size:12px; color:var(--fm-muted); line-height:1.7; }
+.file-manager-dialog footer { position:sticky; bottom:0; padding:10px 12px; background:var(--fm-card); border-top:1px solid var(--fm-line); display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.file-manager-pin { display:flex; align-items:center; gap:8px; min-height:52px; border-bottom:1px solid var(--fm-line); }
+.file-manager-pin label { display:flex; align-items:center; gap:9px; flex:1; min-width:0; min-height:44px; }
+.file-manager-pin input { width:18px; height:18px; }
+.file-manager-pin button { min-width:44px; }
+.file-manager-file-actions { display:flex; flex-direction:column; gap:8px; }
+.file-manager-file-actions button { text-align:left; }
+.file-manager-file-actions code { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
+.file-manager-dialog-error { padding:0 12px; color:var(--theme-warning,var(--danger,#aa5145)); font-size:12px; }
+@media(max-width:360px) { .file-manager-controls,.file-manager-content { padding-inline:10px; }.file-manager .file-manager-categories>button { gap:7px; padding:10px 8px; }.file-manager-app-icon { width:30px; height:36px; }.file-manager-categories strong { font-size:13px; }.file-manager-categories small { font-size:10px; } }
+.tool-window-overlays .file-manager-dialog { position:absolute;inset:12px;margin:auto;max-height:calc(100% - 24px);height:fit-content;box-shadow:0 10px 40px #0003;pointer-events:auto; }
+.file-manager .file-manager-controls nav button:first-child,
+.file-manager .file-manager-controls nav button:last-child { flex:.72; }
+.file-manager-section-heading select { flex:2; min-width:0; width:auto; max-width:320px; font-size:14px; }
+.file-manager-open small.file-manager-owner { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; color:var(--fm-accent); }
+.file-manager-file-actions { overflow-wrap:anywhere; }

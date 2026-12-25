@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>选择共享内容</title>
+ <link rel="stylesheet" href="meeting-capture-picker.css">
+ <script src="meeting-capture-picker.js" defer></script>
+</head>
+<body>
+ <svg class="symbols" aria-hidden="true">
+  <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M12 17v4m-5 0h10"/></symbol>
+  <symbol id="app" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M6 6h.01M9 6h.01"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+ </svg>
+ <main role="dialog" aria-modal="true" aria-labelledby="heading">
+  <header>
+   <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#monitor"/><path d="M12 14V7m-3.5 3.5L12 7l3.5 3.5"/></svg>
+   <h1 id="heading">选择共享内容</h1>
+   <button id="close" aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  </header>
+  <div id="sources" role="radiogroup" aria-labelledby="heading"></div>
+  <p id="empty" hidden></p>
+  <footer>
+   <div class="notice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v5.6c0 5 3.7 8.7 8.5 10.9 4.8-2.2 8.5-5.9 8.5-10.9V5.5Z"/><path d="m8.5 11.8 2.4 2.4 4.7-5"/></svg><span id="hint" aria-live="polite"></span></div>
+   <button id="cancel">取消</button>
+   <button id="share" disabled>开始共享</button>
+  </footer>
+ </main>
+ <template id="item">
+  <button class="source" role="radio" aria-checked="false" tabindex="-1">
+   <span class="preview">
+    <svg class="fallback" aria-hidden="true"><use href="#app"/></svg>
+    <span class="check"><svg aria-hidden="true"><use href="#tick"/></svg></span>
+   </span>
+   <span class="caption"><svg aria-hidden="true"><use href="#app"/></svg><bdi></bdi></span>
+  </button>
+ </template>
+</body>
+</html>

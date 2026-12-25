@@ -1,0 +1,7 @@
+.agent-task-decision{display:grid;gap:14px;overflow-wrap:anywhere}
+.agent-task-decision h4,.agent-task-decision p{margin:0}
+.agent-task-decision-plan,.agent-task-decision-observed,.agent-task-decision-next{display:grid;gap:8px}
+.agent-task-decision-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.agent-task-decision-heading span,.agent-task-decision-note{font-size:.9em;color:var(--muted)}
+.agent-task-decision-observed{border-top:1px solid var(--line);padding-top:14px}
+.agent-task-decision-next{padding:12px;border-radius:10px;background:var(--accent-soft)}

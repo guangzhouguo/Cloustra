@@ -1,0 +1,3 @@
+import {uiText} from '../language';
+import features from '../../shared/application-features.json';
+export function ApplicationHelp({officeConfigured}:{officeConfigured:boolean}){return <details className="application-help"><summary>{uiText('使用说明与能力范围')}</summary><p>{uiText('先打开文件，再按需选择 AI 会话。修改当前内容会合入草稿；分析解释只读；生成副本会创建独立文件。')}</p><ul>{features.applications.filter(app=>app.id!=='onlyoffice'||officeConfigured).map(app=><li key={app.id}><strong>{uiText(app.name)}</strong>{uiText('：{0}；{1}。{2}。',uiText(app.create),uiText(app.ai),uiText(app.limits))}</li>)}</ul><p>{uiText('本机草稿按账号、主机隔离；保留未保存内容，最多 {0} 份、合计 {1} MiB。保存文件后清理对应草稿，空间不足时会明确提示。',features.drafts.maxRecords,features.drafts.maxTotalMiB)}</p></details>;}

@@ -1,0 +1,11 @@
+.room-folders { border:0; padding:0; margin:0; min-width:0; }
+.room-folders legend { padding:0; margin-bottom:7px; }
+.room-folder-bar,.room-folder-list button { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+.room-folder-bar span,.room-folder-list button span:first-of-type { flex:1; min-width:0; overflow-wrap:anywhere; text-align:start; }
+.room-folder-bar svg,.room-folder-list svg { flex:none; }
+.room-folder-browser { margin-top:8px; border:1px solid var(--border,#d6dfd0); border-radius:10px; padding:8px; }
+.room-folder-list { max-height:min(28vh,220px); overflow:auto; overscroll-behavior:contain; margin-block:6px; }
+.room-folder-browser button:not(.town-secondary) { border:none; color:inherit; background:none; border-radius:7px; padding:8px; min-height:38px; }
+.room-folder-list button { width:100%; }
+.room-folder-browser button:not(:disabled):hover { background:color-mix(in srgb,currentColor 8%,transparent); }
+.room-folder-browser button:disabled { opacity:.5; }

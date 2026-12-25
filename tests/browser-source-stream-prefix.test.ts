@@ -1,0 +1,6 @@
+import {expect,test} from 'vitest';
+import {BrowserSourceNetwork} from '../src/server/browser/chrome/source-network';
+import type {DailyChromeEvent} from '../src/shared/daily-chrome';
+test('recovers already-received CSS prefix when Chromium enables streaming after early bytes',async()=>{
+ const events:DailyChromeEvent[]=[];let ready:(value:any)=>void=()=>{};const stream=new Promise(r=>ready=r),source=new BrowserSourceNetwork(async method=>method==='Network.streamResourceContent'?stream:{body:'ABCDEF',base64Encoded:false},()=> 'main',e=>events.push(e));source.event('Network.responseReceived',{requestId:'css',frameId:'main',type:'Stylesheet',response:{url:'https://fixture.test/theme.css',mimeType:'text/css',status:200,headers:{}}});source.event('Network.dataReceived',{requestId:'css',dataLength:3});ready({bufferedData:''});await new Promise(r=>setTimeout(r,0));source.event('Network.dataReceived',{requestId:'css',dataLength:3,data:btoa('DEF')});source.event('Network.loadingFinished',{requestId:'css'});await expect.poll(()=>events.some(e=>e.kind==='network.end')).toBe(true);const bytes=events.flatMap(e=>e.kind==='network.chunk'?[Buffer.from(e.data,'base64')]:[]);expect(Buffer.concat(bytes).toString()).toBe('ABCDEF');source.dispose();
+});

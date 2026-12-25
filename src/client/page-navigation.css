@@ -1,0 +1,13 @@
+.page-back{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;flex:none;text-align:left;align-self:flex-start}
+.page-back svg{flex:none}
+.page-heading-leading{min-width:0;flex:1}
+.page-back-row{display:flex;justify-content:flex-start;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.page-heading-leading>.page-back{margin-bottom:12px}
+.browser-history-panel>div:has(>.page-back){justify-content:flex-start}
+.browser-history-panel>div>.page-back+h2{margin:0}
+.paint-header:has(>.page-back){flex-wrap:wrap}
+.tool-window-header>.page-back{align-self:center;margin-left:8px}
+.host-files-panel>.host-file-back{display:inline-flex;margin:6px 10px 0;padding:0 8px}
+.account-device-dialog .page-back{margin:0 0 12px}
+.account-development-footer{display:flex;justify-content:center;border-top:1px solid #ddd8f3;margin-top:16px}
+.office-rich-actions>.page-back{display:inline-flex}

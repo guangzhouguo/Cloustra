@@ -1,0 +1,6 @@
+.library-office-editor{display:flex;flex-direction:column;height:100%;min-height:0}
+.library-office-editor>.office-workspace{flex:1}
+.library-office-location,.library-office-confirm{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:5px 12px;font-size:12px;background:var(--theme-surface,#fff);color:var(--theme-muted,#59675f)}
+.library-office-location{border-bottom:1px solid var(--theme-border,#dce2dc)}
+.library-office-confirm{border-top:1px solid var(--theme-border,#dce2dc);padding-block:10px}
+.library-office-editor>p{margin:6px 12px}

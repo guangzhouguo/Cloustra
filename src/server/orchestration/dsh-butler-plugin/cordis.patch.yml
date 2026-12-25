@@ -1,0 +1,4 @@
+- insert:
+    - id: mac-butler-decision
+      name: '@mac-butler/dsh-decision'
+      disabled: true

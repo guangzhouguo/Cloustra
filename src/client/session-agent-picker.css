@@ -1,0 +1,25 @@
+.session-link { display:grid; min-width:0; gap:10px; grid-template-columns:minmax(0,1fr); }
+.session-link :is(select,label) { min-width:0; width:100%; box-sizing:border-box; text-overflow:ellipsis; }
+.session-link .town-muted { margin:0; overflow-wrap:anywhere; }
+.session-link-choice { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:4px; padding:3px; border-radius:10px; background:var(--surface-soft,#eff2f6); }
+.session-link-choice button {
+  min-width:0; min-height:36px; padding:6px 8px; font:inherit;
+  color:var(--muted); border:1px solid transparent; background:transparent; border-radius:8px; overflow-wrap:anywhere;
+}
+.session-link-choice button[aria-pressed=true] { background:var(--white); color:var(--accent); border-color:var(--line); font-weight:600; }
+.session-link-choice button:disabled { opacity:.55; cursor:default; }
+label > span > small.session-name-optional { display:inline; margin-inline-start:8px; color:var(--muted); font-size:.88em; font-weight:400; }
+.session-agent-setup { font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+.session-agent-setup p { margin: 0 0 10px; }
+.antigravity-permissions:popover-open {
+  position:fixed; inset:0; margin:auto; width:min(22rem,calc(100vw - 56px)); height:fit-content;
+  padding:18px; background:var(--white); color:var(--text); border:1px solid var(--line);
+  border-radius:16px; box-shadow:0 12px 42px #0002; font-size:14px; font-weight:400; line-height:1.55;
+  white-space:normal; overflow-wrap:anywhere; text-align:start;
+}
+.antigravity-permissions:popover-open > :is(strong,span) { display:block; margin-block-end:10px; }
+.antigravity-permissions:popover-open > button { margin-inline-end:8px; }
+.antigravity-permissions:popover-open { max-height:calc(100dvh - 72px); overflow:auto; }
+.antigravity-permissions:popover-open > div { margin-block-end:12px; }
+.antigravity-permissions:popover-open .button { width:auto; height:auto; max-width:100%; white-space:normal; }
+.session-permission-action { display:grid; gap:8px; min-width:0; align-content:start; }

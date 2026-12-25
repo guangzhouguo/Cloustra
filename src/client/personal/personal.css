@@ -1,0 +1,480 @@
+.personal-app {
+  --personal-color: var(--accent);
+  color: var(--ink);
+  background: var(--theme-bg);
+  font-family: inherit;
+  overflow: auto;
+}
+.pa-wrap {
+  width: min(1140px, 100%);
+  margin: auto;
+  padding: 0 0 34px;
+  container-type: inline-size;
+}
+.pa-header {
+  margin-bottom: 16px;
+}
+.pa-header h1 {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  line-height: 1.14;
+  margin: 10px 0 0;
+  letter-spacing: -0.025em;
+}
+.android-workspace .pa-header {
+  display: none;
+}
+.personal-app h2,
+.personal-app h3,
+.personal-app p {
+  overflow-wrap: anywhere;
+}
+.personal-app h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+.personal-app h3 {
+  margin: 14px 0 5px;
+  font-size: 1rem;
+}
+.personal-app p {
+  margin: 7px 0 12px;
+  line-height: 1.55;
+}
+.personal-app small,
+.pa-field > span,
+.pa-detail dt,
+.pa-pager span {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.personal-app small {
+  display: block;
+}
+.personal-app a,
+.personal-app summary {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.personal-app summary {
+  cursor: pointer;
+}
+.personal-app button,
+.pa-sitebar button,
+.pa-upload {
+  appearance: none;
+  background: var(--theme-surface, #fff);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.personal-app button:hover:not(:disabled),
+.personal-app button[aria-pressed='true'],
+.pa-upload:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.personal-app button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink, #fff);
+}
+.personal-app button.primary:hover:not(:disabled) {
+  color: var(--accent-ink, #fff);
+  filter: brightness(0.95);
+}
+.personal-app button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.personal-app :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.personal-app button.pa-back,
+.personal-app button.pa-minor {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  padding: 3px 0;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.pa-back svg {
+  transform: rotate(180deg);
+}
+.pa-actions,
+.pa-filters,
+.pa-sitebar,
+.pa-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pa-filters {
+  margin: 10px 0 14px;
+}
+.pa-filters input[type='search'] {
+  flex: 1;
+  min-width: min(190px, 100%);
+}
+.pa-pager {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.pa-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+.pa-wrap > .pa-actions {
+  margin-bottom: 16px;
+}
+.pa-panel,
+.pa-fold {
+  min-width: 0;
+  background: var(--theme-surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(14px, 2.1cqw, 23px);
+}
+.pa-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 13px;
+}
+.pa-split,
+.pa-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.pa-split.folders {
+  grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.55fr);
+}
+.pa-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pa-columns > div + div {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 16px;
+}
+.pa-columns h3 {
+  margin-top: 0;
+}
+.pa-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.pa-form .wide {
+  grid-column: 1/-1;
+}
+.pa-field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.personal-app :is(input:not([type='checkbox']):not([type='file']), select, textarea) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 9px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--theme-surface, #fff);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.personal-app textarea {
+  resize: vertical;
+}
+.pa-form fieldset {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  min-width: 0;
+}
+.pa-form legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.pa-upload {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+}
+.pa-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.pa-upload:focus-within {
+  outline: 2px solid var(--accent);
+}
+.pa-record,
+.pa-row,
+.pa-event {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.pa-record:first-of-type {
+  border-top: 0;
+}
+.personal-app button.pa-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: start;
+  padding: 9px 3px;
+  line-height: 1.4;
+}
+.pa-item > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pa-item > span + span {
+  text-align: end;
+}
+.personal-app button.pa-item[aria-pressed='true'] {
+  background: var(--theme-bg);
+}
+.pa-item small,
+.pa-row small {
+  margin-top: 3px;
+}
+.pa-tag {
+  display: inline-block;
+  background: var(--theme-bg);
+  border-radius: 7px;
+  font-size: 0.77rem;
+  color: var(--muted);
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+.pa-detail,
+.pa-inset {
+  background: var(--theme-bg);
+  border-radius: 9px;
+  padding: 12px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.pa-detail dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0 0 9px;
+}
+.pa-detail dd {
+  margin: 0;
+}
+.pa-detail .pa-form,
+.pa-inset button {
+  margin-top: 10px;
+}
+.pa-check,
+.pa-pick,
+.pa-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.pa-pick,
+.pa-selection {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.pa-pick b,
+.pa-selection button {
+  margin-inline-start: auto;
+}
+.pa-check input,
+.pa-pick input {
+  accent-color: var(--accent);
+  flex: none;
+}
+.pa-fold {
+  padding: 12px 15px;
+  margin: 9px 0;
+}
+.pa-fold > summary {
+  font-weight: 600;
+}
+.pa-empty,
+.pa-loading {
+  color: var(--muted);
+  padding: 13px 0;
+}
+.pa-message {
+  background: var(--theme-surface);
+  border-inline-start: 3px solid var(--accent);
+  padding: 9px 12px;
+}
+.pa-message.error {
+  border-color: #b35d41;
+}
+.pa-money > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+  border-radius: 10px;
+  padding: 13px;
+  background: var(--theme-bg);
+  margin-bottom: 12px;
+}
+.pa-money span,
+.pa-money strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.pa-money span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.pa-money strong {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.92rem, 2cqw, 1.36rem);
+}
+.pa-money small {
+  grid-column: 1/-1;
+}
+.pa-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-bottom: 14px;
+  gap: 3px;
+}
+.personal-app button.pa-month {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 0;
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.pa-month > span {
+  height: 70px;
+  width: min(14px, 60%);
+  background: var(--theme-bg);
+  display: flex;
+  align-items: flex-end;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.pa-month i {
+  width: 100%;
+  background: var(--accent);
+  opacity: 0.75;
+}
+.pa-month b,
+.pa-month small {
+  font-size: 0.78rem;
+}
+.pa-event time {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-inline-end: 8px;
+}
+.pa-event h3 {
+  margin-top: 7px;
+}
+.pa-event .pa-actions {
+  align-items: flex-start;
+}
+.pa-event .pa-check {
+  margin: 0;
+}
+.pa-sitebar {
+  padding: 8px;
+  background: var(--theme-surface);
+}
+.pa-sitebar h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+.personal-app .douyin-app {
+  height: 75vh;
+  min-height: 420px;
+}
+.pa-split > .pa-stack {
+  min-width: 0;
+}
+@container (max-width:730px) {
+  .pa-split,
+  .pa-split.folders,
+  .pa-columns {
+    grid-template-columns: 1fr;
+  }
+  .pa-columns > div + div {
+    border-inline: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px 0 0;
+  }
+}
+@container (max-width:450px) {
+  .pa-form {
+    grid-template-columns: 1fr;
+  }
+  .pa-money > div {
+    padding: 8px;
+    gap: 4px;
+  }
+  .pa-month > span {
+    height: 48px;
+  }
+  .pa-months {
+    gap: 0;
+  }
+  .pa-tag {
+    white-space: normal;
+  }
+  .pa-item {
+    gap: 6px;
+  }
+  .pa-detail dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .pa-detail dd {
+    margin-bottom: 5px;
+  }
+  .pa-filters > * {
+    max-width: 100%;
+  }
+}
+
+@container (max-width: 520px) {
+  .pa-months { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .pa-month > span { height: 38px; }
+  .pa-month small { white-space: nowrap; }
+  .pa-filters input[type='search'] { flex: 1 0 100%; width: 100%; }
+  .personal-app button:not(.pa-back), .pa-upload { min-height: 40px; }
+}

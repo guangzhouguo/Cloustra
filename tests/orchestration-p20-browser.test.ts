@@ -1,0 +1,20 @@
+import {afterAll,beforeAll,it,expect} from 'vitest';
+import {createServer,type ViteDevServer} from 'vite';
+import {chromium,type Browser} from 'playwright-core';
+let server:ViteDevServer,browser:Browser,url:string;
+beforeAll(async()=>{server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();url=`http://127.0.0.1:${(server.httpServer!.address() as {port:number}).port}`;browser=await chromium.launch({channel:'chrome',headless:true});},30000);
+async function reveal(page:any,title:string){const summary=page.getByText(title,{exact:true}).filter({hasNot:page.locator('button')}).first();if(await summary.locator('..').getAttribute('open')===null)await summary.click();}
+afterAll(async()=>{await browser?.close();await server?.close();});
+it('shows rejected and accepted model claims separately from host tests and operator acceptance; never fills missing history with scores',async()=>{
+ const page=await browser.newPage();let posts=0,policy=true,history=true;
+ const id='11111111-1111-4111-8111-111111111111',slot={goal:'Scoped code',writeFiles:['src/a.ts'],testFiles:['tests/a.test.mjs'],requiredOutputFields:['implementation']};
+ const review=(attempt:number,decision:string,status:string)=>({id:'review'+attempt,attempt,decision,model:'test-main',reason:'Actual judgment',resultId:'result'+attempt,publicationHash:'a'.repeat(64),reviewerCommandId:'main'+attempt,assessment:{ratings:[{criterionId:'compatibility',status,reason:'<script>window.ASSESSMENT_INJECTED=1</script>',evidence:[{kind:'file',path:'src/a.ts'},{kind:'test',receiptKey:'test:worker:'+attempt}]}]}});
+ await page.route('**/api/orchestration/code/**',async route=>{const req=route.request(),path=new URL(req.url()).pathname;if(req.method()==='POST')posts++;
+ const contract={baseline:'b'.repeat(40),readFiles:['src/a.ts'],testFiles:slot.testFiles,main:slot,workers:{fix:slot},...(policy?{assessmentPolicy:{version:1,criteria:[{id:'compatibility',label:'Compatibility',required:true}]}}:{})};
+ const preview={id,profileId:'review',label:'Review contract',objective:'Keep both attempts',contractHash:'a'.repeat(64),contract,workerProvider:'deepseek-code',model:'test-main',workerModel:'deepseek-flash',limits:{maxAttempts:2,maxMainTurns:8,maxSubmissions:16,maxParallelWorkers:2}};
+ const job={id,preview,status:'blocked',active:false,initializationError:null,lastError:null,commands:[],tasks:[],stages:[],diffs:[],final:null,report:null,ownContribution:null,acceptance:null,acceptanceHistory:[],pendingOperations:[],measurements:null,reviews:history?[review(1,'reject','unknown'),review(2,'accept','pass')]:[],assessmentSummary:{reviews:2,accepted:1,rejected:1,criteria:[{id:'compatibility',pass:1,fail:0,unknown:1}]}};
+ await route.fulfill({json:path.endsWith('/capabilities')?{enabled:true,profiles:[{id:'review',label:preview.label,baseline:contract.baseline,workerProvider:'deepseek-code'}]}:path.endsWith('/jobs')?{jobs:[{id,label:preview.label,objective:preview.objective,status:job.status}]}:job});});
+ try{await page.goto(url+'/tests/fixtures/code-product.html');await page.getByRole('button',{name:'代码任务',exact:true}).click();await page.getByRole('button',{name:/Keep both attempts · 需要处理/}).click();await reveal(page,'运行详情与恢复');const region=page.getByLabel('结构化代码评审');await region.waitFor();expect(await region.textContent()).toContain('历史拒收不会被最终接受覆盖');expect(await region.textContent()).toContain('Compatibility · 未知');expect(await region.textContent()).toContain('Compatibility · 通过');expect(await region.textContent()).toContain('最终操作者验收另行记录');expect(await region.textContent()).toContain('<script>');expect(await page.evaluate(()=>('ASSESSMENT_INJECTED' in window))).toBe(false);
+ history=false;await page.getByRole('button',{name:'刷新代码记录',exact:true}).click();await expect.poll(()=>region.textContent()).toContain('尚无结构化评审');policy=false;await page.getByRole('button',{name:'刷新代码记录',exact:true}).click();await expect.poll(()=>region.textContent()).toContain('历史缺失不会补成零分');expect(posts).toBe(0);
+ }finally{await page.close();}
+});

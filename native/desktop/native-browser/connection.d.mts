@@ -1,0 +1,1 @@
+export function startNativeBrowserConnection(options:{source:any;configPath:string;onState?:(value:{connected:boolean;error:string})=>void;retryMs?:number}):{readonly connected:boolean;close():Promise<void>};

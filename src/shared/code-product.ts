@@ -1,0 +1,56 @@
+export interface CodeProductContract {
+ sharedFileReadVersion?:1;
+ artifactRequirements?:import('./dsh-planning-contract.js').ArtifactRequirements;
+ project?:{version:1;kind:'node-typescript';followHead:true;instructions:string};
+ assessmentPolicy?:import('./code-assessment.js').CodeAssessmentPolicy;
+ repair?:{maxRounds:number};
+ baseline:string;readFiles:string[];testFiles:string[];
+ main:{goal:string;writeFiles:string[];testFiles:string[];requiredOutputFields:string[]};
+ workers:Record<string,{goal:string;writeFiles:string[];testFiles:string[];requiredOutputFields:string[]}>;
+}
+export interface CodeProductPreview {
+ fileBundle?:string;sharedFiles?:import('./agent-task.js').AgentFileInfo[];
+ dispatchReviewVersion?:1;
+ reviewEvidenceVersion?:1;
+ decisionProtocolVersion?:2;planningContract?:import('./dsh-planning-contract.js').DshPlanningContract;
+ decisionPolicy?:'dsh-v1';
+ requiresVerification?:boolean;
+ leadMode?:import("./agent-task.js").LeadMode;
+ expertPolicy?:import("./agent-task.js").ExpertPolicy;
+ executionMode?:'direct'|'parallel'|'led-direct';
+ mainAgent?:'dsh-deepseek';
+ developmentMode?:'dsh-plan-v1';
+ workflow?:import('./workflow-memory.js').WorkflowReuse;
+ planning?:import('./contract-plan.js').ContractPlan;
+ economics?:import('./code-economics.js').EconomicsPolicy;
+ id:string;profileId:string;label:string;objective:string;contractHash:string;contract:CodeProductContract;
+ profileDigest?:string;workerProvider:'codex'|'deepseek-code';model:string;workerModel:string|null;
+ limits:{maxAttempts:2;maxMainTurns:8;maxSubmissions:16;maxParallelWorkers:2};
+}
+export interface CodeProductDetail {
+ canRequestChanges?:boolean;
+ artifactChecks?:import('./dsh-planning-contract.js').ArtifactCheck[];
+ revisionFiles?:import('./dsh-development.js').RevisionFileComparison[];
+ canRevise?:boolean;
+ revisionOf?:{taskId:string;feedbackRevision:number;digest:string};
+ revisionTasks?:{feedbackRevision:number;taskId:string}[];
+ revisionObjective?:string;
+ paused?:boolean;
+ leader?:import('./dsh-lead.js').DshLeadSummary;
+ archived?:boolean;
+ id:string;preview:CodeProductPreview;status:string;active:boolean;initializationError:string|null;lastError:string|null;
+ commands:{id:string;role:string;status:string;attempt:number;errorCode:string|null;unresolvedFailure:boolean;retryable:boolean;canResumeIntegration?:true;retryOf:string|null;acknowledged?:boolean|null}[];
+ tasks:{id:string;key:string;status:string;attempt:number}[];
+ diffs:{actor:string;publicationHash:string|null;state:string;files:{path:string;before:string|null;after:string|null}[]}[];
+ reviews?:import('./code-assessment.js').CodeReviewRecord[];
+ assessmentSummary?:import('./code-assessment.js').CodeAssessmentSummary;
+ repairRounds?:{commandId:string;round:number;maxRounds:number;requestState:string;decision:string|null;reason:string|null;testReceipt:string|null;feedback:{stdout:string;stderr:string;truncated:boolean}|null}[];
+ stages:{key:string;state:string;passed:boolean|null;treeHash:string|null}[];
+ final:{verified:boolean;treeHash:string;digest:string;ownFiles:string[];integrated:string[]}|null;
+ report:string|null;ownContribution:string|null;
+ acceptance:{revision:number;decision:'accept'|'request_changes';reason:string;digest:string}|null;
+ acceptanceHistory:{revision:number;decision:'accept'|'request_changes';reason:string;digest:string}[];
+ pendingOperations:{id:string;kind:string;state:string;error:string|null}[];
+ economics?:import('./code-economics.js').EconomicsReport;
+ measurements:unknown;
+}

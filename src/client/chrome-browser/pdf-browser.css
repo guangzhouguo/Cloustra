@@ -1,0 +1,5 @@
+.browser-pdf{position:relative;height:100%;min-height:0;overflow:hidden;background:#e8eaed}
+.browser-pdf-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.browser-pdf .pdfViewer{min-width:100%;padding-block:8px}
+.browser-pdf .pdfViewer .page{border:0;margin:0 auto 12px;box-shadow:0 1px 5px #0002}
+.browser-pdf-message{position:absolute;inset-block-start:12px;inset-inline:12px;margin:0;padding:10px 14px;border-radius:10px;background:#fffdf5;color:#343a40;box-shadow:0 1px 5px #0002}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="description" data-en="Open your chats, projects and tasks on your computer and phone." content="连接你的云舱，在电脑和手机上查看同一份对话、项目与任务。" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" data-en="Cloustra" content="云舱" />
+    <link rel="manifest" data-en href="/manifest.webmanifest?v=octopus-v2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/cloustra-apple-touch.png?v=octopus-v2" />
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/cloustra-apple-touch-167.png?v=octopus-v2" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/cloustra-apple-touch-152.png?v=octopus-v2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/cloustra-octopus-32.png?v=octopus-v2" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/icons/favicon.svg?v=octopus-v2" />
+    <title data-en="Cloustra · Personal workspace">云舱 Cloustra · 个人工作台</title>
+    <style>
+      html[lang="en"] [data-opening="zh-CN"],html:not([lang="en"]) [data-opening="en"]{display:none}
+      html.keyring-overlay,html.keyring-overlay body,html.keyring-overlay #root{background:transparent!important}
+      /* Keep recovery available if the startup script itself never arrives. */
+      html.keyring-overlay #butler-startup[data-startup-state="waiting"]{visibility:hidden;animation:keyring-recovery 0s 8s forwards}
+      @keyframes keyring-recovery{to{visibility:visible}}
+    </style>
+    <script src="/startup-language.js"></script>
+  </head>
+  <body>
+    <div id="root">
+      <main id="butler-startup" data-startup-state="waiting" style="box-sizing:border-box;max-width:32rem;margin:12vh auto;padding:2rem;font-family:system-ui,sans-serif;line-height:1.7;color:#29332e;background:#f7f7f4;border-radius:1rem">
+        <h1 style="font-size:1.5rem;margin:0 0 1rem"><span data-opening="zh-CN">正在打开 云舱…</span><span data-opening="en">Opening Cloustra…</span></h1>
+        <p id="butler-startup-message" role="status"><span data-opening="zh-CN">正在加载页面。若长时间没有变化，可以使用浏览器的刷新按钮重试。</span><span data-opening="en">Loading the page. If it takes too long, try refreshing your browser.</span></p>
+        <button id="butler-startup-reload" type="button" hidden style="padding:.6rem 1rem;border:1px solid #9eb6aa;border-radius:.6rem;color:#356e61;background:white;font:inherit">重新加载</button>
+        <noscript><p>请启用浏览器的 JavaScript 后重新加载。</p></noscript>
+      </main>
+    </div>
+    <script type="module" src="/src/client/startup.ts"></script>
+  </body>
+</html>

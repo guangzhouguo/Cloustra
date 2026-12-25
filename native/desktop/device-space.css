@@ -1,0 +1,60 @@
+/* Device management uses the same surfaces and controls in the shell and the Android workspace. */
+.device-space {
+  --ds-paper:var(--white);
+  --ds-bg:var(--paper);
+  --ds-ink:var(--ink);
+  --ds-muted:var(--muted);
+  --ds-line:var(--line);
+  --ds-accent:var(--accent);
+  --ds-soft:var(--accent-soft);
+  --ds-soft-ink:var(--accent);
+  --ds-online:var(--positive);
+  --ds-offline:var(--muted);
+  --ds-warn:var(--attention);
+  --ds-phone-bg:var(--accent-soft);--ds-phone-ink:var(--accent);
+  --ds-board:var(--sidebar);
+  --ds-board-ink:var(--ink);
+  --ds-board-sub:var(--muted);
+  color:var(--ds-ink);
+  font-family:var(--ui-font);
+}
+.device-space *, .device-space *::before, .device-space *::after {box-sizing:border-box}
+.device-space :is(button,a,input,select,summary):focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.device-space .ds-close {
+  display:grid;place-items:center;flex:none;width:40px;height:40px;margin:0;padding:0;
+  background:var(--ds-bg);color:var(--ds-muted);border:1px solid var(--ds-line);border-radius:50%;
+  font:400 23px/1 system-ui;cursor:pointer;
+}
+.device-space .ds-close:hover {background:var(--ds-soft);color:var(--ds-accent)}
+.ds-board {
+  color:var(--ds-board-ink);background-color:var(--ds-board);
+  background-image:radial-gradient(var(--ds-line) 1px, transparent 1px);
+  background-size:16px 16px;border-radius:18px;
+}
+.ds-presence {display:inline-flex;align-items:center;gap:6px}
+.ds-presence::before {
+  content:"";display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--ds-offline);
+}
+.ds-presence[data-state="online"]::before {background:var(--ds-online)}
+.ds-presence[data-state="waiting"]::before {background:var(--attention)}
+.ds-board .ds-presence[data-state="online"]::before {background:var(--positive)}
+.ds-glyph {
+  width:22px;height:22px;position:relative;display:inline-block;flex:none;color:inherit;
+}
+.ds-glyph::before,.ds-glyph::after {content:"";position:absolute}
+.ds-glyph[data-kind="computer"]::before {inset:2px 1px 6px;border:1.7px solid currentColor;border-radius:3px}
+.ds-glyph[data-kind="computer"]::after {left:6px;right:6px;bottom:2px;height:4px;border-bottom:1.7px solid currentColor;background:linear-gradient(currentColor,currentColor) center/1.7px 100% no-repeat}
+.ds-glyph[data-kind="phone"]::before {inset:0 4px;border:1.7px solid currentColor;border-radius:4px}
+.ds-glyph[data-kind="phone"]::after {width:5px;height:1.6px;left:8.5px;bottom:4px;border-radius:4px;background:currentColor}
+.device-space .ds-action,.device-space .ds-primary {
+  min-height:36px;border:1px solid var(--ds-line);border-radius:9px;padding:6px 13px;
+  background:var(--ds-paper);color:var(--ds-ink);font:inherit;font-size:13px;font-weight:550;cursor:pointer;
+}
+.device-space .ds-action:hover:not(:disabled) {background:var(--ds-soft);color:var(--ds-accent)}
+.device-space .ds-primary {background:var(--ds-soft-ink);color:var(--ds-paper);border-color:transparent}
+.device-space .ds-primary:hover:not(:disabled) {filter:brightness(1.13)}
+.device-space button:disabled {opacity:.45;cursor:default}
+.device-space .ds-field {
+  box-sizing:border-box;max-width:100%;min-width:0;min-height:38px;margin:0;padding:7px 10px;
+  border:1px solid var(--ds-line);border-radius:9px;background:var(--ds-paper);color:var(--ds-ink);font:inherit;
+}

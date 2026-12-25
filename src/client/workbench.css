@@ -1,0 +1,73 @@
+#workbench-document-tabs:empty{display:none}.document-tab-strip.is-docked{position:static;inset:auto;width:100%;z-index:auto;flex-shrink:0}
+#workbench-document-mount{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+/* Keep the floating office sidebar toggle beneath the open file and its tools. */
+#workbench-document-mount:has(> .tool-window-mount:not([hidden]) .tool-window[data-file-page]){z-index:80}
+.tool-window-mount[data-workbench-docked=true][data-document-tab=true]{position:absolute;inset:0;top:0;height:100%;bottom:0}
+/* Focused Office styles use the viewport; docked editors must fill only their stage. */
+:root [data-workbench-docked=true] .tool-window[data-document-tab=true] .uw-document-dialog{height:100%;max-height:100%}
+:root .tool-window .uw-document-dialog.has-workbench-assistant{position:relative;box-sizing:border-box;padding-right:310px}
+.uw-document-dialog.has-workbench-assistant>.office-assistant{position:absolute;inset:0 0 0 auto;width:310px;max-height:none;overflow:auto;border-top:0;border-left:1px solid var(--theme-border,#dce2dc);padding:14px;background:var(--theme-surface,#fff);box-sizing:border-box;z-index:4}
+.uw-document-dialog.has-workbench-assistant .office-assistant-target,.uw-document-dialog.has-workbench-assistant .office-assistant-send{flex-direction:column;align-items:stretch;gap:8px;margin-top:12px}
+.uw-document-dialog.has-workbench-assistant .office-assistant-target>label{flex-direction:column;align-items:stretch}.uw-document-dialog.has-workbench-assistant .office-assistant textarea{min-height:110px;max-height:260px}
+.uw-document-dialog.has-workbench-assistant .office-assistant-send>button{max-width:none}
+@media(max-width:650px){:root .tool-window .uw-document-dialog.has-workbench-assistant{padding-right:0}.uw-document-dialog.has-workbench-assistant>.office-assistant{inset:auto 0 0;width:100%;max-height:55dvh;border-left:0;border-top:1px solid var(--theme-border,#dce2dc);box-shadow:0 -4px 16px #0001}.uw-document-dialog.has-workbench-assistant .office-assistant textarea{min-height:64px}}
+.workbench-recent{margin-top:24px;padding:18px;border:1px solid var(--theme-border,#dce2dc);border-radius:14px;background:var(--theme-surface,#fff)}.workbench-recent>header{display:flex;justify-content:space-between;align-items:center;gap:12px}.workbench-recent h2{margin:0;font-size:19px}.workbench-recent p{font-size:13px;color:var(--theme-muted,#687d71);margin:6px 0}.workbench-recent ul{list-style:none;padding:0;margin:12px 0 0}.workbench-recent li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--theme-border,#dce2dc)}.workbench-recent li>div{display:flex;gap:8px;flex-wrap:wrap}.workbench-recent li>div:first-child{flex-direction:column;min-width:0;gap:3px}.workbench-recent strong{overflow-wrap:anywhere}.workbench-recent small{font-size:12px;color:var(--theme-muted,#687d71)}.workbench-recent [role=alert]{color:var(--danger,#a34432)}.unified-workbench .multi-agent-workbench-header{padding:14px 20px;gap:10px}.unified-workbench .multi-agent-workbench-header h1{font-size:22px}
+@media(max-width:650px){.workbench-recent{padding:14px}.workbench-recent li{align-items:stretch;flex-direction:column}.workbench-recent>header{align-items:start}.workbench-recent li button{font-size:12px;padding:8px}}
+
+/* The docked tab strip already has a Workspace return button. On a phone,
+   spend that space on the active Word document; leave connection alerts intact. */
+@media (max-width:650px), (max-width:950px) and (max-height:500px) and (any-pointer:coarse) {
+  .workspace-shell:has(> .mobile-application-rail):has(.document-tab-strip.is-docked):has([data-active-word]) {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);
+  }
+  .workspace-shell:has(.document-tab-strip.is-docked):has([data-active-word]) > .mobile-application-rail,
+  .unified-workbench:has(.document-tab-strip.is-docked):has([data-active-word]) > .workbench-toolbar { display:none; }
+  .workspace-shell:has(.document-tab-strip.is-docked):has([data-active-word]) > .workspace-body {
+    padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-bottom:env(safe-area-inset-bottom);
+    box-sizing:border-box;
+  }
+  :root .tool-window .uw-document-dialog[data-active-word].has-workbench-assistant { padding-right:0; }
+  .uw-document-dialog[data-active-word].has-workbench-assistant > .office-assistant {
+    position:relative; inset:auto; flex:0 1 auto; width:100%; max-height:38%; min-height:0;
+    overflow:auto; overscroll-behavior:contain; padding:0 10px 8px;
+    border:0; border-top:1px solid var(--theme-border,#dce2dc); box-shadow:none;
+  }
+  .uw-document-dialog[data-active-word] .office-assistant > header {
+    position:sticky; top:0; z-index:1; padding:4px 0;
+    background:var(--theme-surface,#fff); border-bottom:1px solid var(--theme-border,#dce2dc);
+  }
+  .tool-window[data-document-tab=true] [data-active-word] .office-rich-actions {
+    flex-wrap:wrap; gap:2px 6px; padding:2px 6px;
+  }
+  .tool-window[data-document-tab=true] [data-active-word] .office-rich-actions > button { padding-inline:6px; }
+}
+
+/* The document assistant owns the instruction while it is open. */
+.unified-workbench:has(.uw-document-dialog[data-active-word].has-workbench-assistant) > .workbench-toolbar { display:none; }
+
+/* The dock already follows visualViewport.offsetTop. Its relative dialog
+   must not apply the offset a second time when Safari pans to the caret. */
+:root .tool-window-mount[data-workbench-docked=true] .tool-window[data-document-tab=true] .uw-document-dialog[data-active-word] { inset:auto; }
+
+/* A phone Word tab is a document surface. Keep navigation below the paper
+   even before Safari publishes keyboard geometry (including standalone mode). */
+@media (max-width:650px), (max-width:950px) and (any-pointer:coarse) {
+  .workspace-body:has([data-active-word]) > .direct-connection { display:none; }
+  .unified-workbench:has([data-active-word] .mobile-word) > #workbench-document-tabs { order:2; }
+  [data-active-word]:has(.uw-document-native-content:not([hidden]) .mobile-word) > :is(.uw-document-mode-bar,footer),
+  [data-active-word] .mobile-word .office-rich > .document-location { display:none; }
+  [data-active-word] .mobile-word .office-rich-actions { order:2; }
+  [data-active-word] .office-font-warning { order:3; }
+  [data-active-word] .mobile-word .office-rich > .document-draft-status { order:1; }
+  :is(:root[data-mobile-keyboard=true],:root:has([data-active-word] :is(.mobile-word-text,.word-instruction):is(:focus-within,:active))) .unified-workbench:has([data-active-word] .mobile-word) > #workbench-document-tabs,
+  :is(:root[data-mobile-keyboard=true],:root:has([data-active-word] :is(.mobile-word-text,.word-instruction):is(:focus-within,:active))) [data-active-word] :is(.mobile-word-tools,.office-rich-actions,.office-font-warning),
+  :is(:root[data-mobile-keyboard=true],:root:has([data-active-word] .mobile-word-text:is(:focus-within,:active))) [data-active-word]:has(.mobile-word) > .word-assistant:not(:focus-within,:active),
+  [data-active-word] > .word-assistant:has(.word-instruction:is(:focus-within,:active)) > header { display:none; }
+  [data-active-word] > .word-assistant:has(.word-instruction:is(:focus-within,:active)) {
+    flex:none; max-height:32%; padding:4px 8px; overflow:auto;
+  }
+  [data-active-word] .word-assistant:has(.word-instruction:is(:focus-within,:active)) .word-instruction { margin:0; }
+  [data-active-word] .word-instruction input, [data-active-word] .mobile-word-text textarea { font-size:16px; }
+}

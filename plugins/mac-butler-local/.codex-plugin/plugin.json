@@ -1,0 +1,16 @@
+{
+  "name": "mac-butler-local",
+  "version": "1.0.0",
+  "description": "通过本机连接向 Mac 管家提交计划、查看结果和停止任务。",
+  "author": { "name": "Mac Butler" },
+  "mcpServers": "./.mcp.json",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Mac 管家 · 本机连接",
+    "shortDescription": "在这台电脑上执行受控任务",
+    "longDescription": "使用现有 Mac 管家授权，通过本机 MCP 提交计划并查看结果。仅限已授权的文字任务和代码项目，最终验收仍在 Mac 管家。需要支持本地执行的桌面会话。",
+    "developerName": "Mac Butler",
+    "category": "Productivity",
+    "defaultPrompt": ["查看 Mac 管家当前允许执行哪些任务。"]
+  }
+}

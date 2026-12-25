@@ -1,0 +1,9 @@
+.host-screen{display:flex;flex-direction:column;gap:14px;min-width:0;width:100%;box-sizing:border-box;color:var(--ink,#263b33)}
+.host-screen p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+.host-screen-status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.host-screen .button{min-height:44px;align-self:flex-start;max-width:100%;white-space:normal}
+.host-screen form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.host-screen label{display:flex;flex-direction:column;gap:8px;min-width:0}
+.host-screen input{box-sizing:border-box;width:100%;min-width:0;min-height:46px;border:1px solid var(--line,#cad8d0);border-radius:10px;padding:10px 12px;background:var(--white,#fff);color:inherit;font:inherit;font-size:16px}
+.host-screen-error{color:var(--danger,#a33e30)}
+.host-screen .settings-explanation{font-size:13px;color:var(--muted,#6c7c71)}

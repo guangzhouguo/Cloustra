@@ -1,0 +1,63 @@
+.mobile-workspace-navigation { display:none; }
+.mobile-application-switcher { display:none; }
+.paint-navigation .mobile-workspace-navigation { display:block; }
+.mobile-device-toolbar { display:flex; align-items:center; justify-content:flex-end; gap:4px; min-height:44px; }
+.mobile-device-toolbar .computer-picker { flex:1; min-width:0; padding:0; gap:0; font-size:0; }
+.mobile-device-toolbar .computer-picker select { width:100%; min-height:44px; padding:6px; font-size:13px; }
+.mobile-device-toolbar .clipboard-open { min-width:76px; min-height:44px; padding:6px; font-size:12px; white-space:nowrap; }
+.mobile-tools { position:relative; flex:none; }
+.mobile-tools>summary { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:1px; min-width:44px; min-height:44px; border-radius:8px; font-size:11px; cursor:pointer; list-style:none; }
+.mobile-tools>summary::-webkit-details-marker { display:none; }
+.mobile-tools[open]>summary { background:var(--accent-soft); }
+.mobile-connection-status { max-height:calc(100dvh - 105px); overflow-y:auto; position:absolute; top:calc(100% + 4px); right:0; z-index:50; display:flex; flex-direction:column; align-items:stretch; gap:4px; width:220px; max-width:calc(100vw - 56px); padding:8px; border:1px solid var(--line); border-radius:12px; background:var(--sidebar); color:var(--muted); box-shadow:0 8px 28px #17251e33; }
+.mobile-connection-status>button,.mobile-connection-status>a { display:flex; align-items:center; justify-content:flex-start; gap:8px; min-height:44px; padding:8px 12px; white-space:nowrap; }
+
+@media (max-width:799px), (any-pointer:coarse) {
+  .workspace-shell { grid-template-rows:minmax(0,1fr); }
+  .workspace-shell:not(.simple-workspace) .application-rail { display:none; }
+  /* The tabbed shell already accounts for the cutout above its header, in the Activity or web shell. */
+  .workspace-shell:not(.android-workspace) .workspace-body { padding-top:env(safe-area-inset-top); }
+  .workspace-shell:not(.simple-workspace) .mobile-workspace-navigation { display:block; flex:0 0 auto; min-width:0; }
+  .workspace-shell .mobile-application-switcher {
+    display:flex;
+    flex:0 0 auto;
+    gap:4px;
+    padding:0;
+    margin-bottom:0;
+    border-bottom:1px solid var(--line);
+  }
+  .mobile-application-switcher button {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:1;
+    min-width:0;
+    min-height:44px;
+    gap:2px;
+    flex-direction:column;
+    padding:4px 2px;
+    font-size:11px;
+    line-height:14px;
+    white-space:nowrap;
+    border-radius:10px;
+    color:var(--theme-muted, #74806f);
+  }
+  .mobile-application-switcher button[aria-current="page"] {
+    background:var(--theme-soft, #e1e9df);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .mobile-application-switcher .application-mark.small,
+  .mobile-application-switcher .butler-mark.small { width:22px; height:22px; border-radius:7px; font-size:16px; }
+  .mobile-application-switcher svg { width:21px; height:21px; }
+}
+
+@media (max-width:799px), (any-pointer:coarse) {
+  .workspace-shell .mobile-application-switcher.is-compact { display:flex; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; max-width:100%; touch-action:pan-x pan-y; overscroll-behavior-x:contain; scrollbar-width:none; }
+  .mobile-application-switcher.is-compact::-webkit-scrollbar { display:none; }
+  .workspace-shell .mobile-application-switcher.is-compact button { flex:0 0 64px; min-width:64px; min-height:52px; white-space:nowrap; font-size:12px; line-height:16px; order:4; }
+  .workspace-shell .mobile-application-switcher.is-compact button[data-ui="town"],.workspace-shell .mobile-application-switcher.is-compact button[data-ui="workflow"] { order:0; }
+  .workspace-shell .mobile-application-switcher.is-compact button[data-ui="multi-agent"] { order:1; }
+  .workspace-shell .mobile-application-switcher.is-compact button[data-ui="apps"] { order:2; }
+  .workspace-shell .mobile-application-switcher.is-compact button[data-app="butler"] { order:3; }
+}

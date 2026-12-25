@@ -1,0 +1,25 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { CodeContract } from '../src/server/orchestration/code-contract.js';
+export function createP13CodeFixture(directory:string):CodeContract {
+ const repo=join(directory,'source');mkdirSync(repo,{recursive:true,mode:0o700});
+ const files:Record<string,string>={
+  'discount.mjs':'export function discount(cents, basisPoints) { throw new Error("TODO discount"); }\n',
+  'tax.mjs':'export function tax(cents, basisPoints) { throw new Error("TODO tax"); }\n',
+  'invoice.mjs':'import {discount} from "./discount.mjs";\nimport {tax} from "./tax.mjs";\nexport function invoice(lines, discountBps, taxBps) { throw new Error("TODO invoice"); }\n',
+  'discount.test.mjs':`import {test} from 'node:test';import assert from 'node:assert/strict';import {discount} from './discount.mjs';
+test('discount uses safe integer cents, bps 0..10000, half-up arithmetic',()=>{for(const [c,b,want] of [[1001,1500,851],[5,1000,4],[0,10000,0],[123,0,123],[123,10000,0]])assert.equal(discount(c,b),want);for(const [c,b] of [[-1,0],[1,10001],[1,1.5],[NaN,1],[Number.MAX_SAFE_INTEGER,10000]])assert.throws(()=>discount(c,b));});\n`,
+  'tax.test.mjs':`import {test} from 'node:test';import assert from 'node:assert/strict';import {tax} from './tax.mjs';
+test('tax returns safe half-up tax amount, bps 0..10000',()=>{for(const [c,b,want] of [[851,725,62],[5,1000,1],[0,10000,0],[123,0,0],[123,10000,123]])assert.equal(tax(c,b),want);for(const [c,b] of [[-1,0],[1,-1],[1,Infinity],[1.1,100],[Number.MAX_SAFE_INTEGER,10000]])assert.throws(()=>tax(c,b));});\n`,
+  'invoice.test.mjs':`import {test} from 'node:test';import assert from 'node:assert/strict';import {invoice} from './invoice.mjs';
+test('invoice sums line unitCents*quantity, discounts subtotal then adds tax',()=>{assert.deepEqual(invoice([{unitCents:1001,quantity:1}],1500,725),{subtotalCents:1001,discountedCents:851,taxCents:62,totalCents:913});assert.deepEqual(invoice([{unitCents:199,quantity:3},{unitCents:250,quantity:2}],500,800),{subtotalCents:1097,discountedCents:1042,taxCents:83,totalCents:1125});assert.deepEqual(invoice([],0,0),{subtotalCents:0,discountedCents:0,taxCents:0,totalCents:0});for(const lines of [[{unitCents:1,quantity:-1}],[{unitCents:2.5,quantity:1}],[{unitCents:1,quantity:0.5}],[{unitCents:Number.MAX_SAFE_INTEGER,quantity:2}]])assert.throws(()=>invoice(lines,0,0));});\n`,
+  'README.md':'Implement integer-cent invoice calculation. Reject negative/noninteger inputs, rates outside 0..10000 and any unsafe integer arithmetic intermediate, including cents*bps. Round rate amount with Math.floor((cents*bps+5000)/10000), with intermediate safety checks. discount returns cents minus rounded discount; tax returns rounded amount. invoice returns exact four-field object; validate line multiplication, subtotal and final total. Tests are host-owned and immutable.\n',
+ };
+ for(const [path,text] of Object.entries(files))writeFileSync(join(repo,path),text,{mode:0o600});
+ const git=(...args:string[])=>execFileSync('/usr/bin/git',['-c','core.hooksPath=/dev/null',...args],{cwd:repo,env:{PATH:process.env.PATH,HOME:'/nonexistent',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1'},encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ git('init','-q');git('add',...Object.keys(files));git('-c','user.name=P13 Fixture','-c','user.email=p13@example.invalid','commit','-qm','Immutable invoice task baseline');
+ const requiredOutputFields=['implementation','testEvidence','limitations'];
+ return {version:1,sourceRepo:repo,baseline:git('rev-parse','HEAD'),workspaceRoot:join(directory,'code'),readFiles:Object.keys(files),testFiles:['discount.test.mjs','tax.test.mjs','invoice.test.mjs'],main:{goal:'Implement invoice.mjs per README: sum validated lines, use discount then tax, reject unsafe arithmetic; independently review and integrate worker code, verify exact final four-field results.',writeFiles:['invoice.mjs'],testFiles:['discount.test.mjs','tax.test.mjs','invoice.test.mjs'],requiredOutputFields},workers:{discount:{goal:'Implement discount.mjs per README, including half-up rounding, validation and safe intermediate arithmetic.',writeFiles:['discount.mjs'],testFiles:['discount.test.mjs'],requiredOutputFields},tax:{goal:'Implement tax.mjs per README, including half-up rounding, validation and safe intermediate arithmetic.',writeFiles:['tax.mjs'],testFiles:['tax.test.mjs'],requiredOutputFields}}};
+}
+export const P13_OBJECTIVE='Implement the invoice code task in the host contract. Use delegated strategy with exactly the two independent declared worker slots discount and tax, each capability analysis. You must personally implement invoice.mjs, inspect and accept each exact worker publication, integrate it and run the final tests. Read README.md and relevant code/tests through the code tools. Preserve the complete host-defined output contracts. No source repository edits, external commits, push or deployment.';

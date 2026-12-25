@@ -1,0 +1,409 @@
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;sha256-tSoQXz3f7zNxxvO7Vbk08MjJaIuSoPoTWLRVCvwdwnU=&#39;; style-src &#39;unsafe-inline&#39;; img-src blob:; font-src blob:; connect-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><style>html,body{margin:0;min-height:100%;overflow-wrap:anywhere}body{background:white}img:not([src]){visibility:hidden}@media(any-pointer:coarse){input,textarea,select{font-size:max(16px,var(--chrome-field-font-size,16px))!important}}</style></head><body><script>/** Self-contained so the same rules can run inside the opaque surface frame. */
+function createLocalEdits() {
+	const pending = new Map();
+	return {
+		draft: (id) => pending.set(id, {
+			leaseId: null,
+			seq: Infinity
+		}),
+		mark: (id, leaseId, seq) => pending.set(id, {
+			leaseId,
+			seq
+		}),
+		protect: (id, leaseId, seq) => {
+			const p = pending.get(id);
+			return !!p && (p.leaseId !== leaseId || p.seq > seq);
+		},
+		clear: () => pending.clear()
+	};
+}
+
+/** Serialized trusted renderer, never website JavaScript. No closure dependencies. */
+function runChromeSurface(config, editsFactory) {
+	const tags = new Set(config.tags), attrs = new Set(config.attrs), styles = new Set(config.styles), nodes = new Map(), edits = editsFactory(), resources = new Map(), images = new Map(), composing = new WeakSet();
+	let port, documentId = "", revision = 0, rootId = 0, applying = false, actionId = 0;
+	const metadata = new WeakMap(), sentValues = new Map(), drafts = new Map(), unsynced = new Set();
+	const notifyDrafts = () => port?.postMessage({
+		type: "drafts",
+		documentId,
+		count: unsynced.size
+	});
+	const emit = (action) => {
+		if (unsynced.size && [
+			"click",
+			"submit",
+			"key"
+		].includes(action.kind)) {
+			notifyDrafts();
+			return;
+		}
+		if ("nodeId" in action) {
+			edits.draft(action.nodeId);
+			if ([
+				"edit",
+				"select",
+				"toggle"
+			].includes(action.kind)) drafts.set(action.nodeId, action);
+		}
+		port?.postMessage({
+			type: "action",
+			id: ++actionId,
+			documentId,
+			action
+		});
+	};
+	const editable = (n) => n instanceof HTMLInputElement || n instanceof HTMLTextAreaElement;
+	function paint(node, value, delta) {
+		for (const name of [...node.attributes].map((a) => a.name)) if (attrs.has(name) && !(name in (value.attrs ?? {}))) node.removeAttribute(name);
+		for (const [name, text] of Object.entries(value.attrs ?? {})) if ((attrs.has(name) || name === "value" && node instanceof HTMLOptionElement) && typeof text === "string") {
+			if (name === "type" && ![
+				"text",
+				"password",
+				"email",
+				"search",
+				"tel",
+				"url",
+				"number",
+				"date",
+				"time",
+				"datetime-local",
+				"month",
+				"week",
+				"checkbox",
+				"radio",
+				"button",
+				"submit",
+				"reset"
+			].includes(text)) continue;
+			node.setAttribute(name, text.slice(0, 8e3));
+		}
+		node.style.cssText = "";
+		for (const [name, text] of Object.entries(value.style ?? {})) if (styles.has(name) && typeof text === "string" && text.length < 4096 && !/url\s*\(|[\\<>]|expression\s*\(/i.test(text)) node.style.setProperty(name, text);
+		if (editable(node) || node instanceof HTMLSelectElement) node.style.setProperty("--chrome-field-font-size", node.style.fontSize || "16px");
+		if (value.unsupported) {
+			node.textContent = value.unsupported;
+			node.setAttribute("aria-disabled", "true");
+		}
+		const protectedLocal = delta && edits.protect(value.id, delta.appliedLeaseId, delta.appliedSeq);
+		if (!protectedLocal && !composing.has(node)) {
+			if (editable(node) || node instanceof HTMLSelectElement) {
+				if (typeof value.value === "string" && node.value !== value.value) {
+					const focused = document.activeElement === node, start = editable(node) ? node.selectionStart : null, end = editable(node) ? node.selectionEnd : null;
+					node.value = value.value;
+					if (focused && editable(node) && start !== null && end !== null) try {
+						node.setSelectionRange(Math.min(start, node.value.length), Math.min(end, node.value.length));
+					} catch {}
+				}
+				sentValues.set(value.id, node.value);
+			}
+			if (node instanceof HTMLInputElement && typeof value.checked === "boolean") node.checked = value.checked;
+			if (value.id !== rootId) {
+				if (typeof value.scrollTop === "number") node.scrollTop = value.scrollTop;
+				if (typeof value.scrollLeft === "number") node.scrollLeft = value.scrollLeft;
+			}
+		}
+		if (node instanceof HTMLImageElement) {
+			if (value.resourceId) {
+				images.set(value.id, value.resourceId);
+				const url = resources.get(value.resourceId);
+				if (url) node.src = url;
+				else {
+					node.removeAttribute("src");
+					port?.postMessage({
+						type: "resource-needed",
+						documentId,
+						id: value.resourceId
+					});
+				}
+			} else {
+				images.delete(value.id);
+				node.removeAttribute("src");
+			}
+		}
+	}
+	function build(value, depth = 0, delta, seen) {
+		seen?.add(value.id);
+		if (depth > 128 || !nodes.has(value.id) && nodes.size >= 2e4 || !Number.isSafeInteger(value.id) || value.id < 1) throw Error("surface-limit");
+		let node = nodes.get(value.id);
+		if (typeof value.text === "string") {
+			if (node && node.nodeType !== Node.TEXT_NODE) throw Error("surface-node-kind");
+			node ??= document.createTextNode("");
+			if (node.textContent !== value.text) node.textContent = value.text;
+		} else {
+			if (!value.tag || !tags.has(value.tag)) {
+				node ??= document.createElement("div");
+				node.textContent = "此网页组件暂不支持";
+				nodes.set(value.id, node);
+				metadata.set(node, value.id);
+				return node;
+			}
+			const tag = value.tag === "body" ? "div" : value.tag;
+			if (node && (!(node instanceof HTMLElement) || node.tagName.toLowerCase() !== tag)) throw Error("surface-node-kind");
+			node ??= document.createElement(tag);
+			nodes.set(value.id, node);
+			metadata.set(node, value.id);
+			paint(node, value, delta);
+			if (!value.unsupported) {
+				let cursor = node.firstChild;
+				for (const child of value.children ?? []) {
+					const next = build(child, depth + 1, delta, seen);
+					if (next !== cursor) node.insertBefore(next, cursor);
+					cursor = next.nextSibling;
+				}
+			}
+			if (node instanceof HTMLSelectElement && typeof value.value === "string" && (!delta || !edits.protect(value.id, delta.appliedLeaseId, delta.appliedSeq))) node.value = value.value;
+		}
+		nodes.set(value.id, node);
+		metadata.set(node, value.id);
+		return node;
+	}
+	const drop = (node) => {
+		for (const child of [...node.childNodes]) drop(child);
+		const id = metadata.get(node);
+		if (id) {
+			nodes.delete(id);
+			images.delete(id);
+			sentValues.delete(id);
+		}
+	};
+	const scrollRoot = (value, delta) => {
+		if ((!delta || !edits.protect(value.id, delta.appliedLeaseId, delta.appliedSeq)) && typeof value.scrollTop === "number") window.scrollTo(value.scrollLeft ?? 0, value.scrollTop);
+	};
+	const snapshot = (value) => {
+		if (!Array.isArray(value.nodes) || value.nodes.length !== 1) throw Error("surface-root");
+		const same = documentId === value.documentId, top = scrollY, left = scrollX;
+		if (!same) {
+			edits.clear();
+			drafts.clear();
+			unsynced.clear();
+			sentValues.clear();
+			nodes.clear();
+			images.clear();
+			for (const url of resources.values()) URL.revokeObjectURL(url);
+			resources.clear();
+		}
+		documentId = value.documentId;
+		revision = value.revision;
+		rootId = value.nodes[0].id;
+		const ack = {
+			documentId,
+			revision,
+			appliedLeaseId: value.appliedLeaseId ?? null,
+			appliedSeq: value.appliedSeq ?? 0,
+			ops: []
+		}, seen = new Set();
+		const root = build(value.nodes[0], 0, same ? ack : undefined, seen);
+		if (document.body.firstChild !== root) document.body.replaceChildren(root);
+		for (const [id, node] of nodes) if (!seen.has(id)) {
+			node.parentNode?.removeChild(node);
+			nodes.delete(id);
+			images.delete(id);
+			sentValues.delete(id);
+			drafts.delete(id);
+			unsynced.delete(id);
+		}
+		for (const [id] of drafts) if (seen.has(id) && edits.protect(id, ack.appliedLeaseId, ack.appliedSeq)) unsynced.add(id);
+		else {
+			drafts.delete(id);
+			unsynced.delete(id);
+		}
+		notifyDrafts();
+		if (same) window.scrollTo(left, top);
+		else scrollRoot(value.nodes[0]);
+	};
+	const patch = (delta) => {
+		if (delta.documentId !== documentId || delta.revision !== revision + 1) throw Error("surface-version");
+		for (const op of delta.ops) {
+			if (op.kind === "meta") continue;
+			if (op.kind === "insert") {
+				const parent = nodes.get(op.parent), before = op.before ? nodes.get(op.before) : null;
+				if (!parent || op.before && (!before || before.parentNode !== parent)) throw Error("surface-parent");
+				parent.insertBefore(build(op.node), before?.parentNode === parent ? before : null);
+			} else if (op.kind === "remove") {
+				const node = nodes.get(op.id);
+				if (node) {
+					drop(node);
+					node.parentNode?.removeChild(node);
+				}
+			} else if (op.kind === "move") {
+				const node = nodes.get(op.id), parent = nodes.get(op.parent), before = op.before ? nodes.get(op.before) : null;
+				if (!node || !parent || op.before && (!before || before.parentNode !== parent)) throw Error("surface-move");
+				parent.insertBefore(node, before?.parentNode === parent ? before : null);
+			} else if (op.kind === "text") {
+				const node = nodes.get(op.id);
+				if (!node || node.nodeType !== Node.TEXT_NODE) throw Error("surface-text");
+				node.textContent = op.text;
+			} else if (op.kind === "state") {
+				const node = nodes.get(op.id);
+				if (!(node instanceof HTMLElement)) throw Error("surface-state");
+				paint(node, op.node, delta);
+				if (op.id === rootId) scrollRoot(op.node, delta);
+			}
+		}
+		revision = delta.revision;
+		for (const [id] of drafts) if (!edits.protect(id, delta.appliedLeaseId, delta.appliedSeq)) {
+			drafts.delete(id);
+			unsynced.delete(id);
+		}
+		notifyDrafts();
+	};
+	function input(target) {
+		if (!(target instanceof Node) || !editable(target) || composing.has(target)) return;
+		const id = metadata.get(target);
+		if (!id || sentValues.get(id) === target.value) return;
+		sentValues.set(id, target.value);
+		emit({
+			kind: "edit",
+			nodeId: id,
+			value: target.value
+		});
+	}
+	let reportedEditing;
+	const reportEditing = () => {
+		const focused = document.activeElement, active = focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement || focused instanceof HTMLSelectElement;
+		if (port && (reportedEditing?.documentId !== documentId || reportedEditing.active !== active)) {
+			reportedEditing = {
+				documentId,
+				active
+			};
+			port.postMessage({
+				type: "editing",
+				documentId,
+				active
+			});
+		}
+	};
+	document.addEventListener("focusin", reportEditing);
+	document.addEventListener("focusout", () => queueMicrotask(reportEditing));
+	document.addEventListener("compositionstart", (e) => {
+		if (e.target instanceof Node) composing.add(e.target);
+	});
+	document.addEventListener("compositionend", (e) => {
+		if (e.target instanceof Node) composing.delete(e.target);
+		input(e.target);
+	});
+	document.addEventListener("input", (e) => {
+		if (!e.isComposing) input(e.target);
+	});
+	document.addEventListener("change", (e) => {
+		const node = e.target;
+		if (node instanceof HTMLSelectElement) {
+			const id = metadata.get(node);
+			if (id) emit({
+				kind: "select",
+				nodeId: id,
+				value: node.value
+			});
+		} else if (node instanceof HTMLInputElement && ["checkbox", "radio"].includes(node.type)) {
+			const id = metadata.get(node);
+			if (id) emit({
+				kind: "toggle",
+				nodeId: id,
+				checked: node.checked
+			});
+		}
+	});
+	document.addEventListener("click", (e) => {
+		if (!(e.target instanceof Element)) return;
+		const node = e.target.closest("a,button,summary,input[type=\"submit\"],input[type=\"button\"],input[type=\"reset\"]");
+		if (!node) return;
+		e.preventDefault();
+		const id = metadata.get(node);
+		if (id) emit({
+			kind: "click",
+			nodeId: id
+		});
+	});
+	document.addEventListener("submit", (e) => {
+		e.preventDefault();
+		const id = e.target instanceof Node ? metadata.get(e.target) : undefined;
+		if (id) emit({
+			kind: "submit",
+			nodeId: id
+		});
+	});
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Enter" && !e.isComposing && e.target instanceof HTMLInputElement) {
+			e.preventDefault();
+			const id = metadata.get(e.target);
+			if (id) emit({
+				kind: "key",
+				nodeId: id,
+				key: "Enter"
+			});
+		}
+	});
+	document.addEventListener("scroll", (e) => {
+		if (applying) return;
+		const node = e.target === document ? document.scrollingElement : e.target;
+		if (!(node instanceof Element)) return;
+		const id = e.target === document ? rootId : metadata.get(node);
+		if (id) emit({
+			kind: "scroll",
+			nodeId: id,
+			top: node.scrollTop,
+			left: node.scrollLeft
+		});
+	}, true);
+	window.addEventListener("message", function connect(event) {
+		if (event.source !== parent || event.data?.type !== "chrome-handshake" || event.ports.length !== 1 || port) return;
+		port = event.ports[0];
+		port.onmessage = (event) => {
+			const value = event.data;
+			applying = true;
+			try {
+				if (value.type === "snapshot") snapshot(value.value);
+				else if (value.type === "patch") patch(value.value);
+				else if (value.type === "mark" && value.documentId === documentId) {
+					edits.mark(value.nodeId, value.leaseId, value.seq);
+					unsynced.delete(value.nodeId);
+					notifyDrafts();
+				} else if (value.type === "unavailable" && value.documentId === documentId) {
+					if (drafts.has(value.nodeId)) unsynced.add(value.nodeId);
+					notifyDrafts();
+				} else if (value.type === "sync-drafts" && value.documentId === documentId) {
+					for (const id of [...unsynced]) {
+						const action = drafts.get(id);
+						if (action) emit(action);
+					}
+				} else if (value.type === "resource" && value.documentId === documentId) {
+					if (![
+						"image/png",
+						"image/jpeg",
+						"image/webp",
+						"image/gif",
+						"font/woff",
+						"font/woff2"
+					].includes(value.mime) || !(value.bytes instanceof Uint8Array) || value.bytes.length > 4194304) throw Error("surface-resource");
+					const old = resources.get(value.id);
+					if (old) URL.revokeObjectURL(old);
+					const url = URL.createObjectURL(new Blob([value.bytes], { type: value.mime }));
+					resources.set(value.id, url);
+					for (const [id, resource] of images) if (resource === value.id) {
+						const img = nodes.get(id);
+						if (img instanceof HTMLImageElement) img.src = url;
+					}
+				}
+				if (value.type === "snapshot" || value.type === "patch") {
+					reportEditing();
+					port?.postMessage({
+						type: "applied",
+						documentId,
+						revision
+					});
+				}
+			} catch {
+				port?.postMessage({
+					type: "resync",
+					documentId
+				});
+			} finally {
+				applying = false;
+			}
+		};
+		port.start();
+		port.postMessage({ type: "ready" });
+	});
+}
+
+runChromeSurface({"tags":["body","main","section","article","header","footer","nav","aside","div","p","h1","h2","h3","h4","h5","h6","span","strong","b","i","em","small","code","pre","blockquote","ul","ol","li","dl","dt","dd","table","thead","tbody","tfoot","tr","th","td","caption","label","input","textarea","button","form","output","select","option","optgroup","a","img","br","hr","details","summary","fieldset","legend"],"attrs":["id","class","type","placeholder","title","alt","role","aria-label","aria-expanded","aria-pressed","disabled","readonly","required","multiple","rows","cols","colspan","rowspan","min","max","step","maxlength","for","open"],"styles":["display","position","top","left","right","bottom","width","height","min-width","min-height","max-width","max-height","box-sizing","margin-top","margin-right","margin-bottom","margin-left","padding-top","padding-right","padding-bottom","padding-left","color","background-color","font-size","font-weight","font-style","font-family","line-height","letter-spacing","text-align","text-decoration","white-space","word-break","overflow-wrap","border-top-width","border-right-width","border-bottom-width","border-left-width","border-style","border-color","border-radius","box-shadow","opacity","visibility","overflow","overflow-x","overflow-y","flex-direction","flex-wrap","flex-grow","flex-shrink","flex-basis","align-items","align-self","justify-content","gap","row-gap","column-gap","grid-template-columns","grid-template-rows","grid-column","grid-row","vertical-align","list-style-type","object-fit","cursor","z-index"]},createLocalEdits);</script></body></html>

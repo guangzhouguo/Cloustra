@@ -1,0 +1,19 @@
+.fc-mark,.fc-folder { display:inline-grid;place-items:center;flex:none;width:27px;height:33px;color:var(--accent) }
+.fc-mark { --mark:#3569d4;position:relative;color:var(--mark) }
+.fc-mark::before { content:"";position:absolute;inset:0 1px 0 3px;border:1px solid color-mix(in srgb,currentColor 48%,transparent);border-radius:4px;background:color-mix(in srgb,currentColor 10%,transparent);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%) }
+.fc-mark::after { content:"";position:absolute;right:1px;top:0;width:9px;height:9px;border-radius:0 0 0 3px;background:currentColor;clip-path:polygon(0 0,100% 100%,0 100%) }
+.fc-mark b { position:relative;justify-self:start;margin-top:7px;padding:0 3px;min-width:20px;height:16px;display:grid;place-items:center;border-radius:3px;background:var(--mark);font:700 10px/1 system-ui;color:#fff }
+.fc-pdf{--mark:#db4343}.fc-sheet{--mark:#158259}.fc-slides{--mark:#cb551e}.fc-image{--mark:#078085}.fc-archive{--mark:#946d28}.fc-code,.fc-data,.fc-media{--mark:#7652bb}.fc-other{--mark:#607084}
+.fc-origin { display:flex;align-items:center;gap:6px;min-width:0;color:var(--muted);font-size:13px;font-weight:400 }
+.fc-origin svg,.fc-origin b{flex:none}.fc-origin>span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.fc-origin b{background:color-mix(in srgb,#9265db 14%,transparent);color:color-mix(in srgb,#905ae5 80%,var(--ink));font-size:11px;padding:1px 4px;border-radius:4px}
+.fc-formats{display:flex;align-items:center;gap:4px;min-width:0}
+.fc-formats>button,.fc-formats>select.fc-extra{font:inherit;font-size:14px;padding:8px 10px;border:0;border-radius:8px;color:var(--muted);background:transparent;white-space:nowrap;cursor:pointer}
+.fc-formats>button:is(:hover,[aria-pressed=true]),.fc-formats>select.fc-extra:not(:has(option:first-child:checked)){color:var(--accent);background:var(--accent-soft)}
+.fc-formats>button[aria-pressed=true]{font-weight:650}
+.fc-formats>select.fc-extra{field-sizing:content;max-width:105px;padding-inline:6px}
+.fc-formats>.fc-format{display:none}
+.fc-preview { display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;justify-items:center;min-height:96px;background:var(--paper);padding:14px;border-radius:12px;overflow:auto;color:var(--muted) }
+.fc-preview img,.fc-pdf-page canvas { display:block;max-width:100%;max-height:44dvh;object-fit:contain;margin:auto;border-radius:4px }
+.fc-pdf-page { min-width:0;width:100% }
+.fc-preview pre { white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;justify-self:start;max-height:40dvh;font:13px/1.6 ui-monospace,monospace;color:var(--ink) }

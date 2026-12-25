@@ -1,0 +1,7 @@
+.send-progress{display:inline-flex;flex:0 0 16px;align-items:center;justify-content:center;width:16px;height:16px;color:var(--muted,#7b897d);vertical-align:middle}
+.send-progress>span{box-sizing:border-box;width:13px;height:13px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:send-progress-turn .85s linear infinite}
+@keyframes send-progress-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.send-progress>span{animation:none}}
+.send-status-detail{font-size:12px;color:var(--muted,#7b897d);margin:4px 0;overflow-wrap:anywhere}
+.send-status-detail>summary{cursor:pointer}.send-status-detail p{margin:5px 0}
+.session-delivery-feedback{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;overflow-wrap:anywhere;margin:8px 0;color:var(--muted);font-size:13px;line-height:1.5}

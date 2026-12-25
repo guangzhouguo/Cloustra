@@ -1,0 +1,10 @@
+import React from 'react';
+import {BrowserWorkspace} from '../../src/client/AndroidWorkspaceNavigation';
+import {createRoot} from 'react-dom/client';
+import {AccountWorkspaceGate,AccountDevices} from '../../src/client/AccountDevices';
+import {documentReadCache} from '../../src/client/document-read-cache';
+import {computerStorageKey} from '../../src/client/computer-scope';
+import {getDirectController} from '../../src/client/api';
+(window as any).accountFixture={route:(value?:'cloud'|'direct')=>{const controller=getDirectController();if(value)controller.setPreference(value);return controller.snapshot.preference;},scope:()=>computerStorageKey('fixture'),cache:()=>documentReadCache.read('/api/documents/same?revision=1',async()=>({text:(window as any).fixtureText??'private A'}))};
+const web=location.hash==='#web'||location.hash.startsWith('#mobile-view=');
+createRoot(document.getElementById('root')!).render(<BrowserWorkspace.Provider value={web}><AccountWorkspaceGate><AccountDevices/><p>授权后的工作台</p></AccountWorkspaceGate></BrowserWorkspace.Provider>);

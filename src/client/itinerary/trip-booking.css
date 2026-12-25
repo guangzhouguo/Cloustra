@@ -1,0 +1,27 @@
+.tb-reserve{margin:10px 0 4px;container-type:inline-size;color:var(--ink);font-size:.9rem;line-height:1.5}
+.tb-reserve>summary{cursor:pointer;color:var(--tp-green);background:var(--tp-soft);padding:10px 14px;border-radius:10px;font-weight:650}
+.tb-reserve>summary span{float:right;font-size:.84rem;font-weight:500}
+.tb-reserve>summary:hover,.tb-reserve>summary:focus-visible{outline:1px solid var(--tp-green)}
+.tb-reserve .tb-body{display:grid;gap:8px;padding:12px 2px 2px;overflow-wrap:anywhere}
+.tb-reserve .tb-line,.tb-reserve .tb-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+.tb-reserve section.tb-line{border-top:1px solid var(--line);padding:12px 0 4px}
+.tb-reserve .tb-product{flex:1 1 290px;min-width:0}
+.tb-reserve .tb-product b{font-size:.91rem}
+.tb-reserve small{display:block;line-height:1.55}
+.tb-reserve .tb-actions{justify-content:flex-end;max-width:100%}
+.tb-reserve a,.tb-reserve .trip-text{color:var(--tp-green);font-size:.84rem;text-decoration:none}
+.tb-reserve a.tb-primary{display:inline-flex;align-items:center;gap:5px;border-radius:9px;padding:9px 13px;background:#087c6b;color:white;font-size:.88rem;font-weight:550}
+.tb-reserve a.tb-primary:hover{background:#006958;text-decoration:none}
+.tb-reserve .tb-actions b{color:var(--tp-green)}
+@container(max-width:680px){
+  .tb-reserve .tb-actions{justify-content:start;width:100%}
+  .tb-reserve .tb-actions .trip-text{min-height:38px}
+  .tb-reserve .tb-product{flex-basis:100%}
+  .tb-reserve a.tb-primary{padding:10px 12px}
+}
+
+.tb-verify{flex:1 0 100%;min-width:0;box-sizing:border-box;padding:10px;background:var(--tp-soft);border-radius:8px}
+.tb-verify label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.86rem}
+.tb-verify input{width:120px;max-width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--theme-surface)}
+.tb-verify small{margin-top:4px}
+.tb-verify [role=status]{color:var(--tp-green);font-weight:600}

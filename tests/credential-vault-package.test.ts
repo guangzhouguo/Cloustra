@@ -1,0 +1,13 @@
+import {it,expect} from 'vitest';import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,readdirSync,rmSync} from 'node:fs';import {join,dirname} from 'node:path';import {tmpdir} from 'node:os';
+// @ts-ignore Packaging is tested through the real Node module.
+import {applicationFiles,stageApplication} from '../scripts/build-portable.mjs';
+function fixture(){const root=mkdtempSync(join(tmpdir(),'vault-package-'));for(const name of applicationFiles){const path=join(root,name);if(name.startsWith('dist/')){mkdirSync(path,{recursive:true});writeFileSync(join(path,'program.js'),'program-only');}else{mkdirSync(dirname(path),{recursive:true});writeFileSync(path,'program-only');}}
+ mkdirSync(join(root,'dist/server/shared'),{recursive:true});
+ writeFileSync(join(root,'dist/server/shared/private-files.mjs'),'program-only');
+ for(const helper of ['lifecycle.mjs','host-setup.mjs','release-lib.mjs','lib/windows-process.mjs']){
+  const source=readFileSync(new URL('../scripts/'+helper,import.meta.url),'utf8');
+  writeFileSync(join(root,'scripts',helper),source);
+ }
+ for(const name of ['docs/install/portable.md','docs/linux-codex-setup.md']){mkdirSync(dirname(join(root,name)),{recursive:true});writeFileSync(join(root,name),'instructions');}mkdirSync(join(root,'.local/development'),{recursive:true});for(const name of ['credentials.json','credential-usage.sqlite','workspace.sqlite','computer-enrollment.json'])writeFileSync(join(root,'.local/development',name),'PRIVATE_INSTALLATION_CANARY');return root;}
+it('stages program files while excluding the host credentials, configuration, dialogue and usage records',()=>{const root=fixture(),out=mkdtempSync(join(tmpdir(),'vault-stage-'));try{stageApplication(root,out);const scan=(dir:string)=>{for(const item of readdirSync(dir,{withFileTypes:true})){const path=join(dir,item.name);if(item.isDirectory())scan(path);else expect(readFileSync(path).includes(Buffer.from('PRIVATE_INSTALLATION_CANARY'))).toBe(false);}};scan(out);expect(readdirSync(out)).not.toContain('.local');expect(readFileSync(join(root,'.local/development/credential-usage.sqlite'),'utf8')).toBe('PRIVATE_INSTALLATION_CANARY');}finally{rmSync(root,{recursive:true,force:true});rmSync(out,{recursive:true,force:true});}});
+it.each(['credential-usage.sqlite','workspace.sqlite','credentials.json','computer-enrollment.json','login.keychain-db'])('rejects accidentally retained private %s even inside a program directory',name=>{const root=fixture(),out=mkdtempSync(join(tmpdir(),'vault-stage-refused-'));try{writeFileSync(join(root,'dist/server',name),'PRIVATE_INSTALLATION_CANARY');expect(()=>stageApplication(root,out)).toThrow('Private file');}finally{rmSync(root,{recursive:true,force:true});rmSync(out,{recursive:true,force:true});}});

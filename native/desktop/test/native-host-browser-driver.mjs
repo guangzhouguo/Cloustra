@@ -1,0 +1,32 @@
+import {app,BrowserWindow} from 'electron';
+import {readFileSync} from 'node:fs';
+import {createInterface} from 'node:readline';
+import assert from 'node:assert/strict';
+import {createDesktopApp} from '../app.mjs';
+const config=JSON.parse(readFileSync(process.argv[2],'utf8'));app.setPath('userData',config.profile);app.on('window-all-closed',()=>{});
+async function main(){let browser;const timeout=setTimeout(()=>app.exit(2),30000);try{
+ await app.whenReady();browser=await createDesktopApp({profile:config.profile,host:{homeURL:config.origin,browserSourceConfig:config.sourceConfig,start:async()=>{},stop:async()=>{}},restore:false,visible:false,exposeControl:false});
+ const until=async check=>{const end=Date.now()+10000;while(Date.now()<end){if(await check())return;await new Promise(resolve=>setTimeout(resolve,20));}throw Error('Native host fixture timed out');};
+ await browser.websiteSession.protocol.handle('https',request=>{const u=new URL(request.url);if(u.hostname==='www.google.com')return new Response(null,{status:302,headers:{Location:'https://www.google.com.hk'+u.pathname+u.search}});if(u.hostname==='accounts.google.com'&&u.pathname==='/')return new Response(null,{status:302,headers:{Location:'https://accounts.google.com/v3/signin'}});return new Response('<title>Native search destination</title><h1 id="destination">Search arrived</h1>',{headers:{'Content-Type':'text/html'}});});
+ const home=browser.tabs.add('cloustra://newtab/',{context:browser.tabs.defaultContext,deviceId:'local'});browser.tabs.select(home.id);
+ await until(()=>home.view.webContents.getURL()==='cloustra://newtab/'&&home.view.webContents.getTitle()==='新标签页');
+ home.view.webContents.on('did-fail-load',(_e,code,description,url)=>console.log(JSON.stringify({navigationFailure:{code,description,url}})));home.view.webContents.on('will-redirect',(_e,url)=>console.log(JSON.stringify({redirectFrom:home.view.webContents.getURL(),redirectTo:url})));
+ await home.view.webContents.executeJavaScript("document.getElementById('query').value='native search fixture';document.getElementById('search').requestSubmit();true",true);
+ await until(()=>browser.tabs.current()?.view?.webContents.getTitle()==='Native search destination');
+ assert.equal(new URL(browser.tabs.current().view.webContents.getURL()).searchParams.get('q'),'native search fixture');
+ assert.equal(await browser.tabs.current().view.webContents.executeJavaScript("document.getElementById('destination')?.textContent"),'Search arrived');
+ assert.equal(new URL(browser.tabs.current().view.webContents.getURL()).hostname,'www.google.com.hk');console.log(JSON.stringify({nativeNewTabSearch:true}));
+ await browser.window.webContents.executeJavaScript("window.butlerBrowser.action({type:'new'})");const account=browser.tabs.current();await until(()=>account.view.webContents.getURL()==='cloustra://newtab/'&&account.view.webContents.getTitle()==='新标签页');await account.view.webContents.executeJavaScript("document.querySelector('.account').click();true",true);await until(()=>browser.tabs.current()?.view?.webContents.getURL()==='https://accounts.google.com/v3/signin');assert.equal(browser.tabs.current(),account);console.log(JSON.stringify({nativeAccountRedirect:true}));
+ await browser.window.webContents.executeJavaScript("window.butlerBrowser.action({type:'navigate',value:'https://fixture.invalid/address'})");
+ await until(()=>browser.tabs.current()?.view?.webContents.getURL()==='https://fixture.invalid/address');
+ assert.equal(await browser.tabs.current().view.webContents.executeJavaScript("document.getElementById('destination')?.textContent"),'Search arrived');
+ await browser.tabs.onHomeNavigate(config.origin+'seed',browser.tabs.current());
+ await until(()=>browser.tabs.current()?.view?.webContents.getURL()===config.origin+'seed'&&!browser.tabs.current().view.webContents.isLoading());
+ const current=browser.tabs.current();assert.equal(current.hostBrowser,false);const identity=await current.view.webContents.executeJavaScript('({webdriver:navigator.webdriver,collector:!!window.__butlerChromeCollector,headless:navigator.userAgent.includes("HeadlessChrome")})');assert.deepEqual(identity,{webdriver:false,collector:false,headless:false});console.log(JSON.stringify({ready:true,nativeLocal:true}));
+ for(;;){const value=await fetch(config.commandURL,{signal:AbortSignal.timeout(3000)}).then(response=>response.json());if(!value){await new Promise(resolve=>setTimeout(resolve,25));continue;}if(value.kind==='check'){const remote=BrowserWindow.getAllWindows().find(window=>window!==browser.window&&window.webContents.getURL()===config.origin+'remote');
+assert(remote,'The owned source must run in a private background target');assert.equal(browser.tabs.current(),current,'A remote open must not steal desktop focus');assert.equal(browser.tabs.items.some(tab=>tab.nativeSourceId),false,'A source must never enter desktop tabs');assert.equal(remote.isVisible(),false);assert.equal(remote.getBounds().width,390);assert.equal(remote.webContents.isAudioMuted(),true);assert.equal(current.view.webContents.isAudioMuted(),false);assert.equal(remote.webContents.session,browser.websiteSession);
+await until(()=>BrowserWindow.getAllWindows().some(window=>window!==browser.window&&window.webContents.getURL()===config.origin+'remote-popup'));
+const remotePopup=BrowserWindow.getAllWindows().find(window=>window!==browser.window&&window.webContents.getURL()===config.origin+'remote-popup');assert.equal(remotePopup.isVisible(),false);assert.equal(remotePopup.webContents.isAudioMuted(),true);assert.equal(browser.tabs.current(),current);
+await current.view.webContents.executeJavaScript('window.open('+JSON.stringify(config.origin+'local-popup')+');true',true);await until(()=>browser.tabs.items.some(tab=>tab.view?.webContents.getURL()===config.origin+'local-popup'));const localPopup=browser.tabs.items.find(tab=>tab.view?.webContents.getURL()===config.origin+'local-popup');assert.equal(localPopup.view.webContents.isAudioMuted(),false,'Normal local popup audio must remain native');remotePopup.destroy();browser.tabs.close(localPopup.id);browser.tabs.select(current.id);console.log(JSON.stringify({sharedNativeSession:true,focusRetained:true,remotePagesHidden:true}));}if(value.kind==='close')break;}
+ }catch(error){console.error(error.stack);process.exitCode=1;}finally{clearTimeout(timeout);await browser?.close();app.exit(process.exitCode??0);}}
+void main().catch(error=>{console.error(error.stack);app.exit(1);});

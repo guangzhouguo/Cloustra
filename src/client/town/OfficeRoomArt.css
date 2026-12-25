@@ -1,0 +1,100 @@
+.office-room-art-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.office-room-art {
+  --desk-leaf: light-dark(#56b694, #62bca0);
+  --desk-stem: light-dark(#27766a, #369781);
+  --desk-ivory: light-dark(#fffefa, #e8eef3);
+  --desk-gold: light-dark(#ffca61, #ffc150);
+  --desk-wood: light-dark(#f5c689, #dca87a);
+  --desk-woodside: light-dark(#db9b5d, #b17e59);
+  --desk-smoke: light-dark(#b2c6da, #a5bcd6);
+  --desk-book: light-dark(#fc9971, #ef8f67);
+  --desk-blue: light-dark(#4d94e3, #5798e3);
+  --desk-chalk: light-dark(#f8fff7, #e3fff6);
+  display: grid;
+  position: relative;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--desk-wall), color-mix(in srgb, var(--desk-wall) 68%, var(--town-paper)));
+}
+
+.office-room-art::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 17%;
+  background: var(--desk-area);
+  opacity: .52;
+  z-index: -1;
+}
+
+.office-room-art > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .office-room-art > svg { transition: transform .25s; }
+  button:hover > .office-room-art > svg { transform: scale(1.03); }
+}
+
+.office-room-art[data-scene="ocean"] {
+  --desk-wall: light-dark(#e5f2ff, #1f3551);
+  --desk-area: light-dark(#d3e8fe, #254562);
+  --desk-tone: light-dark(#4b96ed, #60a1ec);
+  --desk-light: light-dark(#a2d4ff, #aacff9);
+  --desk-edge: light-dark(#3166ac, #5181c1);
+  --desk-ink: light-dark(#244572, #193350);
+}
+
+.office-room-art[data-scene="sage"] {
+  --desk-wall: light-dark(#e2f5ed, #1e3d38);
+  --desk-area: light-dark(#ceeddf, #26493e);
+  --desk-tone: light-dark(#4daf91, #60b79e);
+  --desk-light: light-dark(#99e2c6, #a6e3ce);
+  --desk-edge: light-dark(#32856f, #448d7b);
+  --desk-ink: light-dark(#245654, #1b4341);
+}
+
+.office-room-art[data-scene="honey"] {
+  --desk-wall: light-dark(#fff2db, #483727);
+  --desk-area: light-dark(#fbe7c6, #563e25);
+  --desk-tone: light-dark(#ffb851, #eab264);
+  --desk-light: light-dark(#ffe19d, #ffd290);
+  --desk-edge: light-dark(#ca782e, #c6894e);
+  --desk-ink: light-dark(#744529, #543622);
+}
+
+.office-room-art[data-scene="iris"] {
+  --desk-wall: light-dark(#f0eaff, #352d4f);
+  --desk-area: light-dark(#e5ddff, #453965);
+  --desk-tone: light-dark(#9a79e6, #a994ee);
+  --desk-light: light-dark(#d4c3ff, #cdbefa);
+  --desk-edge: light-dark(#7154b3, #8061bf);
+  --desk-ink: light-dark(#453671, #34265d);
+}
+
+.office-room-art[data-scene="teal"] {
+  --desk-wall: light-dark(#dff5f9, #1d3844);
+  --desk-area: light-dark(#c7edf2, #28495a);
+  --desk-tone: light-dark(#38b6c8, #4dc2cc);
+  --desk-light: light-dark(#99e2ea, #a1ddeb);
+  --desk-edge: light-dark(#228093, #4099a4);
+  --desk-ink: light-dark(#1c5162, #123c49);
+}
+
+.office-room-art[data-scene="rose"] {
+  --desk-wall: light-dark(#ffeaec, #4a2d39);
+  --desk-area: light-dark(#fadadd, #613a46);
+  --desk-tone: light-dark(#ef888f, #e9919d);
+  --desk-light: light-dark(#ffc6ca, #f7c1c9);
+  --desk-edge: light-dark(#c5616e, #c76472);
+  --desk-ink: light-dark(#793947, #612836);
+}

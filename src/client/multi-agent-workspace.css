@@ -1,0 +1,49 @@
+.unified-agent-live{display:contents}.unified-agent-live>*{max-width:860px;margin-inline:auto}
+.unified-agent-composer{display:grid;gap:18px;max-width:920px;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}
+.unified-agent-composer label,.unified-agent-live>label{display:grid;gap:8px}
+.unified-agent-composer textarea,.unified-agent-live>label textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:80px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font:inherit}
+.unified-agent-options{display:flex;gap:20px;flex-wrap:wrap}
+.unified-agent-options select,.unified-agent-composer select{min-height:44px;max-width:100%}
+.unified-agent-summary{padding:16px;background:var(--accent-soft);border-radius:14px;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.unified-agent-summary p{width:100%;margin:0}
+.unified-agent-workspace pre,.unified-agent-workspace h3{overflow-wrap:anywhere;white-space:pre-wrap}
+.unified-agent-workspace>section,.unified-agent-live>section{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:14px}
+.unified-agent-usage{font-size:.9em;color:var(--muted)}
+.unified-agent-fold{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow-wrap:anywhere}
+.unified-agent-fold>summary{padding:14px 16px;cursor:pointer;font-weight:600;min-height:44px;box-sizing:border-box}
+.unified-agent-fold[open]>summary{border-bottom:1px solid var(--line)}
+.unified-agent-fold>section,.unified-agent-fold>details{margin:16px}
+.unified-agent-fold .agent-sessions-panel{margin:16px}
+.unified-agent-feedback{background:var(--accent-soft)}
+.unified-agent-feedback p{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}
+.unified-agent-feedback p+.button{margin-top:12px}
+.unified-agent-feedback p>.button,.unified-agent-revision-context>.button{margin:8px 0 0 12px}
+.unified-agent-revision-context{overflow-wrap:anywhere;color:var(--muted)}
+.unified-agent-acceptance .acceptance-panel{margin:0;border:0;padding:0}
+.unified-agent-change-form{display:grid;gap:12px;margin-top:14px}
+.unified-agent-change-form label{display:grid;gap:8px}
+.unified-agent-change-form textarea{width:100%;box-sizing:border-box;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font:inherit}
+.unified-agent-change-form>.button{justify-self:start}
+.unified-agent-acceptance .agent-primary-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.unified-agent-live>.unified-evidence-summary{padding:12px 16px;margin:12px 0;background:var(--paper)}
+.unified-evidence-summary p{margin:0;overflow-wrap:anywhere}
+.unified-evidence-summary p+p{margin-top:8px}
+.unified-evidence-notice{color:var(--text)}
+.unified-agent-decision-brief{color:var(--muted);font-size:.9em;overflow-wrap:anywhere}
+.unified-agent-next{padding:12px 16px;background:var(--accent-soft);border-radius:10px;overflow-wrap:anywhere}
+@media(max-width:600px){.unified-agent-composer{padding:16px}.unified-agent-options{display:grid;gap:12px}.unified-agent-workspace .agent-primary-actions{display:flex;flex-wrap:wrap;gap:8px}}
+
+.unified-agent-workspace .agent-result-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;min-width:0;max-width:100%}
+.unified-agent-workspace [role=alert]{white-space:pre-wrap;overflow-wrap:anywhere}
+.unified-agent-draft-actions{display:flex;flex-wrap:wrap;gap:10px}
+.unified-agent-draft-note{color:var(--muted);font-size:.9em}
+.unified-agent-continuation label{display:grid;gap:8px}
+.unified-agent-continuation textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font:inherit;resize:vertical}
+.unified-agent-continuation .button{margin:8px 8px 0 0}
+.unified-agent-continuation [data-ui="next-round"]{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.unified-agent-workspace .gpt-plan-workspace{min-width:0;max-width:100%}
+.unified-agent-workspace .gpt-plan-workspace textarea{max-width:100%;box-sizing:border-box}
+
+.unified-agent-workspace .gpt-plan-workspace label{display:grid;gap:8px;margin:12px 0}
+.unified-agent-workspace .gpt-plan-workspace textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font:inherit;resize:vertical}
+.unified-agent-workspace .gpt-plan-workspace summary{cursor:pointer;margin:12px 0}

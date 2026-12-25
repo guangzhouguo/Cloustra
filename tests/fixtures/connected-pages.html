@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root" class="chrome-page-manager"></div><script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {ConnectedPages} from '/src/client/chrome-browser/ConnectedPages.tsx';
+import '/src/client/chrome-browser/browser-homepage.css';
+import {setToken} from '/src/client/api.ts';
+setToken('fixture-token');
+createRoot(document.getElementById('root')).render(React.createElement(ConnectedPages));
+</script></body></html>

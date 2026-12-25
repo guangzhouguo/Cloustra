@@ -1,0 +1,6 @@
+.session-upload-indicator{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;color:var(--accent,#39766a);font-size:12px;white-space:nowrap;max-width:110px}
+.codex-thread-row>.session-upload-indicator{order:-1;flex:0 0 auto;overflow:visible}
+.session-upload-indicator>small{font:inherit}
+.session-upload-header{display:none}
+.session-only .session-upload-header{display:inline-flex}
+@media(max-width:1000px){.session-upload-header{display:inline-flex}}

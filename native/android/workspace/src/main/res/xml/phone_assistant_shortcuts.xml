@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="phone_assistant" android:shortcutShortLabel="@string/phone_assistant_shortcut"
+        android:icon="@mipmap/cloustra_launcher">
+        <intent android:action="com.cloustra.workspace.OPEN_PHONE_ASSISTANT"
+            android:targetPackage="com.cloustra.workspace.development"
+            android:targetClass="com.cloustra.workspace.PhoneAssistantShortcut" />
+    </shortcut>
+</shortcuts>

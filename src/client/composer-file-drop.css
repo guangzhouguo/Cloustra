@@ -1,0 +1,39 @@
+.composer-file-drop { position:relative; }
+.composer-file-drop.is-file-dragging { outline:2px dashed var(--theme-border, #458ded); outline-offset:3px; }
+.composer-drop-hint { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; padding:16px; border-radius:inherit; background:rgba(235,244,255,.95); color:var(--theme-blue, #235b9d); font-size:16px; font-weight:600; pointer-events:none; }
+.codex-draft-files { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+.codex-draft-file { display:flex; align-items:center; gap:8px; width:260px; max-width:100%; padding:9px 10px; border:1px solid var(--theme-border, #dce3df); border-radius:10px; background:var(--theme-surface, #f7faf8); box-sizing:border-box; color:var(--theme-accent, #526b60); }
+.codex-draft-file-info { flex:1; min-width:0; }
+.codex-draft-file strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:500; }
+.codex-draft-file small { display:block; font-size:11px; overflow-wrap:anywhere; margin-top:3px; }
+.codex-draft-file small[role="alert"] { color:var(--theme-danger, #b34343); }
+.draft-attachment .draft-upload-retry,
+.codex-draft-file .draft-upload-retry {
+  flex:none;
+  padding:6px 8px;
+  min-height:32px;
+  color:var(--accent);
+  background:var(--theme-soft,#8881);
+  border:0;
+  border-radius:7px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+.codex-draft-file .icon-button { flex:none; }
+.codex-draft-file-open {display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;}
+.codex-draft-file-open>svg {flex:none;}
+.codex-draft-file-open:disabled {opacity:1;cursor:default;}
+.codex-draft-file-open:focus-visible {outline:2px solid var(--accent);outline-offset:4px;border-radius:4px;}
+.codex-draft-file-preview .draft-magic-action {flex:none;}
+
+.codex-draft-file {position:relative}
+.draft-file-icon {
+  display:grid;place-items:center;position:relative;flex:none;
+  width:30px;height:34px;border-radius:7px;color:var(--accent,#2163cd);
+  background:color-mix(in srgb,currentColor 14%,transparent);
+}
+.draft-file-meter {
+  position:absolute;bottom:0;left:8px;right:8px;height:3px;border-radius:4px;pointer-events:none;
+  background:linear-gradient(to right,var(--accent,#2163cd) var(--draft-fill),var(--line) var(--draft-fill));
+}

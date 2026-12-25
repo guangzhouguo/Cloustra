@@ -1,0 +1,9 @@
+.ta-watch { display:grid; align-content:start; gap:10px; font-size:.9rem; line-height:1.55; min-width:0; overflow-wrap:anywhere }
+.ta-watch h2 { color:var(--tp-green) }
+.ta-watch p { margin:0 }
+.ta-watch small { color:var(--muted); line-height:1.6 }
+.ta-watch label { display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600 }
+.ta-watch input[type=checkbox] { width:17px; height:17px; margin:0; accent-color:var(--tp-green) }
+.ta-watch>.trip-text { justify-self:start }
+.ta-background { display:grid; gap:6px; border-top:1px solid var(--border); padding-top:10px }
+.ta-background summary { color:var(--tp-green); font-size:.85rem; cursor:pointer }

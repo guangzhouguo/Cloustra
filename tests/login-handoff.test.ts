@@ -1,0 +1,19 @@
+import {it,expect,afterEach} from 'vitest';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID} from 'node:crypto';
+import {LoginHandoffService} from '../src/server/browser/login-handoff.js';
+const dirs:string[]=[];afterEach(async()=>{for(const path of dirs.splice(0))await rm(path,{recursive:true,force:true});});
+async function setup(){const directory=await mkdtemp(join(tmpdir(),'host-login-'));dirs.push(directory);let epoch=randomUUID(),present=true,authenticated=false,opens=0;const pageId=randomUUID();const callHost=async(c:any)=>{if(c.kind==='pages')return {epoch,pages:[]};if(c.kind==='login-open'){opens++;return {epoch,pageId};}if(c.kind==='login-check')return {available:c.epoch===epoch&&present};if(c.epoch!==epoch||!present)throw Error('source lost');return c.kind==='login-check'?{available:true}:c.kind==='login-verify'?{authenticated}:{epoch,pageId};};const service=new LoginHandoffService({directory,callHost});await service.init();return{service,directory,callHost,opens:()=>opens,lost:()=>present=false,restart:()=>epoch=randomUUID(),login:()=>authenticated=true};}
+it('request retries preserve original host page; only the claimant may complete and host verification is mandatory',async()=>{
+ const f=await setup(),requestId=randomUUID();const a=await f.service.request({requestId,provider:'github'});expect(await f.service.request({requestId,provider:'github'})).toEqual(a);expect(f.opens()).toBe(1);
+ const clientId=randomUUID(),lease=await f.service.claim('owner-a',{id:a.id,clientId});await expect(f.service.claim('owner-b',{id:a.id,clientId:randomUUID()})).rejects.toThrow();
+ await expect(f.service.complete('owner-b',{id:a.id,clientId,lease:lease.lease})).rejects.toThrow();
+ const input={id:a.id,clientId,lease:lease.lease};expect((await f.service.complete('owner-a',input)).state).toBe('claimed');f.login();expect((await f.service.complete('owner-a',input)).state).toBe('done');expect((await f.service.complete('owner-a',input)).state).toBe('done');
+});
+it('closing or replacing the host page cannot yield success; persisted request can be recovered without duplicate pages',async()=>{
+ const f=await setup(),a=await f.service.request({requestId:randomUUID(),provider:'github'});const restored=new LoginHandoffService({directory:f.directory,callHost:f.callHost});await restored.init();const clientId=randomUUID(),lease=await restored.claim('owner',{id:a.id,clientId});f.restart();f.login();await expect(restored.complete('owner',{id:a.id,clientId,lease:lease.lease})).rejects.toThrow();expect((await restored.status(a.id)).state).not.toBe('done');expect(f.opens()).toBe(1);
+});
+it('detach releases a claim and cancellation does not close a source page or expose leases to the directory',async()=>{
+ const f=await setup(),a=await f.service.request({requestId:randomUUID(),provider:'github'}),clientId=randomUUID(),claimed=await f.service.claim('owner',{id:a.id,clientId});
+ expect(JSON.stringify(f.service.list('other'))).not.toContain(claimed.lease);await f.service.detach('owner',{id:a.id,clientId,lease:claimed.lease});expect((await f.service.claim('other',{id:a.id,clientId:randomUUID()})).state).toBe('claimed');
+});
+it('an old host missing page-availability replies cannot issue a claim',async()=>{const f=await setup(),service=new LoginHandoffService({directory:f.directory,callHost:async c=>c.kind==='login-check'?{}:f.callHost(c)});await service.init();const a=await service.request({requestId:randomUUID(),provider:'github'});await expect(service.claim('owner',{id:a.id,clientId:randomUUID()})).rejects.toThrow();});
+it('a closed source becomes lost when the Agent checks status, not only when a person clicks complete',async()=>{const f=await setup(),a=await f.service.request({requestId:randomUUID(),provider:'github'});f.lost();expect((await f.service.status(a.id)).state).toBe('lost');});

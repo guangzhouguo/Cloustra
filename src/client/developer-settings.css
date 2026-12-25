@@ -1,0 +1,8 @@
+.developer-settings>summary{cursor:pointer;font-weight:600;list-style-position:inside}
+.developer-panel{padding-top:12px;min-width:0}.developer-panel h4{margin:20px 0 8px}.developer-panel p{line-height:1.65}
+.developer-builds{margin:0 0 12px}.developer-builds>div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--border,#e3e7df)}
+.developer-builds dt{color:var(--muted,#777e75)}.developer-builds dd{margin:0;font-size:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.developer-selection{display:grid;gap:8px;margin:12px 0}.developer-selection select{width:100%;min-width:0;padding:9px;border:1px solid var(--line,#dce1d7);border-radius:8px;background:var(--surface,#fff);color:inherit}
+.developer-address{display:grid;gap:5px;margin:10px 0;font-size:12px}.developer-address a{overflow-wrap:anywhere}.developer-panel .button-row{flex-wrap:wrap}
+.workspace-body.has-developer-preview{display:flex;flex-direction:column;min-height:0}
+.has-developer-preview>.workspace-host{flex:1;height:auto;min-height:0;overflow:hidden}

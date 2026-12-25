@@ -1,0 +1,25 @@
+.tg-guides{margin:6px 0 10px;font-size:.9rem;line-height:1.55;container-type:inline-size;color:var(--ink)}
+.tg-guides summary{color:var(--tp-green);cursor:pointer}
+.tg-guides>summary{padding:8px 14px;border:1px solid var(--line);border-radius:10px;font-weight:600}
+.tg-guides>summary span{float:right;font-size:.82rem;font-weight:400;color:var(--muted)}
+.tg-guides .tg-content{display:grid;min-width:0;gap:10px;padding:12px 2px}
+.tg-guides .tg-content small{display:block;color:var(--muted);font-size:.82rem;line-height:1.55}
+.tg-guides .tg-content [role=alert]{color:var(--tp-green)}
+.tg-guides .tg-topics,.tg-guides .tg-sites,.tg-guides .tg-input{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tg-guides .tg-topics button,.tg-guides .tg-sites a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;font-size:.86rem;cursor:pointer;overflow-wrap:anywhere}
+.tg-guides .tg-topics button[aria-pressed=true],.tg-guides .tg-sites a:hover{background:var(--tp-soft);color:var(--tp-green);border-color:var(--tp-green)}
+.tg-guides .tg-sites a{font-weight:600;color:var(--tp-green);text-decoration:none}
+.tg-guides .tg-input input,.tg-guides .tg-note textarea{min-width:0;max-width:100%;padding:8px 10px;border:1px solid var(--line);color:inherit;font:inherit;background:transparent;border-radius:9px;box-sizing:border-box}
+.tg-guides .tg-input input{flex:1 1 130px}
+.tg-guides .tg-note{border-top:1px solid var(--line);padding-top:10px}
+.tg-guides .tg-note textarea{width:100%;display:block;resize:vertical;margin:10px 0 6px}
+@container(max-width:480px){
+  .tg-guides .tg-sites{display:grid;grid-template-columns:1fr 1fr}
+  .tg-guides .tg-sites a,.tg-guides .tg-topics button,.tg-guides .trip-text{min-height:40px;box-sizing:border-box}
+  .tg-guides>summary{padding-inline:8px}
+}
+
+.tg-excerpt{min-width:0;display:grid;gap:5px}
+.tg-excerpt>button{font:inherit;color:inherit;background:var(--tp-soft);padding:7px 11px;border:1px solid transparent;border-radius:8px;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.tg-excerpt>button:disabled{opacity:.6;cursor:default}
+.tg-excerpt>button b{color:var(--tp-green);margin-right:6px}

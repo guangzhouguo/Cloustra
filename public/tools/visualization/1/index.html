@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>交互草图</title>
+<style id="visualization-base">
+/* Generated fragments depend on these shared tokens. Keep them inside the
+   opaque frame: inheriting application CSS or granting same-origin access is
+   neither necessary nor sufficient for a standalone visualization. */
+:root{
+ color-scheme:light dark;
+ --background:light-dark(#fff,#191c1b);--foreground:light-dark(#1b1f21,#edf0ee);
+ --card:var(--background);--card-foreground:var(--foreground);
+ --popover:light-dark(#fff,#292e2b);--popover-foreground:var(--foreground);
+ --primary:var(--foreground);--primary-foreground:var(--background);
+ --secondary:light-dark(#f3f4f3,#2c312e);--secondary-foreground:var(--foreground);
+ --muted:light-dark(#f0f2f0,#303631);--muted-foreground:light-dark(#707773,#acb5af);
+ --accent:light-dark(#e6eefb,#243a58);--accent-foreground:light-dark(#245fc5,#94baff);
+ --destructive:light-dark(#c53634,#ff8983);--border:light-dark(#e5e8e5,#444d47);
+ --input:var(--border);--ring:light-dark(#2d68d6,#91b5ff);
+ --blue:light-dark(#2d68d6,#91b5ff);--orange:light-dark(#b85e19,#f8b26b);
+ --green:light-dark(#218445,#7bdca0);--red:var(--destructive);
+ --purple:light-dark(#8050c7,#c3a1f5);--yellow:light-dark(#a87808,#e7c35c);
+ --viz-series-1:var(--blue);--viz-series-2:var(--orange);--viz-series-3:var(--green);
+ --viz-series-4:light-dark(#ba4581,#ed96c0);--viz-series-5:var(--purple);--viz-series-6:light-dark(#188787,#6bd3cf);
+ --font-size-base:14px;--font-sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --font-mono:ui-monospace,SFMono-Regular,Consolas,monospace;--radius:10px;
+ --radius-sm:5px;--radius-md:8px;--radius-lg:10px;--radius-2xl:20px;--radius-full:9999px;
+ /* Previous visualization fragments use these names directly in SVG fills. */
+ --color-background-primary:var(--background);--color-background-secondary:var(--secondary);
+ --color-background-tertiary:var(--muted);--color-background-inverse:var(--primary);
+ --color-background-info:var(--accent);--color-background-success:light-dark(#e9f5ed,#203e2c);
+ --color-background-warning:light-dark(#fff3dc,#463820);--color-background-danger:light-dark(#fcebea,#4b2928);
+ --color-text-primary:var(--foreground);--color-text-secondary:var(--muted-foreground);
+ --color-text-tertiary:var(--muted-foreground);--color-text-inverse:var(--primary-foreground);
+ --color-text-info:var(--blue);--color-text-success:var(--green);--color-text-warning:var(--orange);--color-text-danger:var(--red);
+ --color-border-primary:var(--border);--color-border-secondary:var(--border);--color-border-tertiary:var(--border);
+ --color-border-info:var(--blue);--color-border-success:var(--green);--color-border-warning:var(--orange);--color-border-danger:var(--red);
+ --color-ring-primary:var(--ring);--border-radius-sm:var(--radius-sm);--border-radius-md:var(--radius-md);--border-radius-lg:var(--radius-lg);
+ --font-text-md-size:var(--font-size-base);--font-text-sm-size:12px;
+ --viz-bg:var(--background);--viz-panel:var(--card);--viz-border:var(--border);--viz-text:var(--foreground);
+ --viz-muted:var(--muted-foreground);--viz-accent:var(--blue);--viz-accent-text:var(--primary-foreground);
+ --viz-accent-bg:var(--accent);--viz-font-size:var(--font-size-base);--viz-warning:var(--destructive);
+}
+:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--background);color:var(--foreground);font:var(--font-size-base)/1.5 var(--font-sans);overflow-wrap:break-word}
+img,svg,canvas{max-width:100%}button,input,select,textarea{font:inherit;color:inherit}
+button,.cursor-interaction{cursor:pointer}button:disabled{cursor:default;opacity:.5}
+h1,h2,h3{font-weight:500;line-height:1.3}h1{font-size:calc(var(--font-size-base)*1.7)}h2{font-size:calc(var(--font-size-base)*1.4)}h3{font-size:calc(var(--font-size-base)*1.2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:32px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--background);color:var(--foreground);text-decoration:none;font-weight:500}
+.btn-primary,.btn[aria-pressed="true"],.btn[aria-selected="true"],.btn.is-selected{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.btn-ghost{background:transparent;border-color:transparent}.btn-block{width:100%}
+.btn:focus-visible,.form-control:focus-visible,.form-select:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.form-label{display:block;margin-bottom:6px}.form-control,.form-select{display:block;width:100%;min-width:0;min-height:34px;padding:6px 10px;border:1px solid var(--input);border-radius:var(--radius);background:var(--background);color:var(--foreground)}
+.form-range{width:100%;accent-color:var(--blue)}.form-check{display:flex;align-items:center;gap:8px}.form-check-input{accent-color:var(--primary)}
+.card{padding:16px;background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius)}
+.viz-row,.viz-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.viz-controls .form-label{flex:1 1 220px;min-width:0}
+.viz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.text-small{font-size:max(11px,calc(var(--font-size-base) - 2px))}.text-muted{color:var(--muted-foreground)}.text-destructive{color:var(--destructive)}
+.tabular-nums{font-variant-numeric:tabular-nums}.text-center{text-align:center}.text-end{text-align:end}.text-nowrap{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+hr{border:0;border-top:1px solid var(--border)}code,pre{font-family:var(--font-mono)}pre{overflow:auto}
+.table-responsive{overflow-x:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:8px;text-align:start;border-bottom:1px solid var(--border)}.table-sm th,.table-sm td{padding:4px 6px}
+.progress{height:8px;overflow:hidden;background:var(--muted);border-radius:var(--radius-full)}.progress-bar{height:100%;background:var(--viz-series-1)}
+@media(any-pointer:coarse){.btn,.form-control,.form-select{min-height:44px}.form-control,.form-select{font-size:max(16px,var(--font-size-base))}}
+</style><script src="lucide.min.js"></script></head><body><script>
+/* No same-origin access, network API, navigation bridge or model actions. */
+(() => {
+  if (parent === window) return;
+  const baseStyles = document.getElementById('visualization-base').textContent;
+  const initialize = event => {
+    const value = event.data;
+    // File previews are full documents. Restrict them to embedded resources
+    // before parsing any user markup, without the diagram theme or CDN access.
+    if (event.source === parent && value?.type === 'butler-html-preview-init' && typeof value.html === 'string') {
+      window.removeEventListener('message', initialize);
+      document.open();
+      document.write(`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">` + value.html);
+      document.close();
+      return;
+    }
+    if (event.source !== parent || value?.type !== 'butler-visualization-init' || typeof value.html !== 'string' || typeof value.id !== 'string' || value.html.length > 1000000) return;
+    window.removeEventListener('message', initialize);
+    const owner = parent, id = value.id;
+    document.open();
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') owner.postMessage({type:'butler-visualization-collapse',id}, '*'); }, true);
+    // A blocked module still fires DOMContentLoaded with only the form in place.
+    // Report status only. Never send URLs, stack traces or document data upstream.
+    let failed = false;
+    const fail = () => {
+      if (failed) return;
+      failed = true;
+      owner.postMessage({type:'butler-visualization-failed',id}, '*');
+    };
+    window.addEventListener('error', event => {
+      if (event.target === window || event.target instanceof HTMLScriptElement) fail();
+    }, true);
+    window.addEventListener('unhandledrejection', fail);
+    document.addEventListener('DOMContentLoaded', () => {
+      const charts = [...document.querySelectorAll('[data-visualize-await-ready]')];
+      const ready = () => charts.every(chart => !chart.isConnected || chart.childElementCount > 0);
+      const loaded = () => {
+        if (!failed) owner.postMessage({type:'butler-visualization-loaded',id}, '*');
+      };
+      if (failed || ready()) return loaded();
+      const observer = new MutationObserver(() => {
+        if (!ready()) return;
+        observer.disconnect();
+        clearTimeout(timeout);
+        loaded();
+      });
+      for (const chart of charts) observer.observe(chart, {childList:true});
+      const timeout = setTimeout(() => { observer.disconnect(); if (ready()) loaded(); else fail(); }, 5000);
+    }, {once:true});
+    document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + baseStyles + '</style></head><body>' + value.html + '</body></html>');
+    document.close();
+  };
+  window.addEventListener('message', initialize);
+})();
+</script></body></html>

@@ -1,0 +1,4 @@
+import {z} from 'zod';import type {CodexAccountView} from './codex-account.js';
+export const fuelAccountSchema=z.object({account:z.object({email:z.string().max(320).nullable(),planType:z.string().max(80).nullable()}).strict().nullable(),limits:z.array(z.object({id:z.string().max(200),name:z.string().max(200),windows:z.array(z.object({remainingPercent:z.number().finite(),durationMins:z.number().nullable(),resetsAt:z.string().nullable()}).strict())}).strict()).max(100),observedAt:z.string(),usageError:z.string().nullable()}).strict();
+export type FuelAccount=z.infer<typeof fuelAccountSchema>;
+export function fuelAccount(v:CodexAccountView):FuelAccount{return fuelAccountSchema.parse({account:v.account?{email:v.account.email,planType:v.account.planType}:null,limits:v.limits.map(l=>({id:l.id,name:l.name,windows:l.windows.map(w=>({remainingPercent:w.remainingPercent,durationMins:w.durationMins,resetsAt:w.resetsAt}))})),observedAt:v.observedAt,usageError:v.usageError});}

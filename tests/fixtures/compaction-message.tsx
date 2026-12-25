@@ -1,0 +1,17 @@
+import {ThemeProvider} from '../../src/client/ThemeToggle';
+import {createRoot} from 'react-dom/client';
+import {ApplicationWorkspace} from '../../src/client/ApplicationWorkspace';
+import {ApplicationSwitchContext} from '../../src/client/MobileApplicationSwitcher';
+import {setToken} from '../../src/client/api';
+import {rememberApplicationSession} from '../../src/client/application-routing';
+import '../../src/client/styles.css';
+import '../../src/client/uw.css';
+import {FixtureToolWindows} from './tool-window-provider';
+import {MobileAccessGate} from '../../src/client/MobileAccess';
+import {CloudSessionProvider} from '../../src/client/CloudSession';
+const application={id:'codex' as const,name:'Codex',description:'Fixture',mode:'local-sessions' as const,installed:true,localHistory:true,connectionNote:''};
+setToken('synthetic-compaction-token');
+rememberApplicationSession('codex','44444444-4444-4444-8444-444444444444');
+const workspace=<FixtureToolWindows><ApplicationSwitchContext.Provider value={{applications:[application],selected:'codex',choose:()=>{}}}><ApplicationWorkspace app="codex" application={application} active ready onImportContext={()=>{}}/></ApplicationSwitchContext.Provider></FixtureToolWindows>;
+const themed=new URL(location.href).searchParams.has('modern')?<ThemeProvider>{workspace}</ThemeProvider>:workspace;
+createRoot(document.getElementById('root')!).render(new URL(location.href).searchParams.has('cloud')?<MobileAccessGate><CloudSessionProvider>{themed}</CloudSessionProvider></MobileAccessGate>:themed);

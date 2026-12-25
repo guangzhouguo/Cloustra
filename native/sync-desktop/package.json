@@ -1,0 +1,9 @@
+{
+  "name": "cloustra-sync-development",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "author": "Cloustra contributors",
+  "description": "云舱跨平台文件备份与同步助手"
+}

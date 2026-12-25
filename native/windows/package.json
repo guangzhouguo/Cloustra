@@ -1,0 +1,8 @@
+{
+  "name": "cloustra-windows-credentials",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "ssh2": "1.17.0"
+  }
+}

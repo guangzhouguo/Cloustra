@@ -1,0 +1,30 @@
+import express from 'express';
+import {fileURLToPath} from 'node:url';
+import {z} from 'zod';
+import {orchestrationAccess,localOperation,remoteLeadSelection} from './remote-access.js';
+import {GptPlanService} from './gpt-plan.js';
+import {checkMcpConnection,type GptPlanBridge} from './gpt-plan-bridge.js';
+export function gptPlanRoutes(service?:GptPlanService,bridge?:GptPlanBridge){const r=express.Router();r.use(orchestrationAccess);r.use(express.json({limit:'32kb',inflate:false}));
+ r.get('/capabilities',(req,res)=>res.json(service?{...service.capabilities(),canConfigure:res.locals.accessMode==='local',...(res.locals.accessMode==='local'?{mcpUrl:bridge?.auth?.base?bridge.auth.base+'/mcp':null,bridgePort:bridge?.port??null,connections:bridge?.auth?.pending()??[],mcpConfig:{mcpServers:{'mac-butler-dsh':{command:process.execPath,args:[fileURLToPath(new URL('./gpt-plan-mcp-entry.js',import.meta.url)),String(req.socket.localPort??4327),service.credentialPath]}}}}:{})}:{available:false}));
+ r.use((_q,res,next)=>{if(!service)return res.status(503).json({code:'PLAN_DISABLED'});next();});
+ r.post('/connection-check',async(req,res)=>{if(!localOperation(req,res,false))return;z.object({}).strict().parse(req.body);res.json(await checkMcpConnection(bridge?.auth?.base??null));});
+ r.post('/remote-config',(req,res)=>{if(!localOperation(req,res,false))return;if(!bridge)return res.sendStatus(503);res.json(bridge.configure(req.body));});
+ r.post('/settings',(req,res)=>{if(!localOperation(req,res,false))return;res.json(service!.configure(req.body));});
+ r.post('/disconnect',(req,res)=>{if(!localOperation(req,res,false))return;z.object({}).strict().parse(req.body);res.json(service!.revoke());});
+ r.get('/intake/status',(_req,res)=>res.json(bridge?.intake.status()??{available:false,connected:false,online:false}));
+ r.get('/intake/tasks',(_req,res)=>res.json({tasks:bridge?.intake.list()??[]}));
+ // Local diagnostics remain isolated; product visibility is handled separately.
+ r.all('/intake/desktop-probes{/:id}',(_req,res)=>res.status(410).json({code:'DESKTOP_PROBE_PAUSED'}));
+ r.post('/intake/tasks',(req,res)=>{if(!bridge)return res.sendStatus(503);res.status(201).json(bridge.intake.create(req.body));});
+ r.post('/intake/tasks/:id/:action',async(req,res)=>{if(!bridge)return res.sendStatus(503);z.object({}).strict().parse(req.body);const id=z.string().uuid().parse(req.params.id);if(req.params.action==='cancel')res.json(await bridge.intake.cancel(id));else if(req.params.action==='resume'){if(!localOperation(req,res,false))return;res.json(bridge.intake.resume(id));}else res.sendStatus(404);});
+ r.post('/intake/pair',(req,res)=>{if(!localOperation(req,res,false))return;if(!bridge?.port)return res.sendStatus(503);res.json({...bridge.intake.pairStart(req.body),port:bridge.port});});
+ r.post('/intake/disconnect',(req,res)=>{if(!localOperation(req,res,false))return;z.object({}).strict().parse(req.body);res.json(bridge?.intake.disconnect());});
+ r.post('/connections/:id/approve',(req,res)=>{if(!localOperation(req,res,false))return;z.object({}).strict().parse(req.body);if(!bridge?.auth)return res.sendStatus(503);res.json(bridge.auth.approve(z.string().uuid().parse(req.params.id)));});
+ r.get('/plans',(_q,res)=>res.json({plans:service!.list()}));
+ r.post('/plans',async(req,res)=>{if(!remoteLeadSelection(req,res))return;res.status(201).json(await service!.submit(req.body,service!.owner()));});
+ r.get('/plans/:id',(req,res)=>res.json(service!.detail(z.string().uuid().parse(req.params.id))));
+ r.post('/plans/:id/actions',async(req,res)=>{if(!localOperation(req,res,req.body?.action!=='reconcile'&&(req.body?.action!=='continue'||!['failed','unknown'].includes(service!.detail(z.string().uuid().parse(req.params.id)).result?.status??'unknown'))))return;res.json(await service!.action(z.string().uuid().parse(req.params.id),req.body));});
+ r.post('/plans/:id/revise',async(req,res)=>{if(!localOperation(req,res,false))return;res.json(await service!.revise({...req.body,planId:z.string().uuid().parse(req.params.id)},service!.owner()));});
+ r.post('/plans/:id/acceptance',async(req,res)=>res.json(await service!.accept(z.string().uuid().parse(req.params.id),req.body)));
+ r.use((_q,res)=>res.sendStatus(404));r.use(((e,_q,res,_n)=>res.status(e instanceof z.ZodError?400:[400,401,403,404,409,429,503].includes(e?.status)?e.status:500).json({code:e instanceof z.ZodError?'INVALID_INPUT':e?.code??'PLAN_ERROR',error:'操作未完成，请核对计划与执行状态。'})) as express.ErrorRequestHandler);return r;
+}

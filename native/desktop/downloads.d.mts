@@ -1,0 +1,1 @@
+export function saveDownloadToHost(job:{id:string;path:string;name:string;mime?:string},request:(path:string,options:any)=>Promise<any>,signal:AbortSignal,onProgress?:(received:number,size:number)=>void):Promise<any>;

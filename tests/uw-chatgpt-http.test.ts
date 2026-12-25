@@ -1,0 +1,46 @@
+import {afterEach,it,expect,vi} from 'vitest';
+import {createServer} from 'node:http';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {randomUUID} from 'node:crypto';
+import {createApp} from '../src/server/app';
+import {Store} from '../src/server/store';
+import {CodexAdapter} from '../src/server/adapters/codex';
+import {isAllowedPublicRequest} from '../src/server/public-policy';
+const close:Array<()=>Promise<void>>=[];afterEach(async()=>{for(const fn of close.splice(0))await fn();});
+it('exposes only validated host discussion APIs behind existing write authorization',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'uw-gpt-http-')),store=new Store(join(dir,'state.sqlite')),id=randomUUID(),requestId=randomUUID();
+ const chat={get:vi.fn(async(sessionId:string)=>({sessionId,requests:[]})),send:vi.fn(async(sessionId:string,input:any)=>({sessionId,id:requestId,...input})),stop:vi.fn(async()=>({id:requestId}))};
+ const provider={status:vi.fn(async()=>({configured:false,source:null})),configureApiKey:vi.fn(async()=>({configured:true,source:'api-key'})),updateSettings:vi.fn(),disconnect:vi.fn(),beginSignIn:vi.fn(async()=>({url:'https://auth.openai.com/',expiresAt:''}))};
+ const app=createApp({store,adapter:new CodexAdapter({codexHome:join(dir,'none')}),runtime:{send:vi.fn(),stop:vi.fn(),close:vi.fn()},projectRoot:dir,dataDir:dir,token:'test-token',credentialConfigured:false,uwChatGpt:chat as any,chatGptProvider:provider as any});
+ const server=createServer(app);await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${(server.address() as {port:number}).port}`;
+ close.push(async()=>{await new Promise<void>(r=>server.close(()=>r()));store.close();rmSync(dir,{recursive:true,force:true});});
+ const path=`/api/uw/chatgpt/sessions/${id}`,headers={'Content-Type':'application/json','X-Butler-Token':'test-token'};
+ expect((await fetch(url+path)).status).toBe(200);
+ expect((await fetch(url+path+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId,text:'private'})})).status).toBe(403);
+ expect((await fetch(url+path+'/messages',{method:'POST',headers,body:JSON.stringify({requestId,text:'private'})})).status).toBe(202);
+ expect(chat.send).toHaveBeenCalledExactlyOnceWith(id,{requestId,text:'private'});
+ for(const body of [{requestId,text:' '},{requestId,text:'hi',agent:'codex'},{requestId:'bad',text:'hi'}])expect((await fetch(url+path+'/messages',{method:'POST',headers,body:JSON.stringify(body)})).status).toBe(400);
+ expect((await fetch(url+'/api/uw/chatgpt/sessions/not-id')).status).toBe(400);
+ expect((await fetch(url+'/api/uw/chatgpt/connection/api-key',{method:'POST',headers,body:JSON.stringify({apiKey:'sk-test',model:'gpt-test'})})).status).toBe(200);
+ expect((await fetch(url+'/api/uw/chatgpt/connection/api-key',{method:'POST',headers,body:JSON.stringify({apiKey:'sk-test',baseUrl:'https://attacker.test'})})).status).toBe(400);
+ for(const [method,path] of [['GET',`/api/uw/chatgpt/sessions/${id}`],['POST',`/api/uw/chatgpt/sessions/${id}/messages`],['POST',`/api/uw/chatgpt/sessions/${id}/requests/${requestId}/stop`],['GET','/api/uw/chatgpt/connection'],['POST','/api/uw/chatgpt/connection/settings']])expect(isAllowedPublicRequest(method,path)).toBe(true);
+ expect(isAllowedPublicRequest('GET','/api/uw/chatgpt/connection/api-key')).toBe(false);
+ expect(isAllowedPublicRequest('POST',`/api/uw/chatgpt/sessions/${id}/execute`)).toBe(false);
+});
+
+it('validates native selection and retires API configuration on a native host',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'uw-native-http-')),store=new Store(join(dir,'state.sqlite')),id=randomUUID(),threadId=randomUUID();
+ const chat={get:vi.fn(async(sessionId:string)=>({sessionId,requests:[]})),send:vi.fn(),stop:vi.fn(),select:vi.fn(async()=>({selected:true}))};
+ const app=createApp({store,adapter:new CodexAdapter({codexHome:join(dir,'none')}),runtime:{send:vi.fn(),stop:vi.fn(),close:vi.fn()},projectRoot:dir,dataDir:dir,token:'test-token',credentialConfigured:false,uwChatGpt:chat as any});
+ const server=createServer(app);await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${(server.address() as {port:number}).port}`,path=`/api/uw/chatgpt/sessions/${id}/native`,headers={'Content-Type':'application/json','X-Butler-Token':'test-token'};
+ close.push(async()=>{await new Promise<void>(r=>server.close(()=>r()));store.close();rmSync(dir,{recursive:true,force:true});});
+ expect((await fetch(url+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'existing',threadId})})).status).toBe(403);
+ expect((await fetch(url+path,{method:'POST',headers,body:JSON.stringify({kind:'existing',threadId})})).status).toBe(200);
+ expect(chat.select).toHaveBeenCalledExactlyOnceWith(id,{kind:'existing',threadId});
+ expect((await fetch(url+path,{method:'POST',headers,body:JSON.stringify({kind:'new-chat'})})).status).toBe(200);
+ for(const input of [{kind:'existing',threadId,server:'evil'},{kind:'new-chat',threadId},{kind:'existing',threadId:'main'}])expect((await fetch(url+path,{method:'POST',headers,body:JSON.stringify(input)})).status).toBe(400);
+ expect((await fetch(url+'/api/uw/chatgpt/connection/api-key',{method:'POST',headers,body:JSON.stringify({apiKey:'unused'})})).status).toBe(410);
+ expect(isAllowedPublicRequest('POST',path)).toBe(true);
+});

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word · 交互投影实验</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script></head>
+<body>
+<header><div class="brand">M<span>映射实验室</span></div><span class="badge">Word 原型 · 测试文档</span></header>
+<main>
+  <section class="intro"><p class="eyebrow">文件在主机 · 交互在这里</p><h1>像在本地一样，继续写。</h1><p>直接编辑下方正文和表格文字。输入立即显示，修改在后台写回主机的测试 Word 文件。</p></section>
+  <section class="workspace" aria-label="Word 投影编辑器">
+    <div class="toolbar"><div><strong id="name">正在连接文档…</strong><span class="subtle" id="revision"></span></div><button id="retry" type="button">检查同步</button></div>
+    <div class="syncbar"><span class="light" id="light"></span><span id="status" role="status" aria-live="polite">准备投影…</span><span class="subtle" id="delay"></span></div>
+    <div id="conflicts" aria-live="polite"></div>
+    <div class="paper-wrap"><article id="paper" class="paper" aria-label="文档正文"></article></div>
+    <footer><span>本地编辑 → 异步操作 → 主机源文件</span><a href="#" id="download">下载当前 DOCX</a></footer>
+  </section>
+  <section class="notes"><div><strong>这一轮验证</strong><p>段落与表格文字、中文和换行、延迟期间继续输入、两端更新与冲突保留。</p></div><div><strong>源文件与排版</strong><p>修改写入主机上的测试 DOCX。当前是结构化内容投影，完整格式设计与精确分页尚未接入。</p></div></section>
+</main>
+</body></html>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="phone_assistant_shortcut">Phone assistant</string>
+    <string name="phone_notifications">Cloustra · Read notifications from selected apps</string>
+    <string name="phone_tap">Cloustra · Tap after confirmation</string>
+    <string name="phone_devices">This device</string>
+    <string name="phone_photo_saver">Free up photo storage</string>
+    <string name="phone_photos">Automatic photo backup</string>
+    <string name="phone_migrate">Transfer WeChat and QQ</string>
+    <string name="phone_chat_files">Chat file storage</string>
+    <string name="phone_backup">Phone backup</string>
+    <string name="phone_tap_description">Cloustra can tap once in your chosen app after confirmation. For QQ chat backups, Cloustra opens the computer backup flow in QQ. You confirm authorization and select the chats.</string>
+</resources>

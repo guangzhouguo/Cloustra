@@ -1,0 +1,34 @@
+import {it,expect} from 'vitest';
+import {createServer as createViteServer} from 'vite';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright-core';
+import sharp from 'sharp';
+import {createApp} from '../src/server/app.js';
+import {Store} from '../src/server/store.js';
+import {CodexAdapter} from '../src/server/adapters/codex.js';
+import {HumanChromeHost} from '../src/server/browser/chrome/host.js';
+import {ChromeBrowserService} from '../src/server/browser/chrome/service.js';
+import {paintAssetHeaders} from '../src/server/paint-assets.js';
+import {createChromeSession} from '../src/client/chrome-browser/session';
+void createChromeSession;
+it('browses and edits an actual Mac-side website through the product API without a research model',async()=>{
+ let submissions=0;
+ const pixel=await sharp({create:{width:2,height:2,channels:4,background:'red'}}).png().toBuffer();
+ const site=createServer((q,r)=>{if(q.url==='/pixel'){r.setHeader('Content-Type','image/png');r.setHeader('Content-Length',pixel.length);r.end(pixel);return;}if(q.url==='/submit'){submissions++;q.resume();r.end('Mac 已完成 '+submissions);return;}r.setHeader('Content-Type','text/html; charset=utf-8');r.end('<!doctype html><title>Chrome test</title><h1>'+(q.url==='/next'?'下一页':'真实网页')+'</h1><input aria-label="Message"><button onclick="fetch(\'/submit\',{method:\'POST\'}).then(r=>r.text()).then(t=>document.querySelector(\'p\').textContent=t)">提交</button><p>等待操作</p><img alt="测试图片" src="/pixel" style="width:64px;height:64px"><a href="/next">进入下一页</a>');});await new Promise<void>(r=>site.listen(0,'127.0.0.1',r));
+ const origin='http://127.0.0.1:'+(site.address() as {port:number}).port,dir=await mkdtemp(join(tmpdir(),'chrome-product-ui-')),host=new HumanChromeHost({dataDir:dir,allowTestOrigins:[origin]}),chromeBrowser=new ChromeBrowserService({host}),store=new Store(join(dir,'state.sqlite'));
+ const app=createApp({store,chromeBrowser,adapter:new CodexAdapter({codexHome:join(dir,'empty')}),projectRoot:dir,dataDir:dir,credentialConfigured:false,token:'fixture-token',runtime:{send:async()=>{throw Error('unused');},stop:async()=>{},close:async()=>{}}});
+ const vite=await createViteServer({plugins:[{name:'real-butler-api',configureServer(server){server.middlewares.use((req,res,next)=>{const headers=paintAssetHeaders(req.url??'');if(headers)for(const [name,value] of Object.entries(headers))res.setHeader(name,value);if(req.url?.startsWith('/api/'))app(req as any,res as any,next);else next();});}}],server:{host:'127.0.0.1',port:0},logLevel:'silent'});await vite.listen();const browser=await chromium.launch({channel:'chrome'});
+ try{const page=await browser.newPage({viewport:{width:390,height:844}});page.setDefaultTimeout(8000);await page.goto('http://127.0.0.1:'+(vite.httpServer!.address() as {port:number}).port+'/tests/fixtures/chrome-browser.html');await page.getByRole('textbox',{name:'网址或搜索关键词'}).fill(origin);await page.getByRole('button',{name:'搜索或打开',exact:true}).click();const frame=page.frameLocator('iframe[title="主机 Chrome 网页"]');await frame.getByRole('heading',{name:'真实网页'}).waitFor();
+ const input=frame.getByRole('textbox',{name:'Message'});await input.fill('本地输入中文');expect(await input.inputValue()).toBe('本地输入中文');await input.evaluate(n=>(window as any).original=n);await frame.getByRole('button',{name:'提交',exact:true}).click();await frame.getByText('Mac 已完成 1',{exact:true}).waitFor();expect(submissions).toBe(1);expect(await input.evaluate(n=>n===(window as any).original)).toBe(true);await expect.poll(()=>frame.getByRole('img',{name:'测试图片'}).evaluate(n=>(n as HTMLImageElement).naturalWidth)).toBe(2);await page.screenshot({path:'.superpowers/sdd/2026-10-22-chrome-browser/chrome-ui-390.png'});
+ let transportUnavailable=true;await page.route('**/api/browser/chrome/status',route=>transportUnavailable?route.fulfill({status:503,json:{error:'connection still starting'}}):route.continue());
+ await page.evaluate(()=>(window as any).setTransportState({preference:'direct',generation:42,state:'connecting'}));await page.waitForFunction(()=>document.querySelector('.chrome-browser')?.getAttribute('data-status')==='unavailable');transportUnavailable=false;
+ await page.evaluate(()=>(window as any).setTransportState({state:'ready'}));await page.waitForFunction(()=>document.querySelector('.chrome-browser')?.getAttribute('data-status')==='ready');expect(await input.inputValue()).toBe('本地输入中文');expect(submissions).toBe(1);
+ await page.evaluate(()=>(window as any).setTransportState({preference:'cloud',state:'idle'}));await page.waitForFunction(()=>document.querySelector('.chrome-browser')?.getAttribute('data-status')==='ready');
+ await frame.getByText('进入下一页',{exact:true}).click();await frame.getByRole('heading',{name:'下一页'}).waitFor();await page.getByRole('button',{name:'后退',exact:true}).click();await frame.getByRole('heading',{name:'真实网页'}).waitFor();await page.getByRole('button',{name:'前进',exact:true}).click();await frame.getByRole('heading',{name:'下一页'}).waitFor();await page.getByRole('button',{name:'刷新网页',exact:true}).click();await frame.getByRole('heading',{name:'下一页'}).waitFor();expect(submissions).toBe(1);expect(await page.getByRole('alert').count()).toBe(0);
+ await page.getByRole('button',{name:'新建标签',exact:true}).click();await page.getByRole('button',{name:'显示或隐藏标签页',exact:true}).click();await expect.poll(()=>page.getByRole('button',{name:'关闭标签'}).count()).toBe(2);expect(await page.locator('body').evaluate(n=>n.scrollWidth<=innerWidth)).toBe(true);await page.setViewportSize({width:820,height:1000});expect(await page.locator('body').evaluate(n=>n.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole('textbox',{name:'网址或搜索关键词'}).fill('https://example.com/unsent');await page.evaluate(()=>(window as any).setOnline(false));expect(await page.getByRole('textbox',{name:'网址或搜索关键词'}).inputValue()).toBe('https://example.com/unsent');expect(await page.getByRole('button',{name:'搜索或打开',exact:true}).isDisabled()).toBe(true);
+ }finally{await browser.close();await vite.close();await chromeBrowser.close();await host.close();app.locals.closeUploadTransfers();store.close();site.closeAllConnections();await new Promise<void>(r=>site.close(()=>r()));await rm(dir,{recursive:true,force:true});}
+},45000);

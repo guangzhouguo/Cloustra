@@ -1,0 +1,4 @@
+import{useState}from'react';import{createRoot}from'react-dom/client';import{MagicSpace}from'../../src/client/MagicSpace';import{setToken}from'../../src/client/api';import{dispatchSyncEvent,dispatchSyncReconnect}from'../../src/client/sync-events';import{FixtureToolWindows}from'./tool-window-provider';import'../../src/client/styles.css';
+setToken('synthetic-sync-token');(window as any).syncFixture={dispatchSyncEvent,dispatchSyncReconnect};
+function Fixture(){const[open,setOpen]=useState(true);return <><button style={{position:'fixed',right:0,bottom:0,zIndex:100000}} onClick={()=>setOpen(value=>!value)}>{open?'收起测试空间':'打开测试空间'}</button><MagicSpace threadId="11111111-1111-4111-8111-111111111111" sessionTitle="同步验证" active ready open={open} onOpenChange={setOpen} onSelectSession={()=>{}} windowed/></>;}
+createRoot(document.getElementById('root')!).render(<FixtureToolWindows><Fixture/></FixtureToolWindows>);

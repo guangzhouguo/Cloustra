@@ -1,0 +1,89 @@
+name: Cloustra installers
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'guangzhouguo/Cloustra' && startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    env:
+      CLOUSTRA_RELEASE_ORIGIN: https://124.222.223.85
+    steps:
+      - if: runner.os == 'Windows'
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.19.0
+      - name: Verify release source and prepare public key
+        shell: bash
+        run: |
+          set -eu
+          test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor HEAD origin/main
+          npm ci --no-fund --no-audit
+          npm ci --prefix native/desktop --no-fund --no-audit
+          node scripts/stable-installers.mjs public-key
+      # Git Bash prepends GNU tar, which treats Windows drive letters as remote hosts.
+      - name: Build tagged host and workbench on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: npm run build:stable -- --tag "$env:GITHUB_REF_NAME"
+      - name: Build tagged host and workbench on Linux
+        if: runner.os == 'Linux'
+        run: npm run build:stable -- --tag "$GITHUB_REF_NAME"
+      - name: Build and install Debian package on disposable runner
+        if: runner.os == 'Linux'
+        run: |
+          node --test native/desktop/test/linux-package.test.mjs native/desktop/test/linux-stable-update.test.mjs
+          node scripts/package-linux.mjs --update-public-key .local/stable-public.pem --account-origin "$CLOUSTRA_RELEASE_ORIGIN" --out "$RUNNER_TEMP/linux-out"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth "$RUNNER_TEMP"/linux-out/*.deb
+          xvfb-run -a node scripts/smoke-linux-package.mjs
+          mkdir -p .local/delivery
+          cp "$RUNNER_TEMP"/linux-out/*.deb .local/delivery/
+          cp /opt/cloustra/resources/cloustra-account.json .local/delivery/
+      - name: Install pinned Inno Setup and build Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          $exe = "$env:RUNNER_TEMP\inno.exe"
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $exe
+          if ((Get-FileHash $exe).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'ISCC download mismatch' }
+          $p = Start-Process $exe -Wait -PassThru -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$env:RUNNER_TEMP\iscc"
+          if ($p.ExitCode -ne 0) { throw 'ISCC setup failed' }
+          $env:CLOUSTRA_ISCC = "$env:RUNNER_TEMP\iscc\ISCC.exe"
+          $env:CLOUSTRA_WINDOWS_STABLE_PUBLIC_KEY = (Resolve-Path .local/stable-public.pem).Path
+          npm run package:windows:stable -- --external-signing "--account-origin=$env:CLOUSTRA_RELEASE_ORIGIN"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows package failed' }
+          npm run package:windows:installer:stable -- --external-signing
+          if ($LASTEXITCODE -ne 0) { throw 'Windows installer failed' }
+          node scripts/windows-installer-smoke.mjs --stable --installer-only
+          if ($LASTEXITCODE -ne 0) { throw 'Windows smoke check failed' }
+          New-Item -ItemType Directory .local/delivery
+          Copy-Item .local/windows-build/*/installer/Cloustra-*-Windows-x64-Setup.exe .local/delivery/
+          Copy-Item .local/windows-build/*/Cloustra-Windows-payload.json .local/delivery/
+      - shell: bash
+        run: cp dist/server/release-info.json .local/delivery/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Cloustra-${{ runner.os }}-x64
+          path: |
+            .local/delivery/*.deb
+            .local/delivery/*.exe
+            .local/delivery/release-info.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

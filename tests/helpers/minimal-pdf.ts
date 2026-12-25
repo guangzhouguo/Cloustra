@@ -1,0 +1,6 @@
+/** Deterministic ordinary PDF, no script, network reference or private data. */
+export function minimalPdf(labels=['Independent PDF']){
+ const pageIds=labels.map((_v,index)=>3+index*2),fontId=3+labels.length*2,objects=['<< /Type /Catalog /Pages 2 0 R >>',`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${labels.length} >>`];
+ for(const [index,label] of labels.entries()){const stream=`BT /F1 16 Tf 20 350 Td (${label.replace(/[()\\]/g,'')}) Tj ET`;objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${pageIds[index]+1} 0 R >>`,`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);}
+ objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');let text='%PDF-1.4\n';const offsets=[0];for(const [i,object] of objects.entries()){offsets.push(Buffer.byteLength(text));text+=`${i+1} 0 obj\n${object}\nendobj\n`;}const xref=Buffer.byteLength(text);text+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n${offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;return Buffer.from(text);
+}

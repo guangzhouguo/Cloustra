@@ -1,0 +1,12 @@
+.markdown-file-reader{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
+.markdown-file-reader>nav,.markdown-file-loading{display:flex;flex:none;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.markdown-file-reader>nav small,.markdown-file-loading small{color:var(--muted);font-size:12px;margin-right:auto}
+.markdown-file-reader button{min-height:36px}.markdown-file-reader button[aria-pressed=true]{background:var(--theme-soft,#e8eee7)}
+.markdown-file-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
+.markdown-file-pages{position:relative;width:100%;max-width:calc(84ch + 32px);margin-inline:auto}
+.markdown-file-section{position:absolute;top:0;left:0;width:100%;display:flow-root;overflow-wrap:anywhere}
+.markdown-file-section>.markdown-body{padding:1px 16px;font-size:16px;line-height:1.8;min-width:0;box-sizing:border-box}
+.markdown-file-section .markdown-body h1{font-size:1.9em;line-height:1.35}.markdown-file-section .markdown-body h2{font-size:1.5em;line-height:1.4}
+.markdown-file-section pre,.markdown-file-section table{display:block;max-width:100%;overflow:auto}.markdown-file-section pre{white-space:pre}
+.markdown-file-section .katex-display{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:8px 2px;margin:1.2em 0}.markdown-file-section .katex{overflow-wrap:normal;text-indent:0}
+.markdown-file-loading{border-top:1px solid var(--line);border-bottom:0}

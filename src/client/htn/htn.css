@@ -1,0 +1,11 @@
+.htn-workspace{max-width:820px;margin:auto;overflow-wrap:anywhere}
+.htn-workspace p,.htn-workspace li{line-height:1.6;white-space:pre-wrap}
+.htn-workspace fieldset,.htn-steps{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:16px 20px}
+.htn-steps{padding-left:38px}
+.htn-steps p,.htn-workspace li p{margin:3px 0}
+.htn-steps li+li{margin-top:12px}
+.htn-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.htn-workspace textarea,.htn-workspace select{display:block;width:100%}
+.htn-workspace .button{margin:4px 6px 4px 0}
+.htn-workspace small{color:var(--muted)}
+.htn-workspace fieldset{min-width:0}

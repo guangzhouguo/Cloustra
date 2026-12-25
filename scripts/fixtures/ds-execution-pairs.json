@@ -1,0 +1,133 @@
+{
+  "files": {
+    "name.mjs": "export const name = x => x;\n",
+    "name.test.mjs": "import assert from 'node:assert/strict';\nimport {name} from './name.mjs';\nassert.equal(name('  Alice\\t Bob  '), 'Alice Bob');\nassert.equal(name('   '), 'Unnamed');\nassert.equal(name('张  三'), '张 三');\nassert.equal(name(null), 'Unnamed');\n",
+    "count.mjs": "export const count = x => x;\n",
+    "count.test.mjs": "import assert from 'node:assert/strict';\nimport {count} from './count.mjs';\nassert.equal(count(3.9), 3); assert.equal(count(-1), 0);\nassert.equal(count(NaN), 0); assert.equal(count(Infinity), 0); assert.equal(count('4'), 0);\n",
+    "summary.mjs": "export const summary = () => \"TODO\";\n",
+    "summary.test.mjs": "import assert from 'node:assert/strict';\nimport {summary} from './summary.mjs';\nassert.equal(summary(' A  B ',3.8), 'A B:3');\nassert.equal(summary('',-1), 'Unnamed:0');\nassert.equal(summary(null,Infinity), 'Unnamed:0');\n"
+  },
+  "manifest": {
+    "version": 1,
+    "cases": [
+      {
+        "id": "single-module",
+        "objective": "实现 name(x)：非字符串或仅空白返回 Unnamed；字符串去首尾空白并将内部连续空白折叠成一个空格。保持冻结测试不变，并通过最终测试。",
+        "profile": {
+          "id": "single-module",
+          "label": "single-module",
+          "workerProvider": "codex",
+          "readFiles": [
+            "name.mjs",
+            "name.test.mjs"
+          ],
+          "testFiles": [
+            "name.test.mjs"
+          ],
+          "main": {
+            "goal": "Implement and verify the requested behavior",
+            "writeFiles": [
+              "name.mjs"
+            ],
+            "testFiles": [
+              "name.test.mjs"
+            ],
+            "requiredOutputFields": [
+              "summary",
+              "tests",
+              "limits"
+            ]
+          },
+          "workers": {}
+        }
+      },
+      {
+        "id": "independent-modules",
+        "objective": "实现 name(x)：非字符串或仅空白返回 Unnamed；字符串去首尾空白并将内部连续空白折叠成一个空格。保持冻结测试不变，并通过最终测试。 同时实现 count(x)：仅有限非负number取floor，其余返回0。实现 summary(n,c)：调用name/count，返回规范名+冒号+整数。两个底层模块无相互依赖，主槽负责summary集成与所有最终测试。仅修改合同授权实现文件。",
+        "profile": {
+          "id": "independent-modules",
+          "label": "independent-modules",
+          "workerProvider": "codex",
+          "readFiles": [
+            "name.mjs",
+            "name.test.mjs",
+            "count.mjs",
+            "count.test.mjs",
+            "summary.mjs",
+            "summary.test.mjs"
+          ],
+          "testFiles": [
+            "name.test.mjs",
+            "count.test.mjs",
+            "summary.test.mjs"
+          ],
+          "main": {
+            "goal": "Implement and verify the requested behavior",
+            "writeFiles": [
+              "summary.mjs"
+            ],
+            "testFiles": [
+              "name.test.mjs",
+              "count.test.mjs",
+              "summary.test.mjs"
+            ],
+            "requiredOutputFields": [
+              "summary",
+              "tests",
+              "limits"
+            ]
+          },
+          "workers": {
+            "names": {
+              "goal": "Implement name normalization",
+              "writeFiles": [
+                "name.mjs"
+              ],
+              "testFiles": [
+                "name.test.mjs"
+              ],
+              "requiredOutputFields": [
+                "summary",
+                "tests",
+                "limits"
+              ]
+            },
+            "counts": {
+              "goal": "Implement integer count normalization",
+              "writeFiles": [
+                "count.mjs"
+              ],
+              "testFiles": [
+                "count.test.mjs"
+              ],
+              "requiredOutputFields": [
+                "summary",
+                "tests",
+                "limits"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "cache-total",
+        "kind": "text",
+        "requireExpert": true,
+        "objective": "以下全是已提供的材料。某次调用记录 input_tokens=142（其中缓存命中 100），output_tokens=25（其中推理 10）。核算计费口径的总 token 数，每种 token 只计一次。只返回一个 JSON 对象，只有数值字段 total。",
+        "expected": {
+          "total": 167
+        }
+      },
+      {
+        "id": "held-out-usage",
+        "kind": "text",
+        "requireExpert": true,
+        "objective": "核对两笔独立请求。第一笔输入 34，其中已缓存 10，输出 7。第二笔输入 53，其中已缓存 20，输出 11。返回两笔的总用量；缓存已含在输入。交付只写 JSON，只有整数字段 total。",
+        "expected": {
+          "total": 105
+        }
+      }
+    ],
+    "repeats": 2
+  }
+}

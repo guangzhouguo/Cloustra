@@ -1,0 +1,4 @@
+import {uiText} from '../language';
+import {useState} from 'react';import {spaceDesktop} from '../web-spaces/native';
+import {parseSpaceCard} from '../../shared/web-space-card';
+export function SpaceCard({text}:{text:string}){const [error,setError]=useState('');const c=parseSpaceCard(text);if(!c)return null;return <span className="social-space-card"><small>{uiText('网页空间 · 发送时清单')}</small><strong>{c.title}</strong><span>{c.description}</span><small>{c.pageCount}{uiText(' 个页面 · ')}{c.fileCount}{uiText(' 个文件')}</small><a href={c.url} target="_blank" rel="noreferrer">{uiText('打开空间')}</a>{spaceDesktop()&&<button type="button" onClick={()=>void spaceDesktop()!.open(c.url).catch(e=>setError(e instanceof Error?e.message:'无法打开接收中心'))}>{uiText('完整接收到电脑')}</button>}{error&&<small role="alert">{uiText(error)}</small>}</span>;}

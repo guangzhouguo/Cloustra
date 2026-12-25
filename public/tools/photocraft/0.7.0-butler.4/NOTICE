@@ -1,0 +1,2 @@
+Derived from PhotoCraft v0.7.0, commit 79261615956ab21334e49ca1d384390272e647da.
+Modified by Mac Butler, 2026-10-14: Bounded region view, explicit layout, deterministic tool buttons, native left-tool flyouts and brush panel, visible-viewport popup bounds, optional brush outline. Original copyright and licenses retained.

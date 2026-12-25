@@ -1,0 +1,5 @@
+src/server/orchestration/superagent/upstream/* text eol=lf
+skills/multi-agent*/SKILL.md text eol=lf
+
+# Preserve checksummed editor assets and inline CSP script bytes on Windows.
+public/tools/** text=auto eol=lf

@@ -1,0 +1,35 @@
+.copilot-entry,
+.copilot-opening {
+  position: fixed;
+  z-index: 20;
+  inset-inline-start: max(12px, env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--accent);
+  font: 600 14px/1.2 var(--ui-font, system-ui);
+  box-shadow: var(--elevation);
+  cursor: pointer;
+}
+.copilot-entry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.copilot-opening {
+  bottom: calc(58px + env(safe-area-inset-bottom));
+}
+.copilot-rail-slot {
+  display: contents;
+}
+.copilot-standalone-menu { display: none; }
+@media (max-width: 799px), (any-pointer: coarse) {
+  .copilot-standalone-desktop { display: none; }
+  .copilot-standalone-menu { display: block; flex: none; padding: 6px 12px; }
+  .copilot-standalone-menu > summary { cursor: pointer; }
+}

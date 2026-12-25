@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'"><title>云舱</title><link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="device-space.css"><link rel="stylesheet" href="generated/device-quota.css"><link rel="stylesheet" href="window-titlebar.css"></head><body>
+<header><span class="window-drag-area" aria-hidden="true"></span><button id="device-avatar" class="workspace-avatar" hidden aria-label="切换设备" aria-haspopup="dialog" aria-expanded="false" aria-controls="device-picker"><img src="octopus.png" alt=""></button><button type="button" id="workspace-devices" class="work-device" title="设备与连接" aria-haspopup="menu" hidden>
+  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+    <g class="computer-icon"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8M12 16v5"/></g>
+    <g class="phone-icon"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></g>
+  </svg>
+  <span id="workspace-device-name">当前设备</span>
+  <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+</button>
+<button id="devices-town" class="device-navigation" type="button" hidden aria-label="打开云舱城镇" title="我的城镇">
+  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l7-4v17m0-13 10 4v9M2 21h20M6 10v2m0 3v2m8-4v2m3-1v2"/></svg>
+  <span>我的城镇</span>
+</button>
+<div id="workspace-switcher" hidden><span class="workspace-thumb" aria-hidden="true"></span><span class="workspace-label workspace-local"><span class="workspace-symbol" aria-hidden="true">⌂</span><span class="workspace-copy"><strong>本机项目</strong><small id="workspace-local-name">本机</small></span></span><span class="workspace-label workspace-connected"><span id="workspace-remote-symbol" class="workspace-symbol" aria-hidden="true">Ω</span><span class="workspace-copy"><strong id="workspace-remote-name">连接设备</strong><small id="workspace-remote-kind">选择设备</small></span></span><input id="workspace-slider" type="range" min="0" max="100" step="1" value="0" aria-label="本机与连接设备项目切换"></div><button type="button" id="workspace-retry" hidden>重新连接</button><div id="simple-workspace-bar" hidden><span class="workspace-spacer"></span><button type="button" id="workspace-search">搜索</button><button type="button" id="workspace-more" aria-haspopup="menu">更多</button></div><button id="home" title="打开当前设备的项目">项目</button><button type="button" id="return-workspace" aria-label="返回会话" hidden title="返回打开网页前的会话">‹ 返回会话</button><div class="shell-web-strip"><nav id="tabs" aria-label="当前设备的标签页"></nav><button type="button" id="new" aria-label="新建网页标签" title="新建网页标签"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<button type="button" id="resume-conference" hidden title="回到正在进行的会议">返回会议</button><button type="button" id="social" aria-label="消息与好友" aria-pressed="false" title="账号消息与好友，独立于所选主机">消息</button><button type="button" id="pages" aria-label="后台网页" title="查看所选主机的所有网页">后台网页</button>
+<button id="devices-workspace" class="device-navigation" type="button" hidden aria-label="枢纽" title="枢纽">
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  <span>枢纽</span>
+</button>
+<button type="button" id="workspace-tools" aria-controls="navigation connection-bar" aria-expanded="false">工具</button></header>
+<form id="navigation"><button type="button" id="collapse-tools" hidden title="收起浏览器工具栏" aria-label="收起浏览器工具栏">⌃</button><button type="button" id="back" aria-label="后退">←</button><button type="button" id="forward" aria-label="前进">→</button><button type="button" id="reload" aria-label="重新加载">↻</button><button type="button" id="retry-host" hidden>重试本机后台</button><input id="address" aria-label="地址或搜索" placeholder="输入网址或搜索内容" autocomplete="off" spellcheck="false"><button type="submit">前往</button><button type="button" id="web-passwords" aria-haspopup="dialog" aria-label="网页密码" title="网页密码" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14.5 14a6 6 0 1 0-4.5-4.5L2 17.5V22h4v-3h3v-3h2z"/><circle cx="16" cy="8" r="1"/></svg></button><button type="button" id="install-store-extension" hidden>安装到云舱</button><button type="button" id="copy-read" title="复制当前页，供 Agent 读取">读取</button><button type="button" id="screenshot" title="截取当前屏幕并调整范围（Ctrl / ⌘ + Shift + S）" aria-haspopup="dialog" disabled>截图</button><span id="console-download-progress" hidden role="status" aria-live="off"></span><button type="button" id="downloads" title="下载记录">↓</button></form>
+<section id="connection-bar" aria-label="当前设备连接方式"><label>控制台 <select id="console-mode" aria-label="控制台连接方式"><option value="cloud">云端</option><option value="direct">直连</option></select></label><span id="console-state" role="status"></span><label>网页 <select id="browser-mode" aria-label="网页连接方式"><option value="cloud">云端</option><option value="direct">直连</option></select></label><button id="route" title="检查网页连接">本机网络</button></section>
+<aside id="message" role="status"></aside><main><h1 id="welcome-title">云舱</h1><p id="welcome">网页在当前电脑显示。从地址栏打开网页即可开始使用。</p><form id="remote-entry" hidden><label for="remote-url">你自己的云舱连接入口</label><input id="remote-url" type="url" placeholder="https://你的入口/computers/电脑ID/" required><button type="submit">打开连接网页版</button><p>请从目标电脑的接入设置复制地址，然后按网页提示完成配对。</p></form></main><section id="download-panel" hidden><button id="downloads-close">返回网页</button><h1>下载记录</h1><p>本机网页保存到此设备；连接网页版中的网站文件保存到所连接电脑的 Downloads/Cloustra（当前上限 100 MiB）。</p><div id="download-list"></div></section><section id="device-picker" class="device-space" role="dialog" aria-modal="true" aria-labelledby="device-heading" hidden>
+<div class="picker-card">
+<div class="picker-heading">
+  <div class="picker-title"><h1 id="device-heading">设备空间</h1><div class="picker-identity"><span id="account-name"></span><span class="ds-presence" id="account-presence" hidden></span></div></div>
+  <div id="account-actions" hidden><button class="ds-action" id="account-refresh" type="button">刷新设备</button><button id="account-logout" type="button">退出帐号</button></div>
+  <button class="ds-close" id="devices-close" aria-label="收起设备图">×</button>
+</div>
+<section id="picker-account" class="account-card" aria-label="云舱帐号" hidden>
+<form id="account-form"><div class="account-modes"><button type="button" id="account-login">登录</button><button type="button" id="account-register">注册</button><button type="button" id="account-recover">恢复帐号</button></div>
+<div class="account-fields"><label><span id="account-identifier-label">邮箱（原帐号可用用户名）</span><input id="account-username" autocomplete="username" minlength="3" maxlength="254" required placeholder="输入邮箱" autocapitalize="none" spellcheck="false"></label><label>密码<input id="account-password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required placeholder="至少 12 个字符"></label><label id="account-recovery-input" hidden>恢复码<input id="account-recovery-code" autocomplete="off"></label><button id="account-submit" type="submit">登录</button></div>
+<p id="account-signup-help" hidden>注册后，请到注册邮箱查收 6 位验证码，输入验证码即可激活帐号。请妥善保存恢复码。</p></form>
+<button class="ds-action" id="account-link" type="button" hidden>重试本机连接</button>
+<form id="account-activation-form" hidden><h3>帐号待激活</h3><p id="account-activation-help"></p><div class="account-fields"><label><span id="account-activation-label">邮箱验证码</span><input id="account-invitation-code" autocomplete="off" maxlength="64" required></label><button type="submit">激活帐号</button></div><button type="button" id="account-resend" hidden>重新发送验证码</button><span id="account-resend-status" role="status"></span></form>
+<details id="account-bind" hidden><summary>为原帐号绑定邮箱</summary><form id="account-bind-form"><p>绑定后可使用邮箱登录，原帐号与设备保留。邮箱暂未验证，找回仍使用恢复码。</p><div class="account-fields"><label>邮箱<input id="account-bind-email" type="email" maxlength="254" required autocomplete="email"></label><label>当前密码<input id="account-bind-password" type="password" required autocomplete="current-password" minlength="12" maxlength="128"></label><button type="submit">绑定邮箱</button></div></form></details>
+<p id="account-connection-status" role="status" hidden></p><div id="account-secret" hidden><p>请把恢复码保存在密码管理器中。忘记密码时需要它，此处关闭后不再显示。</p><code id="account-secret-code"></code><button id="account-saved">我已保存</button></div></section>
+<section class="ds-board connection-board" aria-label="设备连接图">
+  <div class="board-heading"><h2>设备连接</h2><span id="device-count"></span></div>
+  <div id="map-network">
+    <svg class="map-wires" aria-hidden="true"><g id="octopus-arms"></g></svg>
+    <div id="device-nodes"><div id="map-brain"></div><div class="map-bank" id="map-left"></div><div class="map-bank" id="map-right"></div></div>
+  </div>
+  <div id="device-overflow" aria-label="更多设备" hidden></div>
+  <dialog id="device-remove-dialog" aria-labelledby="device-remove-heading" aria-describedby="device-remove-identity device-remove-note">
+    <h2 id="device-remove-heading">移除离线设备？</h2>
+    <p id="device-remove-identity"><bdi id="device-remove-name"></bdi> · <span>主机编号</span> <span id="device-remove-suffix" dir="ltr"></span></p>
+    <p id="device-remove-note">仅移除此设备的登记，保留电脑上的项目、会话和文件。在该电脑重新登录同一帐号可再次登记。</p>
+    <p id="device-remove-status" role="alert"></p>
+    <div class="tool-actions"><button class="ds-action" id="device-remove-cancel" type="button">取消</button><button id="device-remove-confirm" type="button">移除</button></div>
+  </dialog>
+  <div class="selected-device"><div class="selected-copy"><strong id="selected-device-name"></strong><span id="selected-device-status" role="status"></span></div><button id="device-retry" type="button">重新连接</button></div>
+</section>
+<div class="picker-tools">
+  <details class="picker-tool" id="brain-settings"><summary>主机</summary>
+    <form id="brain-form"><label>默认主机<select class="ds-field" id="brain-select"></select></label><div class="tool-actions"><button class="ds-primary" type="submit">设为主机</button></div></form></details>
+  <details class="picker-tool" id="device-naming"><summary>设备命名</summary><p class="tool-note" id="device-name-note"></p>
+    <form id="device-name-form"><label>设备<select class="ds-field" id="name-device"></select></label><label id="device-name-scope-label">生效范围<select class="ds-field" id="device-name-scope"><option value="host">所有设备</option><option value="client">本机别名</option></select></label><label>设备名称<input class="ds-field" id="device-name" maxlength="80" required></label>
+      <div class="tool-actions"><button class="ds-primary" type="submit">保存名称</button><button class="ds-action" type="button" id="device-name-reset">恢复默认名称</button></div></form>
+    <p class="tool-note" id="device-name-status" role="status"></p></details>
+  <details class="picker-tool" id="device-addresses" hidden><summary>网址访问</summary>
+    <p class="tool-note">在手机或电脑浏览器打开网址，使用绑定这台设备的云舱账号登录。</p>
+    <div id="device-address-list"></div></details>
+</div>
+<section class="development-settings" hidden><div><h2>开发模式</h2><p id="development-mode-note"></p></div><button class="ds-action" id="development-mode" type="button" aria-pressed="false">一键开发</button></section>
+<div id="device-quota"></div>
+
+</div></section><section id="login-bar" hidden aria-label="网站登录交接"><span id="login-status" role="status"></span><button id="login-complete">完成登录并交还</button><button id="login-detach">稍后处理</button><button id="login-cancel">取消交接</button></section><section id="page-panel" hidden aria-label="后台网页"><div class="page-directory-card"><div class="directory-heading"><h2 id="page-heading">后台网页</h2><button id="page-refresh">刷新</button><button id="page-dismiss" aria-label="关闭网页目录">×</button></div><p id="page-status" role="status"></p><div id="login-list"></div><div id="page-list"></div></div></section><script src="shell-language.js"></script><script src="device-display-names.js"></script><script src="account-picker.js"></script><script src="device-picker.js"></script><script src="workspace-switcher.js"></script><script src="shell-document-tabs.js"></script><script src="generated/device-quota.js"></script><script src="page-directory-view.js"></script><script src="shell.js"></script></body></html>

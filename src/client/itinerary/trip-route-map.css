@@ -1,0 +1,50 @@
+.trm {
+  --trm-road:#fff; --trm-urban:#e1e5dc;
+  --trm-land:#eff1e9; --trm-water:#c0e1ef; --trm-river:#93c8df; --trm-line:#c9d1c1;
+  --trm-route:#087c6b; --trm-on:#fff; --trm-word:#193933; --trm-town:#506565;
+  container-type:inline-size; background:var(--theme-surface); color:var(--ink); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; min-width:0; width:100%; box-sizing:border-box;
+  font-size:13px; line-height:1.45;
+}
+html[data-theme=dark] .trm {
+  --trm-road:#53666c; --trm-urban:#2c3f43;
+  --trm-land:#34484a; --trm-water:#203750; --trm-river:#416885; --trm-line:#526968;
+  --trm-route:#70dfc8; --trm-on:#13302a; --trm-word:#e6f6f2; --trm-town:#bcceca;
+}
+.trm>header,.trm-links,.trm-options,.trm button,.trm-links a {display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.trm>header {padding:8px 11px}
+.trm>header>span {margin-right:auto;font-weight:600}
+.trm-mini>header {padding:3px 9px}
+.trm-mini .trm-preview small {padding-bottom:5px}
+.trm .trm-hint {margin:0 8px 5px; color:var(--muted); font-size:11px; text-align:center}
+.trm-options {background:var(--theme-bg); padding:3px; border-radius:10px; margin-right:auto; gap:2px}
+.trm button,.trm-links a {font:inherit; border:0; cursor:pointer; min-height:31px; justify-content:center; border-radius:7px; padding:0 8px; color:var(--trm-route); background:transparent; text-decoration:none}
+.trm button[aria-pressed=false] {color:var(--muted)}
+.trm button[aria-pressed=true] {background:var(--theme-surface); box-shadow:0 1px 3px #172a3014; font-weight:600}
+.trm-links a {border:1px solid var(--line)}
+.trm button:hover,.trm-links a:hover {background:var(--accent-soft)}
+.trm-preview {position:relative; background:var(--trm-water)}
+.trm-preview svg {display:block; width:100%}
+.trm-preview small {display:block; padding:5px 8px 0; background:var(--theme-surface); color:var(--muted); text-align:center; font-size:11px}
+.trm-preview text {text-anchor:middle; dominant-baseline:central; font:inherit; pointer-events:none}
+.trm-preview text.trm-place,.trm-preview text.trm-town {stroke-linejoin:round; paint-order:stroke; stroke:var(--trm-land); stroke-width:4px; fill:var(--trm-word); font-weight:600}
+.trm-preview text.trm-town {font-size:11px; fill:var(--trm-town); font-weight:400; stroke-width:2px}
+.trm-preview text.trm-index {font-size:11px; fill:var(--trm-on); font-weight:600}
+.trm-bottom,.trm .trm-fallback {padding:10px 12px; display:grid; gap:8px; overflow-wrap:anywhere; margin:0; min-width:0}
+.trm .trm-fallback {color:var(--muted); background:var(--theme-bg); min-height:68px; align-content:center}
+.trm-bottom p {margin:0; font-size:12px}
+.trm-picker {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px}
+.trm select {font:inherit; border:1px solid var(--line); border-radius:8px; min-height:34px; color:var(--ink); background:var(--theme-surface); min-width:0; padding:4px}
+.trm-bottom small {display:block; color:var(--muted); font-size:11px}
+.trm .trm-links {gap:7px}
+@container (min-width:440px) {
+  .trm-bottom {grid-template-columns:minmax(0,1fr) auto; align-items:center}
+  .trm-bottom small,.trm-bottom p {grid-column:1/-1}
+}
+@container (max-width:250px) {
+  .trm>header,.trm-bottom {padding:6px}
+  .trm button,.trm-links a {padding:0 5px}
+}
+@media(pointer:coarse) {
+  .trm button,.trm select,.trm-links a {min-height:42px}
+}

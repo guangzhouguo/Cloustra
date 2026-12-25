@@ -1,0 +1,33 @@
+{
+  "kind": "compare",
+  "goal": "比较甲乙丙三家的报价，写一份选型报告。",
+  "acceptance": [
+    "使用相同的含税口径比较年度费用",
+    "逐项标注报价来源，说明推荐理由和缺失数据"
+  ],
+  "materials": [
+    "三份供应商报价单（演示引用）"
+  ],
+  "constraints": [
+    "仅使用提供的报价材料"
+  ],
+  "facts": {
+    "criteria_ready": {
+      "value": true,
+      "evidence": "本次比较标准由验收条件给出"
+    }
+  },
+  "executors": {
+    "资料读取器": [
+      "source.read"
+    ],
+    "报告执行器": [
+      "report.compare",
+      "data.compare",
+      "text.compose"
+    ],
+    "核验器": [
+      "verify.compare"
+    ]
+  }
+}

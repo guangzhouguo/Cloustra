@@ -1,0 +1,23 @@
+.workspace-import{margin:8px 0 18px;font-size:13px;line-height:1.6;min-width:0}
+.workspace-import p{margin:8px 0;color:var(--muted)}
+.workspace-import button{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);padding:7px 10px;cursor:pointer}
+.workspace-import button:disabled{opacity:.55;cursor:default}
+.workspace-import-entry{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.workspace-import-entry button:first-child{display:inline-flex;align-items:center;gap:6px}
+.workspace-import-dialog{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--white);padding:10px;min-width:0}
+.workspace-import-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.workspace-import-heading button{min-width:36px;min-height:36px;display:grid;place-items:center}
+.workspace-import-dialog>input{width:100%;box-sizing:border-box;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;padding:9px;margin:6px 0}
+.workspace-import-list{max-height:35vh;max-height:35dvh;overflow:auto;overscroll-behavior:contain;margin:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.workspace-import-list section{padding:8px 0;border-bottom:1px solid var(--line)}
+.workspace-import-list label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;padding:6px 2px}
+.workspace-import-list input{flex:0 0 auto;width:17px;height:17px;margin:3px 0;accent-color:var(--accent)}
+.workspace-import-list label span{min-width:0;overflow-wrap:anywhere;display:block}
+.workspace-import-list small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.workspace-import-project{font-weight:600}.workspace-import-session{margin-left:15px}
+.workspace-import-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.workspace-import-actions>span{width:100%;color:var(--muted)}
+
+.workspace-import-sources{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.workspace-import-sources button{flex:1;min-height:38px;border-radius:9px;font-weight:600}
+.workspace-import-sources button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--white))}

@@ -1,0 +1,94 @@
+html,body,#root { width:100%; height:100%; margin:0; overflow:hidden; }
+body { font-family:system-ui,sans-serif; }
+* { box-sizing:border-box; }
+.word-frame { display:flex; flex-direction:column; width:100%; height:100%; background:#e9edf2; }
+.word-editor { flex:1; min-height:0; min-width:0; overflow:hidden; }
+.word-editor>div { height:100%; }
+.word-status { display:flex; align-items:center; justify-content:space-between; flex:none; min-height:30px; padding:3px 12px; border-top:1px solid #d9dfe6; background:#f5f7fa; color:#42536a; font-size:12px; }
+.word-status label { display:flex; gap:6px; align-items:center; }.word-status select { border:1px solid #cbd3dd; border-radius:4px; padding:3px; background:white; color:#273a51; }
+.word-frame[data-theme=dark] .word-status { background:#252b35; color:#dbe2ec; border-color:#424d5d; }
+@media(max-width:600px) { .word-status { padding:3px 8px; font-size:11px; } }
+
+/* The host already names the file. Keep menu/formatting controls and give the page this space. */
+.word-editor div:has(> .docx-menubar)>span { display:none; }
+.word-editor div:has(> .docx-toolbar) { padding:4px 12px!important; }
+.word-editor div:has(> div > .docx-menubar) { padding:0 8px!important; }
+/* Preserve printed colors even while the surrounding tools follow the night theme. */
+.word-editor .docx-editor.dark { --doc-page-bg:#fff; --doc-page-bg-rendered:#fff; --doc-page-text:#000; --doc-caret:#202124; --doc-caret-contrast:#fff; }
+.word-editor .docx-editor.dark .docx-page-content,
+.word-editor .docx-editor.dark .docx-page-content :is([data-highlight],[data-no-color-invert],canvas,img,svg,video) { filter:none; }
+
+@media(max-width:799px),(max-width:1024px) and (pointer:coarse) {
+  .word-editor div:has(> .docx-toolbar) { padding:2px 4px!important; }
+  .word-editor div:has(> div > .docx-menubar) { padding:0 4px!important; }
+  .word-editor .docx-editor__scroll-container { overscroll-behavior:contain; }
+  /* Avoid Safari's focus zoom on toolbar fields; document typography is untouched. */
+  .word-frame input,.word-frame select,.word-frame textarea { font-size:16px!important; }
+  .word-status { min-height:28px; padding:1px 6px; }
+}
+
+.word-small-tools { display:none; }
+@media(max-height:240px) and (max-width:1024px) {
+  .word-small-tools { display:inline-block; border:1px solid #87919d; background:transparent; color:inherit; border-radius:4px; font:inherit; padding:4px 8px; }
+  .word-editor div:has(> .docx-toolbar) { display:none; position:absolute; top:100%; left:0; right:0; background:var(--doc-surface); box-shadow:0 4px 12px #0003; }
+  .word-frame[data-tools-open=true] .word-editor div:has(> .docx-toolbar) { display:block; }
+}
+
+/* Menus live inside an iframe: constrain them to its visible area, not the
+   document page or the height of their trigger. Keep long choices scrollable. */
+@media(max-width:799px),(max-width:1024px) and (pointer:coarse) {
+  .word-editor .docx-toolbar__more-panel {
+    position:fixed!important; inset:76px 8px auto auto!important;
+    inline-size:min(340px,calc(100vw - 16px))!important;
+    min-inline-size:0!important; max-inline-size:calc(100vw - 16px)!important;
+    max-height:calc(100dvh - 112px); overflow:auto!important;
+    overscroll-behavior:contain;
+  }
+  /* Secondary choices escape the scrolling More panel. Their own scrollport
+     stays bounded even when Safari reduces the iframe for the keyboard. */
+  .word-editor :is(.docx-toolbar__menu,.docx-toolbar__font-family-content,
+    .docx-toolbar__style-content,.docx-toolbar__alignment-popup,
+    .docx-color-picker-dropdown,.docx-toolbar__swatch-popup,
+    .docx-table-chrome__panel,.docx-toolbar__alt-text-panel) {
+    position:fixed!important; inset:36px 8px auto auto!important;
+    width:max-content; min-width:0!important; max-width:calc(100vw - 16px)!important;
+    max-inline-size:calc(100vw - 16px)!important;
+    max-height:calc(100dvh - 72px)!important;
+    margin:0!important; overflow:auto!important; overscroll-behavior:contain;
+  }
+  .word-editor :is(.docx-menubar__menu,.docx-toolbar__font-family-content,.docx-toolbar__style-content) {
+    width:min(340px,calc(100vw - 16px));
+  }
+  .word-editor .docx-menubar__submenu-panel { z-index:calc(var(--doc-z-overlay) + 1); }
+  .word-editor .docx-toolbar__font-family-content { display:flex; flex-direction:column; }
+  .word-editor .docx-toolbar__font-search { flex:none; }
+  .word-editor .docx-toolbar__more-control { min-width:0; flex-wrap:wrap; }
+  .word-editor .docx-toolbar__more-control-body { min-width:0; max-width:100%; }
+  .word-editor .docx-menubar__item-label { white-space:normal; overflow-wrap:anywhere; }
+  .word-editor .docx-menubar__item-shortcut { display:none; }
+  .word-editor .docx-dialog { width:calc(100vw - 16px); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+  .word-editor .docx-dialog__body { padding-inline:12px; overflow-x:hidden; }
+  .word-editor .docx-dialog__row { flex-wrap:wrap; }
+  .word-editor .docx-dialog__footer { flex-wrap:wrap; flex-shrink:0; }
+  .word-editor .docx-dialog :is(input,select,textarea) { min-width:0; max-width:100%; }
+}
+@media(max-height:320px) and (max-width:1024px) {
+  .word-editor .docx-toolbar__more-panel { top:36px!important; max-height:calc(100dvh - 72px); }
+}
+@media(max-height:240px) and (max-width:1024px) {
+  .word-editor :is(.docx-toolbar__more-panel,.docx-toolbar__menu,
+    .docx-toolbar__font-family-content,.docx-toolbar__style-content,
+    .docx-toolbar__alignment-popup,.docx-color-picker-dropdown,
+    .docx-toolbar__swatch-popup,.docx-table-chrome__panel,.docx-toolbar__alt-text-panel) {
+    top:8px!important; max-height:calc(100dvh - 44px)!important;
+  }
+}
+
+@media(max-width:950px) {
+  /* Also prioritize the paper when the keyboard belongs to the host assistant.
+     A toolbar field being edited must stay mounted and keep its own focus. */
+  .word-frame[data-keyboard=true] .word-status:not(:focus-within),
+  .word-frame[data-keyboard=true] .docx-font-notice:not(:focus-within),
+  .word-frame[data-keyboard=true] .word-editor div:has(> div > .docx-menubar):not(:focus-within),
+  .word-frame[data-keyboard=true] .word-editor div:has(> .docx-toolbar):not(:focus-within) { display:none!important; }
+}

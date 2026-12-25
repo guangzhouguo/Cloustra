@@ -1,0 +1,91 @@
+{
+  "files": {
+    "money.mjs": "export function parseCents(value) { return null; }\n",
+    "charges.mjs": "export function netCents(row) { return null; }\n",
+    "identity.mjs": "export function key(value) { return null; }\n",
+    "selection.mjs": "export function latest(rows) { return []; }\n",
+    "settle.mjs": "export function summarize(rows) { return {accounts:[],skipped:0}; }\n",
+    "charges.test.mjs": "import assert from 'node:assert/strict';\nimport {test} from 'node:test';\nimport {parseCents} from './money.mjs';\nimport {netCents} from './charges.mjs';\nfor (const [input,expected] of [['0',0],['0.01',1],[' 9.4 ',940],['999999.99',99999999],['1000000',null],['01.01',null],['1.001',null],['-1',null],['+2',null],['1.',null],[2,null],['',null]]) {\n  test('cents '+JSON.stringify(input),()=>assert.equal(parseCents(input),expected));\n}\nfor (const [kind,amount,feeBps,expected] of [['sale','1.00',50,99],['sale','0.01',5000,0],['refund','0.03',5000,-1],['refund','0',0,0],['sale','2.50',undefined,250],['sale','5',10000,0],['charge','2',0,null],['sale','2',-1,null],['sale','2',2.5,null],['sale','0.009',0,null]]) {\n  test('net '+[kind,amount,feeBps],()=>assert.equal(netCents({kind,amount,feeBps}),expected));\n}\ntest('null row',()=>assert.equal(netCents(null),null));\n",
+    "selection.test.mjs": "import assert from 'node:assert/strict';\nimport {test} from 'node:test';\nimport {key} from './identity.mjs';\nimport {latest} from './selection.mjs';\nfor (const [input,expected] of [[' a-1 ','A-1'],['ß',null],['A B',null],['A_1',null],['A'.repeat(16),'A'.repeat(16)],['a'.repeat(17),null],[1,null],['',null]]) {\n  test('key '+JSON.stringify(input),()=>assert.equal(key(input),expected));\n}\nconst a={id:'a',revision:1},a2={id:' A ',revision:2},tie={id:'a',revision:2},b={id:'b',revision:0};\ntest('newest by normalized id, sorted keys, ties keep first',()=>assert.deepEqual(latest([b,a,a2,tie]),[a2,b]));\ntest('keeps original row reference',()=>assert.equal(latest([a,a2])[0],a2));\ntest('invalid records ignored',()=>assert.deepEqual(latest([null,{id:' ',revision:2},{id:'c',revision:-1},{id:'d',revision:1.2},{id:'x',revision:'1'},b]),[b]));\ntest('non-array',()=>assert.deepEqual(latest(null),[]));\ntest('frozen input',()=>assert.deepEqual(latest(Object.freeze([b,Object.freeze(a)])),[a,b]));\n",
+    "settle.test.mjs": "import assert from 'node:assert/strict';\nimport {test} from 'node:test';\nimport {summarize} from './settle.mjs';\nconst sale=(id,account,amount,revision=0)=>({id,account,amount,revision,kind:'sale'});\ntest('empty source',()=>assert.deepEqual(summarize(undefined),{accounts:[],skipped:0}));\ntest('combine two selected events for the same account',()=>assert.deepEqual(summarize([sale('1','j','1.20'),sale('2',' J ','0.03')]),{accounts:[{account:'J',balance:123,events:2}],skipped:0}));\ntest('sort accounts by ASCII and count zero balances',()=>assert.deepEqual(summarize([sale('1','z','0'),sale('2','A','1')]),{accounts:[{account:'A',balance:100,events:1},{account:'Z',balance:0,events:1}],skipped:0}));\ntest('ignore unselected versions and invalid revision keys',()=>assert.deepEqual(summarize([sale('i','u','1'),sale(' I ','u','2',3),sale(' ','a','3')]),{accounts:[{account:'U',balance:200,events:1}],skipped:0}));\ntest('skip the selected bad row without reviving an older version',()=>assert.deepEqual(summarize([sale('i','u','1'),sale('i','u','bad',3),sale('k','bad@','1')]),{accounts:[],skipped:2}));\ntest('refund including a half-cent fee',()=>assert.deepEqual(summarize([sale('i','u','0.20'),{...sale('j','U','0.15'),kind:'refund',feeBps:1000}]),{accounts:[{account:'U',balance:7,events:2}],skipped:0}));\n"
+  },
+  "manifest": {
+    "version": 1,
+    "comparison": "direct-vs-parallel",
+    "repeats": 2,
+    "cases": [
+      {
+        "id": "settlement-ledger",
+        "objective": "Implement five ESM exports for a deterministic settlement report. Frozen tests are supplied.\nmoney.mjs parseCents(value): accept only trimmed strings with an unsigned ASCII whole part 0 or 1–6 digits with no leading zero, optionally a dot and 1–2 decimal digits. Return integer cents; invalid returns null.\ncharges.mjs netCents(row): use parseCents; accept sale and refund only. feeBps defaults to 0 if undefined; it must be an integer in 0..10000. Subtract the half-up-rounded fee in cents from the magnitude, then negate refunds. Return positive zero for zero and null for invalid rows.\nidentity.mjs key(value): trim a string, validate 1–16 ASCII letters, digits or hyphens before uppercasing. Otherwise return null.\nselection.mjs latest(rows): return the original objects for valid normalized ids and nonnegative safe-integer revisions, keeping greatest revision and first on ties. Sort by ASCII id, skip invalid rows, return [] for non-arrays, never mutate input.\nsettle.mjs summarize(rows): use latest, key(account) and netCents. Count selected invalid accounts/amounts once in skipped, ignoring superseded records. Return {accounts:[{account,balance,events}],skipped}, sorted by ASCII account; retain zero balances. Run the frozen tests on the integrated final tree.",
+        "profile": {
+          "id": "settlement-ledger",
+          "label": "Settlement ledger",
+          "workerProvider": "codex",
+          "readFiles": [
+            "money.mjs",
+            "charges.mjs",
+            "identity.mjs",
+            "selection.mjs",
+            "settle.mjs",
+            "charges.test.mjs",
+            "selection.test.mjs",
+            "settle.test.mjs"
+          ],
+          "testFiles": [
+            "charges.test.mjs",
+            "selection.test.mjs",
+            "settle.test.mjs"
+          ],
+          "main": {
+            "goal": "Integrate both modules and implement the final settlement aggregation.",
+            "writeFiles": [
+              "settle.mjs"
+            ],
+            "testFiles": [
+              "charges.test.mjs",
+              "selection.test.mjs",
+              "settle.test.mjs"
+            ],
+            "requiredOutputFields": [
+              "summary",
+              "tests",
+              "limits"
+            ]
+          },
+          "workers": {
+            "money": {
+              "goal": "Implement currency parsing and signed fee calculations per objective and the frozen money tests.",
+              "writeFiles": [
+                "money.mjs",
+                "charges.mjs"
+              ],
+              "testFiles": [
+                "charges.test.mjs"
+              ],
+              "requiredOutputFields": [
+                "summary",
+                "tests",
+                "limits"
+              ]
+            },
+            "selection": {
+              "goal": "Implement ASCII identity and deterministic revision selection per objective and the frozen selection tests.",
+              "writeFiles": [
+                "identity.mjs",
+                "selection.mjs"
+              ],
+              "testFiles": [
+                "selection.test.mjs"
+              ],
+              "requiredOutputFields": [
+                "summary",
+                "tests",
+                "limits"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

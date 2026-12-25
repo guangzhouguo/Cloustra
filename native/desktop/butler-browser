@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+task_resources=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# The signed GUI deliberately disables Electron's Node entry point. This
+# read-only socket client uses the already configured host Node instead.
+task_host_node=$(/usr/bin/plutil -extract node raw -o - "$task_resources/cloustra-host.json")
+case "$task_host_node" in /*) ;; *) echo 'Invalid configured host Node' >&2; exit 1;; esac
+test -x "$task_host_node"
+unset NODE_OPTIONS NODE_PATH ELECTRON_RUN_AS_NODE NODE_EXTRA_CA_CERTS
+exec "$task_host_node" "$task_resources/cli.mjs" "$@"

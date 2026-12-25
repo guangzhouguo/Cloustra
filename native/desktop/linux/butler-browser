@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+task_resources=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# The signed GUI deliberately disables Electron's Node entry point. This
+# read-only socket client uses the already configured host Node instead.
+task_host_node=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8"))["node"])' "$task_resources/cloustra-host.json")
+export BUTLER_BROWSER_PROFILE="${BUTLER_BROWSER_PROFILE:-${XDG_CONFIG_HOME:-$HOME/.config}/Butler Browser Dev}"
+case "$task_host_node" in /*) ;; *) echo 'Invalid configured host Node' >&2; exit 1;; esac
+test -x "$task_host_node"
+unset NODE_OPTIONS NODE_PATH ELECTRON_RUN_AS_NODE NODE_EXTRA_CA_CERTS
+exec "$task_host_node" "$task_resources/cli.mjs" "$@"

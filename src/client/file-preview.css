@@ -1,0 +1,21 @@
+.file-preview-state { flex:1; min-height:0; overflow:auto; margin:0; padding:24px; text-align:center; color:var(--theme-accent, #70806d); font-size:14px; }
+.file-preview-state[role=alert] { color:var(--theme-danger, #a05a3b); }
+.file-preview-text { display:flex; flex-direction:column; flex:1; min-height:0; min-width:0; overflow:hidden; }
+.file-preview-text>.text-file-preview { flex:1; }
+.file-preview-origin { flex-shrink:0; margin:0; padding:8px 24px; font-size:13px; }
+.file-preview-dialog .file-preview-footer { display:flex; align-items:center; gap:12px; }
+.file-preview-footer>div { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
+.file-preview-footer small { color:var(--theme-muted, #7c8a75); font-size:12px; }
+.file-preview-footer>button { flex-shrink:0; min-height:40px; }
+.file-preview-dialog .uw-document-page-select { font-size:13px; }
+@media (max-width:599px), (max-device-width:599px) and (any-pointer:coarse), (max-device-height:599px) and (any-pointer:coarse) {
+  .file-preview-footer>div { flex-direction:column; align-items:flex-start; }
+  .file-preview-footer>button { font-size:13px; }
+}
+
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .file-preview-dialog :is(.uw-document-toolbar button,.file-preview-footer>div>:is(a,button)) {
+  border:0; background:transparent; color:var(--accent);
+}
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .file-preview-dialog :is(.uw-document-toolbar button,.file-preview-footer>div>:is(a,button)):hover:not(:disabled) {
+  background:var(--accent-soft);
+}

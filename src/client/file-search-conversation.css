@@ -1,0 +1,11 @@
+.file-chat { max-width: 52rem; margin: 1rem auto; padding: 1rem; border: 1px solid var(--line, #b9b9ba); border-radius: .75rem; overflow-wrap: anywhere; }
+.file-chat-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.file-chat-head h3 { margin: 0; }
+.file-chat-candidates { padding-inline-start: 1.6rem; }
+.file-chat-candidates li { margin-block: .55rem; }
+.file-chat-name { background: transparent; color: inherit; border: none; text-align: start; font: inherit; font-weight: 600; cursor: pointer; }
+.file-chat-name[aria-pressed="true"] { text-decoration: underline; }
+.file-chat-path { font-size: .82em; overflow-wrap: anywhere; }
+.file-chat-selection { border-top: 1px solid var(--line, #b9b9ba); padding-top: .75rem; }
+.file-chat-selection label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .7rem 0; }
+.file-chat-selection input { min-width: 0; max-width: 100%; }

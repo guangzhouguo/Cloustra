@@ -1,0 +1,20 @@
+:is(.android-avatar,.office-session-avatar).jade { background:#e0eee6; color:#34745a; }
+:is(.android-avatar,.office-session-avatar).indigo { background:#eae7f5; color:#675991; }
+:is(.android-avatar,.office-session-avatar).amber { background:#f6ecd3; color:#86662d; }
+:is(.android-avatar,.office-session-avatar).blue { background:#e3edfc; color:#3960a0; }
+:is(.android-avatar,.office-session-avatar).rose { background:#f5e6df; color:#986650; }
+:is(.android-avatar,.office-session-avatar).teal { background:#e1f0ef; color:#397c80; }
+
+:is(.android-avatar,.office-session-avatar) .session-logo {
+  display:grid; place-items:center; width:100%; height:100%;
+}
+:is(.message,.source-heading) > .session-logo {
+  display:grid; place-items:center; width:32px; height:32px; flex:none; color:var(--muted);
+}
+.session-logo-art { display:block; width:63%; aspect-ratio:1; mask-size:contain; mask-repeat:no-repeat; }
+.session-logo-art img { display:block; width:100%; height:100%; object-fit:contain; }
+.session-logo[data-agent=zcode] .session-logo-art { width:78%; }
+@supports (mask-image:url("")) {
+  .session-logo:not([data-agent=zcode]) .session-logo-art { background:currentColor; }
+  .session-logo:not([data-agent=zcode]) img { opacity:0; }
+}

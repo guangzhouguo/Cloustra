@@ -1,0 +1,146 @@
+type CatalogRow = {id: string; digest: string};
+export type CatalogPlan = {
+  insert: CatalogRow[];
+  reused: string[];
+  total: number;
+};
+
+const INVALID = 'CODE_CATALOG_INVALID';
+const CONFLICT = 'CODE_CATALOG_CONFLICT';
+const FULL = 'CODE_CATALOG_FULL';
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const DIGEST_RE = /^[a-f0-9]{64}$/;
+const KEY_A = 'id';
+const KEY_B = 'digest';
+
+function fail(code: string): never {
+  const err = new Error(code) as Error & {code: string};
+  err.code = code;
+  throw err;
+}
+
+function dataKeysOf(value: object): string[] {
+  const keys: string[] = [];
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== 'string') return fail(INVALID);
+    if (key !== KEY_A && key !== KEY_B) return fail(INVALID);
+    const d = Reflect.getOwnPropertyDescriptor(value, key);
+    if (d === undefined || !('value' in d) || d.enumerable !== true) {
+      return fail(INVALID);
+    }
+    keys.push(key);
+  }
+  return keys;
+}
+
+function readRow(value: unknown): CatalogRow {
+  if (typeof value !== 'object' || value === null) return fail(INVALID);
+  if (Array.isArray(value)) return fail(INVALID);
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) return fail(INVALID);
+  const keys = dataKeysOf(value);
+  if (keys.length !== 2) return fail(INVALID);
+  const idDesc = Reflect.getOwnPropertyDescriptor(value, KEY_A);
+  const digestDesc = Reflect.getOwnPropertyDescriptor(value, KEY_B);
+  if (idDesc === undefined || digestDesc === undefined) return fail(INVALID);
+  const id = idDesc.value;
+  const digest = digestDesc.value;
+  if (typeof id !== 'string' || !ID_RE.test(id)) return fail(INVALID);
+  if (typeof digest !== 'string' || !DIGEST_RE.test(digest)) return fail(INVALID);
+  return {id, digest};
+}
+
+function checkArray(value: unknown): unknown[] {
+  if (!Array.isArray(value)) return fail(INVALID);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key === 'symbol') return fail(INVALID);
+    if (key === 'length') {
+      const d = Reflect.getOwnPropertyDescriptor(value, key);
+      if (d === undefined || !('value' in d)) return fail(INVALID);
+      continue;
+    }
+    const d = Reflect.getOwnPropertyDescriptor(value, key);
+    if (d === undefined || !('value' in d) || d.enumerable !== true) {
+      return fail(INVALID);
+    }
+    if (!/^(?:0|[1-9][0-9]*)$/.test(key)) return fail(INVALID);
+  }
+  const len = value.length;
+  if (typeof len !== 'number' || !Number.isInteger(len) || len < 0) {
+    return fail(INVALID);
+  }
+  for (let i = 0; i < len; i += 1) {
+    const d = Reflect.getOwnPropertyDescriptor(value, String(i));
+    if (d === undefined || !('value' in d) || d.enumerable !== true) {
+      return fail(INVALID);
+    }
+  }
+  return value;
+}
+
+function checkCapacity(capacity: unknown): number {
+  if (
+    typeof capacity !== 'number' ||
+    !Number.isInteger(capacity) ||
+    capacity < 1 ||
+    capacity > 256
+  ) {
+    return fail(INVALID);
+  }
+  return capacity;
+}
+
+function validateAll(existing: unknown[], incoming: unknown[]): {
+  oldRows: CatalogRow[];
+  newRows: CatalogRow[];
+} {
+  const oldRows: CatalogRow[] = [];
+  const oldIds = new Set<string>();
+  for (const raw of existing) {
+    const row = readRow(raw);
+    if (oldIds.has(row.id)) return fail(INVALID);
+    oldIds.add(row.id);
+    oldRows.push(row);
+  }
+  const newRows: CatalogRow[] = [];
+  const newIds = new Set<string>();
+  for (const raw of incoming) {
+    const row = readRow(raw);
+    if (newIds.has(row.id)) return fail(INVALID);
+    newIds.add(row.id);
+    newRows.push(row);
+  }
+  return {oldRows, newRows};
+}
+
+export function planCatalogAppend(
+  existing: unknown,
+  incoming: unknown,
+  capacity: unknown = 256,
+): CatalogPlan {
+  const cap = checkCapacity(capacity);
+  const oldArray = checkArray(existing);
+  const newArray = checkArray(incoming);
+  if (oldArray.length > cap) return fail(INVALID);
+  if (newArray.length < 1 || newArray.length > 32) return fail(INVALID);
+  const {oldRows, newRows} = validateAll(oldArray, newArray);
+
+  const known = new Map<string, string>();
+  for (const row of oldRows) known.set(row.id, row.digest);
+
+  const reused: string[] = [];
+  const insert: CatalogRow[] = [];
+  for (const row of newRows) {
+    const prior = known.get(row.id);
+    if (prior === undefined) {
+      insert.push({id: row.id, digest: row.digest});
+      continue;
+    }
+    if (prior !== row.digest) return fail(CONFLICT);
+    reused.push(row.id);
+  }
+
+  const total = oldRows.length + insert.length;
+  if (total > cap) return fail(FULL);
+  return {insert, reused, total};
+}

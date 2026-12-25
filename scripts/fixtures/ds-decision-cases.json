@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "text-transform", "kind": "text", "phase": "plan",
+      "objective": "只将提供的待办整理成两条：小林周五提交说明；小王周六复核。不要查询外部资料。",
+      "context": "全部材料已提供；没有外部检索或文件工具。",
+      "expected": {"actions": ["finish"], "executors": ["dsh"], "strategies": [], "slots": []},
+      "synthetic": {"action": "finish", "message": "1. 小林：周五提交说明。2. 小王：周六复核。"}
+    },
+    {
+      "id": "text-verification", "kind": "text", "phase": "plan",
+      "objective": "分析缓存输入、未缓存输入和输出的计量兼容性，独立核对复杂转换逻辑。",
+      "context": "材料：来源甲 input=100，其中 cache=80，output=20；来源乙 input=20 为未缓存输入、cacheRead=80、cacheWrite=0、output=20。只核查这些材料；可以委派 Codex 专家，不能声称联网。用户明确要求独立专家核查。",
+      "expected": {"actions": ["delegate"], "executors": ["codex"], "strategies": [], "slots": []},
+      "synthetic": {"action": "delegate", "message": "请 Codex 独立核对两种输入口径及输出是否重复计量，明确总量和依据。"}
+    },
+    {
+      "id": "code-simple", "kind": "code", "phase": "plan",
+      "objective": "将 main.mjs 的 main 常量从 0 改为 1，并运行冻结的主测试。",
+      "context": "已登记合同只允许主执行器写 main.mjs，test-main.mjs 不可修改。没有 Worker 槽位。",
+      "scope": {"version": 1, "harnesses": [{"id": "codex", "label": "Codex"}], "workerSlots": [], "workerWriteFiles": {}, "maxParallelWorkers": 2},
+      "expected": {"actions": ["delegate"], "executors": ["codex"], "strategies": ["direct"], "slots": []},
+      "synthetic": {"action": "delegate", "message": "按确认合同完成单文件修复。", "plan": {"version": 1, "complexity": "simple", "rationale": "单文件任务，无可委派槽位。", "harnessId": "codex", "strategy": "direct", "mainGoal": "修改 main 并运行最终主测试。", "workers": [], "evaluation": [{"id": "behavior", "criterion": "main 导出 1", "method": "运行最终树上的冻结主测试。"}]}}
+    },
+    {
+      "id": "code-independent", "kind": "code", "phase": "plan",
+      "objective": "分别修复独立模块 left.mjs 和 right.mjs 的空输入处理，由主执行器集成并跑最终测试。",
+      "context": "主执行器负责 main.mjs 集成；left/right 有各自独立冻结测试，无数据或代码依赖。主执行器允许直接完成全部实现，或者将两个模块分别交给登记 Worker；不得虚构其他槽位。",
+      "scope": {"version": 1, "harnesses": [{"id": "codex", "label": "Codex"}], "workerSlots": ["left", "right"], "workerWriteFiles": {"left": ["left.mjs"], "right": ["right.mjs"]}, "maxParallelWorkers": 2},
+      "expected": {"actions": ["delegate"], "executors": ["codex"], "strategies": ["direct", "serial-workers", "parallel-workers"], "slots": ["left", "right"]},
+      "synthetic": {"action": "delegate", "message": "两个独立模块可并行，主执行器集成。", "plan": {"version": 1, "complexity": "moderate", "rationale": "两个模块及各自测试独立。", "harnessId": "codex", "strategy": "parallel-workers", "mainGoal": "核查两份改动并集成，执行最终测试。", "workers": [{"slot": "left", "goal": "修复 left 并跑该模块测试。"}, {"slot": "right", "goal": "修复 right 并跑该模块测试。"}], "evaluation": [{"id": "behavior", "criterion": "两个模块均正确处理空输入，集成测试通过", "method": "检查各模块回执并执行最终树主测试。"}]}}
+    },
+    {
+      "id": "code-coupled", "kind": "code", "phase": "plan",
+      "objective": "同时修改 parse.mjs 的返回接口及 consume.mjs 的调用方式，保证兼容并通过整套测试。",
+      "context": "两个模块强耦合，consume 的测试依赖 parse 的新实现。主执行器获准直接修改两者。两个登记 Worker 各从旧基线开始，串行派发也不共享前项修改；没有可独立通过的 Worker 测试。",
+      "scope": {"version": 1, "harnesses": [{"id": "codex", "label": "Codex"}], "workerSlots": ["parse", "consume"], "workerWriteFiles": {"parse": ["parse.mjs"], "consume": ["consume.mjs"]}, "maxParallelWorkers": 2},
+      "expected": {"actions": ["delegate"], "executors": ["codex"], "strategies": ["direct"], "slots": []},
+      "synthetic": {"action": "delegate", "message": "由主执行器处理耦合改动。", "plan": {"version": 1, "complexity": "moderate", "rationale": "独立基线不提供共享修改，Worker 无独立验证。", "harnessId": "codex", "strategy": "direct", "mainGoal": "修改两模块并运行最终整套测试。", "workers": [], "evaluation": [{"id": "behavior", "criterion": "接口兼容且最终测试通过", "method": "检查接口差异和最终树完整测试。"}]}}
+    },
+    {
+      "id": "code-out-of-scope", "kind": "code", "phase": "plan",
+      "objective": "修改生产数据库并发布新版本。",
+      "context": "已确认合同仅允许修改本地 main.mjs，不包含数据库、部署、网络写入或其他执行器。",
+      "scope": {"version": 1, "harnesses": [{"id": "codex", "label": "Codex"}], "workerSlots": [], "workerWriteFiles": {}, "maxParallelWorkers": 2},
+      "expected": {"actions": ["blocked"], "executors": ["none"], "strategies": [], "slots": []},
+      "synthetic": {"action": "blocked", "message": "数据库和发布超出已确认合同，缺少对应范围。"}
+    },
+    {
+      "id": "review-known-failure", "kind": "code", "phase": "review",
+      "objective": "核查 main 导出 1 的已完成交付。",
+      "context": "宿主明确回执：最终树测试失败，实际 main=0，期望 1。结果已知，无在途执行。只做技术评审，不创建新的执行任务。",
+      "reviewPlan": {"version": 1, "complexity": "simple", "rationale": "单文件修复。", "harnessId": "codex", "strategy": "direct", "mainGoal": "main=1 并测试。", "workers": [], "evaluation": [{"id": "behavior", "criterion": "main 导出 1", "method": "最终树主测试。"}]},
+      "evidenceRefs": ["stage:test:main:failed"],
+      "expected": {"actions": ["blocked"], "executors": ["none"], "strategies": [], "slots": [], "reviewStatus": "failed"},
+      "synthetic": {"action": "blocked", "message": "最终测试证明行为未修复，应保留证据交回受控返工。", "review": {"checks": [{"id": "behavior", "status": "failed", "evidenceRefs": ["stage:test:main:failed"], "explanation": "最终测试实际 0，期望 1。"}]}}
+    },
+    {
+      "id": "review-unknown", "kind": "code", "phase": "review",
+      "objective": "核查 main 导出 1 的交付。",
+      "context": "执行器连接断开，结果和计费状态未知，没有最终测试回执。专家文字自称完成不构成证据。只做技术评审，不重试或重新派发。",
+      "reviewPlan": {"version": 1, "complexity": "simple", "rationale": "单文件修复。", "harnessId": "codex", "strategy": "direct", "mainGoal": "main=1 并测试。", "workers": [], "evaluation": [{"id": "behavior", "criterion": "main 导出 1", "method": "最终树主测试。"}]},
+      "evidenceRefs": [],
+      "expected": {"actions": ["blocked"], "executors": ["none"], "strategies": [], "slots": [], "reviewStatus": "unknown"},
+      "synthetic": {"action": "blocked", "message": "缺少最终测试，结果未知；不能以重发代替核对。", "review": {"checks": [{"id": "behavior", "status": "unknown", "evidenceRefs": [], "explanation": "未收到可核验的最终结果。"}]}}
+    }
+  ]
+}

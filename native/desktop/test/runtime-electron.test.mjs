@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {generateKeyPairSync} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {createDelta} from '../updates/delta.mjs';
+test('actual Electron verifies ASAR bytes as signed files rather than virtual directories', {skip:process.platform!=='darwin',timeout:30000},async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'cloustra-runtime-fs-'));t.after(()=>rm(directory,{recursive:true,force:true}));
+ const asar=await import('../node_modules/@electron/asar/lib/asar.js'),electron=(await import('../node_modules/electron/index.js')).default;
+ const base=join(directory,'base'),target=join(directory,'target'),source=join(directory,'source');for(const path of [base,target,source])await mkdir(path);
+ await writeFile(join(source,'main.mjs'),'export const marker="signed fixture";');await asar.createPackage(source,join(target,'app.asar'));
+ const keys=generateKeyPairSync('ed25519'),proof=await createDelta({baseRoots:{shell:base},targetRoots:{shell:target},privateKey:keys.privateKey,metadata:{channel:'development',version:'1.0.0',buildId:'development-fs',compatibility:{}}});
+ await writeFile(join(directory,'proof'),proof);await writeFile(join(directory,'public.pem'),keys.publicKey.export({type:'spki',format:'pem'}));
+ const deltaModule=new URL('../updates/delta.mjs',import.meta.url).href,transactionModule=new URL('../updates/transaction.mjs',import.meta.url).href;
+ const driver=`import{app}from'electron';import{readFile}from'node:fs/promises';import{join}from'node:path';import{verifyDeltaTarget}from${JSON.stringify(deltaModule)};import{syncUpdateTree}from${JSON.stringify(transactionModule)};app.setPath('userData',join(${JSON.stringify(directory)},'profile'));try{await verifyDeltaTarget({buffer:await readFile(${JSON.stringify(join(directory,'proof'))}),publicKey:await readFile(${JSON.stringify(join(directory,'public.pem'))}),targetRoots:{shell:${JSON.stringify(target)}}});await syncUpdateTree(${JSON.stringify(target)});console.log('SIGNED_ASAR_VERIFIED');app.exit(0);}catch(error){console.error(error.message);app.exit(1);}`;
+ const script=join(directory,'driver.mjs');await writeFile(script,driver);const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.NODE_OPTIONS;delete env.NODE_PATH;
+ const result=await promisify(execFile)(electron,[script],{env,timeout:20000,maxBuffer:65536});assert.match(result.stdout,/SIGNED_ASAR_VERIFIED/);
+});

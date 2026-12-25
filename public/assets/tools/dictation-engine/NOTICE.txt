@@ -1,0 +1,8 @@
+Vosk Browser 0.0.8 by Ciaran O'Reilly and contributors
+https://github.com/ccoreilly/vosk-browser
+Vosk API by Alpha Cephei and contributors
+https://github.com/alphacep/vosk-api
+Distributed under the Apache License 2.0. See LICENSE.
+The workspace build converts the bundled numerical engine to static JavaScript with
+Binaryen 108 and adapts its Emscripten bindings to run under the workspace script policy.
+The reproducible transformation is in scripts/build-dictation-worker.mjs at repository revision 53978793.

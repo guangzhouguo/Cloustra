@@ -1,0 +1,824 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 311a610..02551d5 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -4616,6 +4616,7 @@ dependencies = [
+  "photocraft-psd",
+  "photocraft-ui-egui",
+  "rfd",
++ "serde",
+  "serde_json",
+  "wasm-bindgen",
+  "wasm-bindgen-futures",
+diff --git a/apps/photocraft-web/Cargo.toml b/apps/photocraft-web/Cargo.toml
+index 6b4c627..772f34f 100644
+--- a/apps/photocraft-web/Cargo.toml
++++ b/apps/photocraft-web/Cargo.toml
+@@ -26,6 +26,8 @@ photocraft-doc = { workspace = true }
+ photocraft-ui-egui = { workspace = true }
+ egui = { workspace = true }
+ log = { workspace = true }
++serde = { workspace = true }
++serde_json = { workspace = true }
+ 
+ [target.'cfg(target_arch = "wasm32")'.dependencies]
+ # `wgpu` pulls egui-wgpu's defaults: WebGPU plus the WebGL2 fallback.
+diff --git a/apps/photocraft-web/src/butler_bridge.rs b/apps/photocraft-web/src/butler_bridge.rs
+new file mode 100644
+index 0000000..a4b4de9
+--- /dev/null
++++ b/apps/photocraft-web/src/butler_bridge.rs
+@@ -0,0 +1,143 @@
++//! Narrow same-origin embedding bridge. Only view data crosses this boundary;
++//! file access, authentication and pixel commits remain in the embedding app.
++use egui::{ColorImage, Context, TextureOptions};
++use js_sys::{Reflect, Uint8Array};
++use photocraft_ui_egui::butler_region::{self, Backdrop};
++use serde::Deserialize;
++use wasm_bindgen::{JsCast, JsValue, closure::Closure};
++
++#[derive(Default)]
++pub struct Bridge {
++    seq: u32,
++    error: Option<String>,
++}
++#[derive(Deserialize)]
++#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
++enum Input {
++    Configure { marker: String, size: [u32; 2], origin: [u32; 2], preview: [u32; 2], selecting: bool, overview_only: bool, camera: Option<[f32; 3]> },
++    Mode { marker: String, selecting: bool },
++    Clear,
++    Layout { panels: bool },
++    Tool { tool: String, settings: bool },
++    Cursor { visible: bool },
++}
++fn property(value: &JsValue, key: &str) -> Option<JsValue> {
++    Reflect::get(value, &JsValue::from_str(key)).ok()
++}
++fn write(key: &str, value: JsValue) {
++    if let Some(window) = web_sys::window() {
++        let _ = Reflect::set(&window, &JsValue::from_str(key), &value);
++    }
++}
++pub fn install(ctx: &Context) {
++    write("macButlerRegionVersion", JsValue::from_f64(1.0));
++    let ctx = ctx.clone();
++    let wake = Closure::<dyn FnMut(web_sys::Event)>::new(move |_| ctx.request_repaint());
++    if let Some(window) = web_sys::window()
++        && window.add_event_listener_with_callback("mac-butler-region", wake.as_ref().unchecked_ref()).is_ok()
++    {
++        wake.forget();
++    }
++}
++impl Bridge {
++    pub fn read(&mut self, ctx: &Context, active_name: Option<&str>, ui: &mut photocraft_ui_egui::state::UiState) {
++        let Some(window) = web_sys::window() else {
++            return;
++        };
++        if let Some(raw) = property(&window, "macButlerVisibleRect").and_then(|v| v.as_string())
++            && raw.len() < 256
++            && let Ok(rect) = serde_json::from_str::<[f32; 4]>(&raw)
++        {
++            butler_region::set_visible_rect(ctx, rect);
++        }
++        let Some(value) = property(&window, "macButlerRegionInput") else {
++            return;
++        };
++        let seq = property(&value, "seq").and_then(|v| v.as_f64()).unwrap_or(0.0);
++        if !seq.is_finite() || seq < 1.0 || seq > u32::MAX as f64 || seq as u32 == self.seq {
++            return;
++        }
++        self.seq = seq as u32;
++        self.error = self.apply(ctx, value, active_name, ui).err();
++    }
++    fn apply(&self, ctx: &Context, value: JsValue, active_name: Option<&str>, ui: &mut photocraft_ui_egui::state::UiState) -> Result<(), String> {
++        let json = property(&value, "json").and_then(|v| v.as_string()).ok_or("Missing region metadata")?;
++        if json.len() > 8192 {
++            return Err("Region metadata is too large".into());
++        }
++        let input: Input = serde_json::from_str(&json).map_err(|e| e.to_string())?;
++        match input {
++            Input::Clear => butler_region::clear(ctx),
++            Input::Layout { panels: visible } => {
++                ui.brush_picker = None;
++                crate::butler_layout::apply(ctx, &mut ui.panels, visible);
++            },
++            Input::Tool { tool, settings } => crate::butler_layout::tool(ctx, ui, &tool, settings)?,
++            Input::Cursor { visible } => butler_region::set_brush_cursor(ctx, visible),
++            Input::Mode { marker, selecting } => {
++                let mut b = active_name.and_then(|name| butler_region::active(ctx, name)).filter(|b| b.marker == marker).ok_or("Canvas has changed")?;
++                b.selecting = selecting;
++                b.start = None;
++                b.selection = None;
++                b.confirmed = None;
++                butler_region::set(ctx, b);
++            }
++            Input::Configure { marker, size, origin, preview, selecting, overview_only, camera } => {
++                let [w, h] = size;
++                let [pw, ph] = preview;
++                let [x, y] = origin;
++                if marker.is_empty()
++                    || marker.len() > 160
++                    || w == 0
++                    || h == 0
++                    || w > 300_000
++                    || h > 300_000
++                    || x >= w
++                    || y >= h
++                    || pw == 0
++                    || ph == 0
++                    || pw > 2048
++                    || ph > 2048
++                {
++                    return Err("Invalid overview dimensions".into());
++                }
++                if camera.is_some_and(|c| c.iter().any(|n| !n.is_finite()) || c[2] <= 0.0 || c[2] > 128.0) {
++                    return Err("Invalid canvas camera".into());
++                }
++                let rgba = property(&value, "rgba").ok_or("Missing overview")?.dyn_into::<Uint8Array>().map_err(|_| "Invalid overview bytes")?;
++                if rgba.length() != pw.saturating_mul(ph).saturating_mul(4) {
++                    return Err("Invalid overview byte count".into());
++                }
++                let texture = ctx.load_texture(
++                    "butler-region-overview",
++                    ColorImage::from_rgba_unmultiplied([pw as usize, ph as usize], &rgba.to_vec()),
++                    TextureOptions::LINEAR,
++                );
++                butler_region::set(
++                    ctx,
++                    Backdrop {
++                        marker,
++                        size,
++                        origin,
++                        texture,
++                        selecting,
++                        overview_only,
++                        initial: true,
++                        camera,
++                        start: None,
++                        selection: None,
++                        confirmed: None,
++                        view: None,
++                        screen: None,
++                    },
++                );
++            }
++        }
++        Ok(())
++    }
++    pub fn publish(&self, ctx: &Context, active_name: Option<&str>, tool: photocraft_ui_egui::state::Tool) {
++        let b = active_name.and_then(|name| butler_region::active(ctx, name));
++        let data = serde_json::json!({"version":1,"cursorVisible":butler_region::brush_cursor(ctx),"toolKey":tool.key().to_ascii_lowercase().to_string(),"seq":self.seq,"error":self.error,"marker":b.as_ref().map(|b| &b.marker),"selection":b.as_ref().and_then(|b| b.confirmed),"camera":b.as_ref().and_then(|b| b.view),"screen":b.as_ref().and_then(|b| b.screen)});
++        write("macButlerRegionOutput", JsValue::from_str(&data.to_string()));
++    }
++}
+diff --git a/apps/photocraft-web/src/main.rs b/apps/photocraft-web/src/main.rs
+index 5ba75f5..075171d 100644
+--- a/apps/photocraft-web/src/main.rs
++++ b/apps/photocraft-web/src/main.rs
+@@ -22,6 +22,10 @@ mod preset_bridge;
+ #[cfg(target_arch = "wasm32")]
+ mod indexed_presets;
+ 
++#[cfg(any(target_arch = "wasm32", test))]
++mod butler_layout;
++#[cfg(target_arch = "wasm32")]
++mod butler_bridge;
+ #[cfg(target_arch = "wasm32")]
+ mod web;
+ 
+diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
+index 21c55a8..dda3ad2 100644
+--- a/apps/photocraft-web/src/web.rs
++++ b/apps/photocraft-web/src/web.rs
+@@ -84,6 +84,7 @@ pub fn start() {
+                     let (session, warnings) = crate::preset_bridge::session(presets.clone());
+                     preset_warnings.extend(warnings);
+                     let mut app = PhotocraftApp::new(session, services(inbox.clone()));
++                    crate::butler_bridge::install(&cc.egui_ctx);
+                     if !preset_warnings.is_empty() {
+                         photocraft_ui_egui::notices::post(&mut app, i18n::t("Some brush presets could not be loaded"), preset_warnings, true, None);
+                     }
+@@ -97,7 +98,7 @@ pub fn start() {
+                     }
+                     let unsaved = Arc::new(AtomicBool::new(false));
+                     guard_unload(unsaved.clone());
+-                    Ok(Box::new(WebShell { app, inbox, unsaved, served, database, presets }))
++                    Ok(Box::new(WebShell { app, inbox, unsaved, served, database, presets, butler: Default::default() }))
+                 }),
+             )
+             .await;
+@@ -221,6 +222,7 @@ async fn fetch_bytes(url: &str, integrity: Option<&str>) -> Result<Vec<u8>, Stri
+ /// Wraps the app to read dropped files asynchronously (browsers can't read them synchronously,
+ /// so the app's own drop path can't handle them) and feed them through the inbox.
+ struct WebShell {
++    butler: crate::butler_bridge::Bridge,
+     app: PhotocraftApp,
+     inbox: Inbox,
+     /// Read by the `beforeunload` listener ([`guard_unload`]).
+@@ -299,6 +301,7 @@ impl eframe::App for WebShell {
+                 }
+             });
+         }
++        self.butler.read(ctx, self.app.session.active().map(|d| d.doc.name.as_str()), &mut self.app.ui);
+         self.serve_fonts(ctx);
+         self.app.logic(ctx, frame);
+         self.save_presets(ctx);
+@@ -330,6 +333,7 @@ impl eframe::App for WebShell {
+         }
+         self.app.ui(ui, frame);
+         self.save_presets(ui.ctx());
++        self.butler.publish(ui.ctx(), self.app.session.active().map(|d| d.doc.name.as_str()), self.app.ui.tool);
+     }
+ }
+ 
+diff --git a/crates/ui-egui/src/brush_panel.rs b/crates/ui-egui/src/brush_panel.rs
+index c0e877e..6d2d8a1 100644
+--- a/crates/ui-egui/src/brush_panel.rs
++++ b/crates/ui-egui/src/brush_panel.rs
+@@ -380,15 +380,18 @@ pub fn window(app: &mut PhotocraftApp, ctx: &egui::Context) {
+         .shadow(egui::Shadow { offset: [0, 10], blur: 30, spread: 0, color: t.shadow })
+         .inner_margin(egui::Margin::same(10));
+     let canvas = app.last_canvas_rect;
++    let visible = crate::butler_region::visible_rect(ctx);
++    let width = WIDTH.min((visible.width() - 28.0).max(230.0));
+     let mut open = true;
+     egui::Window::new(tl!("Brush Settings"))
+         .id(egui::Id::new("brush-settings"))
+         .title_bar(false)
+         .resizable(false)
++        .constrain_to(visible.shrink(4.0))
+         .frame(frame)
+-        .default_pos(egui::pos2((canvas.right() - WIDTH - 30.0).max(canvas.left() + 8.0), canvas.top() + 24.0))
++        .default_pos(egui::pos2((canvas.right() - width - 30.0).max(visible.left() + 8.0).min(visible.right() - width - 24.0), visible.top().max(canvas.top()) + 24.0))
+         .show(ctx, |ui| {
+-            ui.set_width(WIDTH);
++            ui.set_width(width);
+             ui.horizontal(|ui| {
+                 let mut tab = app.ui.brush_tab;
+                 for (i, name) in [tl!("Brush Settings"), tl!("Brushes")].iter().enumerate() {
+@@ -403,13 +406,20 @@ pub fn window(app: &mut PhotocraftApp, ctx: &egui::Context) {
+                     }
+                 });
+             });
++            let mut cursor = crate::butler_region::brush_cursor(ctx);
++            if ui.checkbox(&mut cursor, "Show brush cursor").changed() {
++                crate::butler_region::set_brush_cursor(ctx, cursor);
++            }
+             ui.add_space(6.0);
+             widgets::hairline(ui);
+             ui.add_space(6.0);
+             if app.ui.brush_tab == 1 {
+                 crate::brushes_tab::show(app, ui);
+             } else {
+-                settings_tab(app, ui);
++                egui::ScrollArea::horizontal().id_salt("brush-settings-narrow").max_width(width).show(ui, |ui| {
++                    ui.set_width(WIDTH);
++                    settings_tab(app, ui);
++                });
+             }
+         });
+     if !open {
+diff --git a/crates/ui-egui/src/brush_panel_tests.rs b/crates/ui-egui/src/brush_panel_tests.rs
+index c61b48c..4397084 100644
+--- a/crates/ui-egui/src/brush_panel_tests.rs
++++ b/crates/ui-egui/src/brush_panel_tests.rs
+@@ -877,3 +877,16 @@ fn hand_tool_offers_scale_buttons_and_requests_the_right_view() {
+     assert!(h.state().ui.views[0].fill_pending);
+     assert!(!h.state().ui.views[0].fit_pending);
+ }
++
++#[test]
++fn embedded_phone_brushes_fit_the_visible_slice_and_keep_cursor_control_native() {
++    use egui_kittest::kittest::Queryable;
++    let mut h = harness(1, 0);
++    crate::butler_region::set_visible_rect(&h.ctx, [0.0, 0.0, 390.0, 820.0]);
++    h.run_steps(4);
++    let rect=h.ctx.memory(|m|m.area_rect(egui::Id::new("brush-settings"))).unwrap();
++    assert!(rect.left() >= 0.0 && rect.right() <= 390.0, "{rect:?}");
++    h.get_by_label("Show brush cursor").click();
++    h.run();
++    assert!(!crate::butler_region::brush_cursor(&h.ctx));
++}
+diff --git a/crates/ui-egui/src/brushes_tab.rs b/crates/ui-egui/src/brushes_tab.rs
+index 5fcff67..2a4cf5b 100644
+--- a/crates/ui-egui/src/brushes_tab.rs
++++ b/crates/ui-egui/src/brushes_tab.rs
+@@ -17,7 +17,7 @@ use photocraft_engine::paint::{BrushPreset, MAX_BRUSH_SIZE};
+ use serde_json::json;
+ 
+ use crate::brush_panel::{
+-    BrushesPanelState, BrushesView, Renaming, UNGROUPED, WIDTH, commit_gesture, full_uv, grouped_presets, new_preset_name, run_or_status,
++    BrushesPanelState, BrushesView, Renaming, UNGROUPED, commit_gesture, full_uv, grouped_presets, new_preset_name, run_or_status,
+ };
+ use crate::brush_preview;
+ use crate::theme::{self, Tokens};
+@@ -869,13 +869,14 @@ pub fn preset_list(ui: &mut egui::Ui, presets: &[BrushPreset], current: Option<&
+ /// The Brushes tab.
+ pub fn show(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     let t = Tokens::get(ui.ctx());
++    let width = ui.available_width();
+     // Size of the current brush (Photoshop's Brushes panel slider).
+     let before = app.session.tools.brush.clone();
+     let mut b = before.clone();
+     ui.horizontal(|ui| {
+         ui.label(RichText::new(tl!("Size")).color(t.text_dim));
+         let mut lv = b.size.max(1.0).ln();
+-        ui.add_sized(vec2(WIDTH - 140.0, 18.0), |ui: &mut egui::Ui| {
++        ui.add_sized(vec2((width - 140.0).max(80.0), 18.0), |ui: &mut egui::Ui| {
+             let r = widgets::slider(ui, &mut lv, 0.0..=MAX_BRUSH_SIZE.ln(), None);
+             if r.changed() {
+                 b.size = lv.exp().round().clamp(1.0, MAX_BRUSH_SIZE);
+@@ -892,7 +893,7 @@ pub fn show(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     ui.horizontal(|ui| {
+         icons::paint(ui, egui::Rect::from_min_size(ui.cursor().min + vec2(0.0, 3.0), vec2(16.0, 16.0)), "search", 14.0, t.text_faint);
+         ui.add_space(20.0);
+-        ui.add(egui::TextEdit::singleline(&mut app.ui.brushes_panel.filter).hint_text(tl!("Search Brushes")).desired_width(WIDTH - 120.0));
++        ui.add(egui::TextEdit::singleline(&mut app.ui.brushes_panel.filter).hint_text(tl!("Search Brushes")).desired_width((width - 120.0).max(80.0)));
+         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+             let view = &mut app.ui.brushes_panel.view;
+             if icons::button(ui, "grid-2x2", 24.0, *view == BrushesView::Grid, "Grid view").clicked() {
+diff --git a/crates/ui-egui/src/butler_region.rs b/crates/ui-egui/src/butler_region.rs
+new file mode 100644
+index 0000000..c4d6c22
+--- /dev/null
++++ b/crates/ui-egui/src/butler_region.rs
+@@ -0,0 +1,183 @@
++//! Embedding-only, low-resolution context around a separately editable region.
++//! The backdrop is a view texture: it never becomes a full-resolution layer.
++use crate::{canvas::ViewXform, state::View};
++use egui::{Color32, Context, Id, Pos2, Rect, Stroke, TextureHandle, pos2};
++
++#[derive(Clone)]
++pub struct Backdrop {
++    pub marker: String,
++    pub size: [u32; 2],
++    pub origin: [u32; 2],
++    pub texture: TextureHandle,
++    pub selecting: bool,
++    pub overview_only: bool,
++    pub initial: bool,
++    pub camera: Option<[f32; 3]>,
++    pub start: Option<Pos2>,
++    pub selection: Option<[u32; 4]>,
++    pub confirmed: Option<[u32; 4]>,
++    pub view: Option<[f32; 3]>,
++    pub screen: Option<[f32; 4]>,
++}
++fn key() -> Id {
++    Id::new("mac-butler-region-backdrop")
++}
++/// The host may show only a scrolled slice of a wider tools surface.
++/// Popups must fit that visible slice instead of the hidden iframe extent.
++pub fn set_visible_rect(ctx: &Context, values: [f32; 4]) {
++    let [x, y, w, h] = values;
++    if values.iter().all(|v| v.is_finite()) && x >= 0.0 && y >= 0.0 && w >= 200.0 && h >= 100.0 && w <= 16384.0 && h <= 16384.0 {
++        ctx.data_mut(|d| d.insert_temp(Id::new("butler-visible-rect"), Rect::from_min_size(pos2(x,y), egui::vec2(w,h))));
++    }
++}
++pub fn visible_rect(ctx: &Context) -> Rect {
++    ctx.data(|d| d.get_temp::<Rect>(Id::new("butler-visible-rect"))).unwrap_or_else(|| ctx.content_rect())
++}
++pub fn set_brush_cursor(ctx: &Context, visible: bool) {
++    ctx.data_mut(|d| d.insert_temp(Id::new("butler-brush-cursor"), visible));
++    ctx.request_repaint();
++}
++pub fn brush_cursor(ctx: &Context) -> bool {
++    ctx.data(|d| d.get_temp(Id::new("butler-brush-cursor")).unwrap_or(true))
++}
++pub fn get(ctx: &Context) -> Option<Backdrop> {
++    ctx.data(|d| d.get_temp(key()))
++}
++pub fn set(ctx: &Context, value: Backdrop) {
++    ctx.data_mut(|d| d.insert_temp(key(), value));
++    ctx.request_repaint();
++}
++pub fn clear(ctx: &Context) {
++    ctx.data_mut(|d| d.remove::<Backdrop>(key()));
++    ctx.request_repaint();
++}
++pub fn active(ctx: &Context, name: &str) -> Option<Backdrop> {
++    get(ctx).filter(|b| !b.marker.is_empty() && name.contains(&b.marker))
++}
++
++/// A small source-pixel rectangle, regardless of the total overview size.
++pub fn selected(size: [u32; 2], start: Pos2, end: Pos2) -> Option<[u32; 4]> {
++    let [width, height] = size;
++    if width == 0 || height == 0 || !start.is_finite() || !end.is_finite() {
++        return None;
++    }
++    let a = pos2(start.x.clamp(0.0, width.saturating_sub(1) as f32), start.y.clamp(0.0, height.saturating_sub(1) as f32));
++    let b = pos2(end.x.clamp(0.0, width as f32), end.y.clamp(0.0, height as f32));
++    let w = (b.x - a.x).abs().ceil().clamp(1.0, 2048.0) as u32;
++    let h = (b.y - a.y).abs().ceil().clamp(1.0, 2048.0) as u32;
++    let x = if b.x >= a.x { a.x.floor() as u32 } else { (a.x.ceil() as u32).saturating_sub(w) }.min(width.saturating_sub(w));
++    let y = if b.y >= a.y { a.y.floor() as u32 } else { (a.y.ceil() as u32).saturating_sub(h) }.min(height.saturating_sub(h));
++    Some([x, y, w.min(width), h.min(height)])
++}
++
++pub fn prepare(ctx: &Context, name: &str, view: &mut View, rect: Rect, ppp: f32) -> bool {
++    let Some(mut b) = active(ctx, name) else {
++        return false;
++    };
++    if b.initial || view.fit_pending {
++        let [w, h] = b.size;
++        let [x, y] = b.origin;
++        if b.initial
++            && let Some([cx, cy, scale]) = b.camera
++        {
++            view.center = [cx - x as f32, cy - y as f32];
++            view.zoom = scale * ppp;
++        } else {
++            view.center = [w as f32 / 2.0 - x as f32, h as f32 / 2.0 - y as f32];
++            view.zoom = ((rect.width() - 32.0).max(1.0) / w as f32).min((rect.height() - 32.0).max(1.0) / h as f32).min(1.0) * ppp;
++        }
++        view.fit_pending = false;
++        view.fill_pending = false;
++        b.initial = false;
++        set(ctx, b);
++    }
++    true
++}
++fn point(b: &Backdrop, xf: &ViewXform, global: Pos2) -> Pos2 {
++    xf.to_screen(global.x - b.origin[0] as f32, global.y - b.origin[1] as f32)
++}
++pub fn paint(ctx: &Context, name: &str, painter: &egui::Painter, xf: &ViewXform) {
++    let Some(b) = active(ctx, name) else {
++        return;
++    };
++    let [w, h] = b.size;
++    let corners = [pos2(0.0, 0.0), pos2(w as f32, 0.0), pos2(w as f32, h as f32), pos2(0.0, h as f32)];
++    let uv = [pos2(0.0, 0.0), pos2(1.0, 0.0), pos2(1.0, 1.0), pos2(0.0, 1.0)];
++    let mut mesh = egui::Mesh::with_texture(b.texture.id());
++    for (corner, uv) in corners.into_iter().zip(uv) {
++        mesh.vertices.push(egui::epaint::Vertex { pos: point(&b, xf, corner), uv, color: Color32::WHITE });
++    }
++    mesh.indices.extend_from_slice(&[0, 1, 2, 0, 2, 3]);
++    painter.add(mesh);
++}
++/// Returns true when this view owns selection input (never a painting stroke).
++pub fn interact(name: &str, ui: &egui::Ui, painter: &egui::Painter, xf: &ViewXform, tile: Rect, hand: bool, under_dialog: bool) -> bool {
++    let ctx = ui.ctx();
++    let Some(mut b) = active(ctx, name) else {
++        return false;
++    };
++    b.view = Some([xf.center[0] + b.origin[0] as f32, xf.center[1] + b.origin[1] as f32, xf.zoom]);
++    b.screen = Some([xf.rect.min.x, xf.rect.min.y, xf.rect.width(), xf.rect.height()]);
++    let accent = crate::theme::Tokens::get(ctx).accent;
++    if !b.overview_only {
++        painter.rect_stroke(tile, 0.0, Stroke::new(1.5, accent), egui::StrokeKind::Outside);
++    }
++    if b.selecting && !under_dialog {
++        let (events, position, down) = ui.input(|i| (i.events.clone(), i.pointer.latest_pos(), i.pointer.primary_down()));
++        let global = |p| {
++            let local = xf.to_doc(p);
++            pos2(local[0] as f32 + b.origin[0] as f32, local[1] as f32 + b.origin[1] as f32)
++        };
++        // Use the original press position even when several touch events arrive
++        // before one repaint. Latest pointer position would shift the anchor.
++        for event in events {
++            match event {
++                egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, .. } if xf.rect.contains(pos) => {
++                    let p = global(pos);
++                    b.start = Some(p);
++                    b.selection = selected(b.size, p, p);
++                }
++                egui::Event::PointerMoved(pos) => {
++                    if let Some(start) = b.start {
++                        b.selection = selected(b.size, start, global(pos));
++                    }
++                }
++                egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, .. } => {
++                    if let Some(start) = b.start.take() {
++                        b.selection = selected(b.size, start, global(pos));
++                        b.confirmed = b.selection.filter(|r| r[2] >= 4 && r[3] >= 4);
++                    }
++                }
++                _ => {}
++            }
++        }
++        if !down {
++            b.start = None;
++        }
++        if position.is_some_and(|p| xf.rect.contains(p)) {
++            ctx.set_cursor_icon(egui::CursorIcon::Crosshair);
++        }
++        if let Some([x, y, w, h]) = b.selection {
++            let min = point(&b, xf, pos2(x as f32, y as f32));
++            let max = point(&b, xf, pos2((x + w) as f32, (y + h) as f32));
++            painter.rect_stroke(Rect::from_two_pos(min, max), 0.0, Stroke::new(2.0, accent), egui::StrokeKind::Outside);
++        }
++    }
++    let owns = !under_dialog && (b.selecting || b.overview_only && !hand);
++    ctx.data_mut(|d| d.insert_temp(key(), b));
++    owns
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn bounds_are_global_and_preserve_original_pixel_coordinates() {
++        assert_eq!(selected([12000, 8000], pos2(3000.0, 2000.0), pos2(3400.0, 2600.0)), Some([3000, 2000, 400, 600]));
++        assert_eq!(selected([12000, 8000], pos2(3400.0, 2600.0), pos2(3000.0, 2000.0)), Some([3000, 2000, 400, 600]));
++        assert_eq!(selected([12000, 8000], pos2(0.0, 0.0), pos2(12000.0, 8000.0)), Some([0, 0, 2048, 2048]));
++        assert_eq!(selected([30, 20], pos2(-50.0, -50.0), pos2(90.0, 60.0)), Some([0, 0, 30, 20]));
++        assert_eq!(selected([0, 20], Pos2::ZERO, Pos2::ZERO), None);
++        assert_eq!(selected([30, 20], pos2(f32::NAN, 0.0), Pos2::ZERO), None);
++    }
++}
+diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
+index 3cd4d29..184ca8c 100644
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -2402,14 +2402,16 @@ pub fn canvas_view(app: &mut PhotocraftApp, ui: &mut egui::Ui, idx: usize, rect:
+     }
+     // View › Pixel Aspect Ratio Correction: document pixels are shown this much wider.
+     let aspect = app.ui.view.display_aspect();
+-    if view.fit_pending && rect.width() > 50.0 {
++    let butler_context = crate::butler_region::prepare(&ctx, &doc.name, &mut view, rect, ppp);
++    let zoom_size = crate::butler_region::active(&ctx, &doc.name).map_or(size, |b| b.size);
++    if !butler_context && view.fit_pending && rect.width() > 50.0 {
+         fit_view(&mut view, &doc, rect.size(), ppp, aspect);
+     }
+     if view.fill_pending && rect.width() > 50.0 {
+         fill_view(&mut view, &doc, rect.size(), ppp, aspect);
+     }
+     // Preferences › Tools › Overscroll off: clamp before anything is drawn (scrollbars.rs).
+-    if !app.session.prefs().tools.overscroll && crate::scrollbars::clamp_view(&mut view, rect.size() / vec2(aspect, 1.0), ppp) {
++    if !butler_context && !app.session.prefs().tools.overscroll && crate::scrollbars::clamp_view(&mut view, rect.size() / vec2(aspect, 1.0), ppp) {
+         ctx.request_repaint();
+     }
+     let flip = app.ui.view.flip_horizontal;
+@@ -2426,6 +2428,7 @@ pub fn canvas_view(app: &mut PhotocraftApp, ui: &mut egui::Ui, idx: usize, rect:
+         }
+         None => paint_dots(ui, rect),
+     }
++    crate::butler_region::paint(&ctx, &doc.name, &painter, &xf);
+     let border = app.session.prefs().interface.canvas_border;
+     let drop_shadow = border == photocraft_engine::prefs::CanvasBorder::DropShadow;
+     // Drop shadow, checkerboard, document image.
+@@ -2650,7 +2653,7 @@ pub fn canvas_view(app: &mut PhotocraftApp, ui: &mut egui::Ui, idx: usize, rect:
+             (Some(crate::wheel_nav::Wheel::Zoom(f)), Some(p)) => {
+                 // At a limit the view stays put, as in Photoshop: a notch past 12800 % neither
+                 // zooms nor slides the image towards the pointer.
+-                let nz = crate::zoom_levels::clamp(view.zoom * f, view.doc_size);
++                let nz = crate::zoom_levels::clamp(view.zoom * f, zoom_size);
+                 if nz != view.zoom {
+                     zoom_about(&mut view, &xf, p, nz, false, ppp);
+                 }
+@@ -2671,6 +2674,13 @@ pub fn canvas_view(app: &mut PhotocraftApp, ui: &mut egui::Ui, idx: usize, rect:
+         }
+     }
+ 
++    if crate::butler_region::interact(&doc.name, ui, &painter, &xf, img_rect, app.ui.tool == Tool::Hand, under_dialog) {
++        if primary {
++            app.ui.views[idx] = view.clone();
++        }
++        return view;
++    }
++
+     // Pen pressure/tilt for this frame's tool events (mouse = 1.0), unless Preferences › Tools ›
+     // Use Tablet Pressure is off; the pen's eraser end selects the Eraser.
+     app.stylus.use_pressure = app.session.prefs().tools.use_tablet_pressure;
+@@ -2994,7 +3004,7 @@ pub fn canvas_view(app: &mut PhotocraftApp, ui: &mut egui::Ui, idx: usize, rect:
+             let d = xf.to_doc(p);
+             match tool {
+                 Tool::Zoom => {
+-                    let nz = crate::zoom_levels::step(view.zoom, if zoom_out(click_mods.alt) { -1 } else { 1 }, view.doc_size);
++                    let nz = crate::zoom_levels::step(view.zoom, if zoom_out(click_mods.alt) { -1 } else { 1 }, zoom_size);
+                     let center = app.session.prefs().tools.zoom_clicked_point_to_center;
+                     zoom_about(&mut view, &xf, p, nz, center, ppp);
+                 }
+@@ -3149,7 +3159,9 @@ pub fn canvas_view(app: &mut PhotocraftApp, ui: &mut egui::Ui, idx: usize, rect:
+                     use photocraft_engine::prefs::PaintingCursor;
+                     let cur = app.session.prefs().cursors.clone();
+                     // ⇪ forces the precise crosshair, whatever the cursor preference (#1758).
+-                    if app.caps_lock {
++                    if !crate::butler_region::brush_cursor(ui.ctx()) {
++                        egui::CursorIcon::None
++                    } else if app.caps_lock {
+                         crate::tool_cursor::crosshair(&painter, p, 6.0, 0.0)
+                     } else {
+                         let painting = app.drag.is_some();
+@@ -3258,7 +3270,8 @@ pub fn canvas_view(app: &mut PhotocraftApp, ui: &mut egui::Ui, idx: usize, rect:
+     // Scrollbars (scrollbars.rs): drawn over the canvas edges, they take the pointer there.
+     let t0 = crate::gpu_canvas::now_ms();
+     let before = view.center;
+-    let over_bars = app.ui.view.shows_scrollbars()
++    let over_bars = !butler_context
++        && app.ui.view.shows_scrollbars()
+         && crate::scrollbars::show(ui, rect, &mut view, flip, aspect, app.session.prefs().tools.overscroll, egui::Id::new(("pc-canvas", idx)));
+     ctx.data_mut(|d| d.insert_temp(bars_id, over_bars));
+     if view.center != before {
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 0adf31b..3bc7771 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -30,6 +30,7 @@ pub mod brush_preview;
+ pub mod brush_resize;
+ pub mod brush_sections;
+ pub mod brushes_tab;
++pub mod butler_region;
+ mod camera_raw_detail_ui;
+ mod camera_raw_preview_ui;
+ mod camera_raw_scope_ui;
+diff --git a/crates/ui-egui/src/paint_mouse.rs b/crates/ui-egui/src/paint_mouse.rs
+index 382a284..4f3b562 100644
+--- a/crates/ui-egui/src/paint_mouse.rs
++++ b/crates/ui-egui/src/paint_mouse.rs
+@@ -155,7 +155,7 @@ pub fn show_picker(app: &mut PhotocraftApp, ctx: &egui::Context) {
+     // Escape and Enter close it once this frame's edits are in (a typed size applies), unless they
+     // end a rename in its rename bar.
+     let key_close = app.ui.brush_picker_list.renaming.is_none() && ctx.input(|i| i.key_pressed(egui::Key::Escape) || i.key_pressed(egui::Key::Enter));
+-    let screen = ctx.content_rect();
++    let screen = crate::butler_region::visible_rect(ctx);
+     // The picker's content size: the one its grip was dragged to, or the one it last closed with
+     // (kept in egui's own memory, which outlives the app's), or the default. The frame's chrome
+     // sits around it, and together they keep the whole picker on screen.
+diff --git a/crates/ui-egui/src/panels.rs b/crates/ui-egui/src/panels.rs
+index 291c160..3dd1967 100644
+--- a/crates/ui-egui/src/panels.rs
++++ b/crates/ui-egui/src/panels.rs
+@@ -140,7 +140,12 @@ pub fn toolbar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+                                 if slot.len() > 1 {
+                                     paint_toolbar_flyout_indicator(ui, &t, &resp);
+                                 }
+-                                if resp.clicked() && ui.data(|d| d.get_temp::<egui::Id>(held_id)) != Some(key) {
++                                // The triangle is an actual tap target, not just a painted hint.
++                                // Tapping the active group also opens it on touch and desktop.
++                                let arrow_tap = resp.clicked() && resp.interact_pointer_pos().is_some_and(|p|
++                                    p.x >= resp.rect.right() - 14.0 && p.y >= resp.rect.bottom() - 14.0);
++                                let group_tap = slot.len() > 1 && (arrow_tap || resp.clicked() && sel && tool != Tool::Hand);
++                                if resp.clicked() && !group_tap && ui.data(|d| d.get_temp::<egui::Id>(held_id)) != Some(key) {
+                                     app.ui.tool = tool;
+                                 }
+                                 // Double-clicking the Hand tool fits the image on screen (Photoshop).
+@@ -165,7 +170,7 @@ pub fn toolbar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+                                     ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(0.35 - seconds));
+                                 }
+                                 let long_press = held_for.is_some_and(|seconds| seconds >= 0.35);
+-                                if slot.len() > 1 && (resp.secondary_clicked() || long_press) {
++                                if slot.len() > 1 && (resp.secondary_clicked() || long_press || group_tap) {
+                                     ui.data_mut(|d| {
+                                         d.insert_temp(flyout_id, (key, resp.rect));
+                                         if long_press {
+@@ -181,6 +186,7 @@ pub fn toolbar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+                                 {
+                                     let area = egui::Area::new(key.with("flyout"))
+                                         .order(egui::Order::Foreground)
++                                        .constrain_to(crate::butler_region::visible_rect(ui.ctx()))
+                                         .fixed_pos(anchor.right_top() + vec2(6.0, 0.0))
+                                         .show(ui.ctx(), |ui| {
+                                             egui::Frame::popup(ui.style()).show(ui, |ui| {
+@@ -234,6 +240,18 @@ pub fn toolbar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+                                                         ui.data_mut(|d| d.remove::<(egui::Id, Rect)>(flyout_id));
+                                                     }
+                                                 }
++                                                if slot.contains(&Tool::Brush) || slot.contains(&Tool::Eraser) {
++                                                    ui.separator();
++                                                    for (label, tab) in [(tl!("Brushes"), 1), (tl!("Brush Settings"), 0)] {
++                                                        if ui.add_sized(vec2(fw, 30.0), egui::Button::new(label)).clicked() {
++                                                            // Reuse the native panel; settings are never a separate host UI.
++                                                            app.ui.tool = tool;
++                                                            app.ui.panels.brush_settings = true;
++                                                            app.ui.brush_tab = tab;
++                                                            ui.data_mut(|d| d.remove::<(egui::Id, Rect)>(flyout_id));
++                                                        }
++                                                    }
++                                                }
+                                             });
+                                         });
+                                     let held_release = resp.clicked() && ui.data(|d| d.get_temp::<egui::Id>(held_id)) == Some(key);
+@@ -4045,6 +4063,36 @@ mod type_flyout_tests {
+         assert!(ctx.data(|d| d.get_temp::<(egui::Id, Rect)>(egui::Id::new("tool-flyout"))).is_none());
+     }
+ 
++    #[test]
++    fn arrow_tap_opens_each_group_and_selects_its_second_tool() {
++        for wanted in [Tool::Brush, Tool::Eraser, Tool::Lasso, Tool::CloneStamp, Tool::Type] {
++            let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
++            let ctx = egui::Context::default();
++            PhotocraftApp::setup_context(&ctx, crate::theme::ThemeKind::ALL[0]);
++            frame(&mut app, &ctx, 0.0, vec![]);
++            frame(&mut app, &ctx, 0.1, vec![]);
++            let index = TOOL_SECTIONS.iter().flat_map(|section| section.iter()).position(|slot| slot.contains(&wanted)).unwrap();
++            let slot = TOOL_SECTIONS.iter().flat_map(|section| section.iter()).nth(index).copied().unwrap();
++            let bx = if Tokens::get(&ctx).pro { 30.0 } else { 36.0 };
++            let mut buttons: Vec<Rect> = ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter())
++                .filter(|w| w.rect.size() == egui::Vec2::splat(bx) && w.sense.senses_click()).map(|w| w.rect).collect());
++            buttons.sort_by(|a,b| a.top().total_cmp(&b.top()));
++            let at = buttons[index].right_bottom() - vec2(4.0, 4.0);
++            let pointer = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
++            frame(&mut app, &ctx, 1.0, vec![egui::Event::PointerMoved(at), pointer(at,true)]);
++            frame(&mut app, &ctx, 1.05, vec![pointer(at,false)]);
++            frame(&mut app, &ctx, 1.1, vec![]);
++            let key = egui::Id::new(("tool-slot", index));
++            assert_eq!(ctx.data(|d| d.get_temp::<(egui::Id, Rect)>(egui::Id::new("tool-flyout"))).map(|(id,_)| id), Some(key), "{wanted:?} arrow must open choices with a short tap");
++            let menu=ctx.memory(|m|m.area_rect(key.with("flyout"))).unwrap();
++            let row=egui::pos2(menu.left()+65.0,menu.top()+47.0);
++            frame(&mut app,&ctx,2.0,vec![egui::Event::PointerMoved(row),pointer(row,true)]);
++            frame(&mut app,&ctx,2.05,vec![pointer(row,false)]);
++            assert_eq!(app.ui.tool,slot[1]);
++            assert!(ctx.data(|d|d.get_temp::<(egui::Id,Rect)>(egui::Id::new("tool-flyout"))).is_none());
++        }
++    }
++
+     #[test]
+     fn red_eye_is_in_the_j_flyout() {
+         let j = TOOL_SECTIONS.iter().flat_map(|section| section.iter()).find(|slot| slot.contains(&Tool::SpotHealing)).expect("J group");
+diff --git a/apps/photocraft-web/src/butler_layout.rs b/apps/photocraft-web/src/butler_layout.rs
+new file mode 100644
+index 0000000..0bd589b
+--- /dev/null
++++ b/apps/photocraft-web/src/butler_layout.rs
+@@ -0,0 +1,89 @@
++//! Explicit embedding layout; native Tab remains available inside the tool view.
++use egui::Context;
++use photocraft_ui_egui::state::Panels;
++
++pub fn apply(ctx: &Context, panels: &mut Panels, visible: bool) {
++    // A DOM canvas focus does not clear egui's focused color/text widget.
++    ctx.memory_mut(|memory| {
++        if let Some(id) = memory.focused() {
++            memory.surrender_focus(id);
++        }
++    });
++    panels.toolbar = visible;
++    panels.options_bar = visible;
++    panels.dock = visible;
++    panels.rail = visible;
++    panels.menu_bar = visible;
++    panels.status_bar = visible;
++    panels.hidden_by_tab = None;
++    panels.brush_settings = false;
++    ctx.data_mut(|d| d.remove::<(egui::Id, egui::Rect)>(egui::Id::new("tool-flyout")));
++    ctx.request_repaint();
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use photocraft_ui_egui::state::Panels;
++    #[test]
++    fn returning_to_canvas_is_idempotent_even_after_native_tab() {
++        let ctx = egui::Context::default();
++        let mut panels = Panels::default();
++        apply(&ctx, &mut panels, false);
++        apply(&ctx, &mut panels, false);
++        assert!(!panels.toolbar && !panels.options_bar && !panels.dock && !panels.menu_bar);
++        panels.dock = true;
++        panels.hidden_by_tab = Some([true, true, true]);
++        apply(&ctx, &mut panels, false);
++        assert!(!panels.dock && panels.hidden_by_tab.is_none());
++        apply(&ctx, &mut panels, true);
++        assert!(panels.toolbar && panels.options_bar && panels.dock && panels.menu_bar && panels.status_bar);
++    }
++    #[test]
++    fn leaving_color_fields_releases_internal_keyboard_focus() {
++        let ctx = egui::Context::default();
++        let id = egui::Id::new("color-hex");
++        ctx.memory_mut(|m| m.request_focus(id));
++        apply(&ctx, &mut Panels::default(), false);
++        assert!(ctx.memory(|m| m.focused()).is_none());
++    }
++    #[test]
++    fn switching_sections_dismisses_the_brush_window() {
++        let ctx = egui::Context::default();
++        let mut panels = Panels::default();
++        panels.brush_settings = true;
++        apply(&ctx, &mut panels, true);
++        assert!(!panels.brush_settings);
++        panels.brush_settings = true;
++        apply(&ctx, &mut panels, false);
++        assert!(!panels.brush_settings);
++    }
++}
++
++/// Host buttons select one tool idempotently; keyboard shortcuts may cycle groups.
++pub fn tool(ctx: &Context, ui: &mut photocraft_ui_egui::state::UiState, name: &str, settings: bool) -> Result<(), String> {
++    use photocraft_ui_egui::state::Tool;
++    let tool = match name { "brush" => Tool::Brush, "eraser" => Tool::Eraser, "hand" => Tool::Hand, _ => return Err("Unsupported painting tool".into()) };
++    ctx.memory_mut(|memory| { if let Some(id) = memory.focused() { memory.surrender_focus(id); } });
++    ui.remember_group_tool();
++    ui.tool = tool;
++    ui.remember_group_tool();
++    if settings { ui.panels.brush_settings = true; ui.brush_tab = 1; }
++    ctx.request_repaint();
++    Ok(())
++}
++
++#[cfg(test)]
++mod tool_tests {
++    use super::*;
++    use photocraft_ui_egui::state::{UiState, Tool};
++    #[test]
++    fn repeated_buttons_do_not_cycle_to_pencil_or_background_eraser() {
++        let ctx=Context::default(); let mut ui=UiState::default();
++        ui.tool=Tool::Pencil;
++        for _ in 0..3 { assert!(tool(&ctx,&mut ui,"brush",false).is_ok()); assert_eq!(ui.tool,Tool::Brush); }
++        for _ in 0..3 { assert!(tool(&ctx,&mut ui,"eraser",false).is_ok()); assert_eq!(ui.tool,Tool::Eraser); }
++        assert!(tool(&ctx,&mut ui,"brush",true).is_ok()); assert!(ui.panels.brush_settings); assert_eq!(ui.brush_tab,1);
++        assert!(tool(&ctx,&mut ui,"unknown",false).is_err());
++    }
++}

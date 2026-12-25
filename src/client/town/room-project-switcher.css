@@ -1,0 +1,15 @@
+.room-project-switcher{position:relative;flex:none;min-width:0}
+.room-project-switcher .office-project-title{margin:10px 0 2px;font-size:20px;line-height:1.3}
+.room-project-control>.room-project-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--town-line);border-radius:9px;background:var(--town-paper);color:var(--town-ink);text-align:start}
+.room-project-trigger>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.room-project-trigger:is(:focus-visible,:hover,[aria-expanded=true]){border-color:var(--town-green);background:var(--accent-soft)}
+.room-project-trigger svg{flex:none;transform:rotate(90deg)}
+.room-project-trigger[aria-expanded=true] svg{transform:rotate(-90deg)}
+.room-project-options{position:absolute;inset:calc(100% + 4px) 0 auto;z-index:5;max-height:min(45dvh,360px);padding:4px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--town-line);border-radius:9px;background:var(--town-paper);color:var(--town-ink);box-shadow:0 5px 18px #0002}
+.room-project-options button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:6px 9px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.room-project-options button span{min-width:0;overflow-wrap:anywhere}
+.room-project-options button svg{flex:none}
+.room-project-options button:hover,.room-project-options button:focus-visible,.room-project-options button[aria-current=true]{background:var(--accent-soft);color:var(--town-green)}
+.room-project-building{padding:6px 9px 2px;font-size:12px;color:var(--town-muted);text-align:start}
+.room-project-actions{margin-top:4px;padding-top:4px;border-top:1px solid var(--town-line);overflow-wrap:anywhere}
+.office-session-sidebar:has(.room-project-options) { z-index:3; }

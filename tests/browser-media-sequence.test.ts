@@ -1,0 +1,11 @@
+import {expect,test} from 'vitest';
+import {mkdtemp,rm} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os';
+import {chromium,webkit} from 'playwright-core';
+import {StandaloneBrowserService} from '../src/server/browser/standalone/service';
+import {LocalBrowserBackend} from '../src/server/browser/local-only';
+import {streamingSite} from './fixtures/daily-chrome/streaming-site';import {dailyChromeUi} from './helpers/daily-chrome-ui';
+test.each(['chromium','webkit'] as const)('%s follows the same video element into its next original resource without screen streaming',async engine=>{
+ const dir=await mkdtemp(join(tmpdir(),'media-next-')),service=new StandaloneBrowserService({profileDir:join(dir,'profile')}),site=await streamingSite(),ui=await dailyChromeUi(new LocalBrowserBackend(service)),browser=await({chromium,webkit}[engine]).launch();
+ try{const page=await browser.newPage({viewport:{width:390,height:844}});await page.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){this.muted=true;return play.call(this);};});await page.goto(ui.origin+'/tests/fixtures/chrome-browser-mobile.html');await page.getByRole('textbox',{name:'网址或搜索关键词'}).fill(site.origin+'/sequence');await page.getByRole('textbox',{name:'网址或搜索关键词'}).press('Enter');await page.getByRole('button',{name:'播放网页视频',exact:true}).click();const v=page.locator('.chrome-media-panel video');await page.waitForFunction(()=>document.querySelector<HTMLVideoElement>('.chrome-media-panel video')?.controls);await v.evaluate((v:HTMLVideoElement)=>v.play());const first=await v.getAttribute('src');await expect.poll(()=>v.getAttribute('src'),{timeout:15000}).not.toBe(first);await page.waitForFunction(()=>{const v=document.querySelector<HTMLVideoElement>('.chrome-media-panel video')!;return !v.paused&&v.readyState>=2&&v.currentTime>.1;});expect(await page.getByRole('alert').allTextContents()).toEqual([]);expect(await v.evaluate(v=>v===document.querySelector('.chrome-media-panel video'))).toBe(true);
+ }finally{await browser.close();await ui.close();await service.close();await site.close();await rm(dir,{recursive:true,force:true});}
+},35000);

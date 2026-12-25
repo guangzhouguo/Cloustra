@@ -1,0 +1,76 @@
+.tool-window-mount{position:fixed;inset:0;pointer-events:none}
+.tool-window-mount>*{pointer-events:auto}
+.tool-window-mount[hidden]{display:none}
+.tool-window-mount[inert]{visibility:hidden}
+.document-tab-strip{position:fixed;inset:var(--mobile-viewport-top,0px) 0 auto;z-index:200;height:40px;box-sizing:border-box;display:flex;align-items:stretch;gap:3px;overflow-x:auto;overflow-y:hidden;padding:3px max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left));border-bottom:1px solid var(--theme-border,#dce2dc);background:var(--theme-soft,#edf1ed);color:var(--theme-text,#24332b);font:13px system-ui;scrollbar-width:thin}
+.document-tab-strip button{border:0;border-radius:6px 6px 0 0;background:transparent;color:inherit;cursor:pointer;font:inherit;min-height:36px;padding:0 12px;white-space:nowrap}
+.document-tab-strip>button{flex:none}
+.document-tab-strip [aria-selected=true],.document-tab[data-active=true]{background:var(--theme-surface,#fff)}
+.document-tab{display:flex;flex:none;align-items:center;border-radius:6px 6px 0 0;max-width:min(280px,60vw)}
+.document-tab>[role=tab]{display:flex;align-items:center;gap:8px;min-width:0;padding-right:4px}
+.document-tab>[data-detachable=true]{cursor:grab;user-select:none}
+.document-tab>[role=tab]>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.document-tab-dirty{font-size:9px;color:var(--theme-accent,#648f7d)}
+.document-tab .document-tab-close{flex:none;padding:0;width:32px;font-size:20px;border-radius:6px}
+.document-tab-strip button:hover{background:var(--theme-border,#dce2dc)}
+.document-tab-strip button:focus-visible{outline:2px solid var(--theme-accent,#648f7d);outline-offset:-2px}
+body:has(.document-tab-strip:not(.is-docked)) .workspace-shell{padding-top:40px;box-sizing:border-box}
+body[data-native-document-tabs]{--document-tabs-height:0px}
+body[data-native-document-tabs=document] :is(.unified-workbench > .work-header,.workspace-body > .phone-workspace-bar){display:none}
+.tool-window-mount[data-document-tab=true]{top:calc(var(--mobile-viewport-top,0px) + var(--document-tabs-height,40px));height:calc(var(--mobile-viewport-height,100dvh) - var(--document-tabs-height,40px));bottom:auto}
+.tool-window[data-tool-kind][data-document-tab=true]{position:absolute;inset:0;transform:none;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none}
+.tool-window[data-document-tab=true]>.tool-window-body{border-radius:0;overflow:hidden}
+.tool-window-overlays{position:absolute;inset:0;pointer-events:none;z-index:10}
+.tool-window-overlays>*{pointer-events:auto}
+.tool-window-shell{padding:28px;color:var(--theme-muted,#788875);font:16px system-ui}
+.tool-window{position:fixed;right:20px;bottom:218px;width:380px;height:min(540px,calc(100dvh - 230px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;background:var(--theme-surface,#fff);color:var(--theme-text,#24332b);border:1px solid var(--theme-border,#dce2dc);border-radius:16px;box-shadow:0 14px 50px #10251b29;pointer-events:auto;--tool-safe-left:env(safe-area-inset-left);--tool-safe-right:env(safe-area-inset-right);--tool-safe-top:env(safe-area-inset-top);--tool-safe-bottom:env(safe-area-inset-bottom)}
+.tool-window[data-tool-kind="magic-space"]{right:16px;top:16px;bottom:auto;width:min(610px,calc(100vw - 32px));height:calc(100dvh - 32px)}
+.tool-window[data-file-page]{inset:0 auto auto 0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* A floating full-page document still shares the undocked workspace tab strip. */
+body:has(.document-tab-strip:not(.is-docked)) .tool-window[data-file-page]:not([data-document-tab=true]):not([data-detached=true]){
+  padding-top:calc(env(safe-area-inset-top) + var(--document-tabs-height,40px));
+}
+.tool-window[data-file-page]>.tool-window-header,.tool-window[data-file-page]>.tool-window-body{border-radius:0}
+.tool-window-header{box-sizing:border-box;display:flex;align-items:center;gap:2px;flex:none;min-height:48px;padding:2px 5px 2px 10px;border-bottom:1px solid var(--theme-border,#dce2dc);border-radius:16px 16px 0 0;background:var(--theme-surface,#fff)}
+.tool-window-title{box-sizing:border-box;flex:1;min-width:0;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;cursor:move;touch-action:none;user-select:none;padding:4px 0;font-size:14px;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
+.tool-window-title[data-drag-to-open]{cursor:grab}
+:lang(en).tool-window[data-detach-at-edge=true]>.tool-window-header::after{content:'Release to open in a separate window'}
+.tool-window[data-detach-at-edge=true]>.tool-window-header::after{content:'松开以独立打开';position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;pointer-events:none;background:var(--theme-accent,#2456aa);color:#fff;border-radius:8px;padding:6px 12px;font-size:13px}
+.tool-window-title[data-drag-to-open]:active{cursor:grabbing}
+.tool-window-title strong,.tool-window-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool-window-title small{font-size:11px;font-weight:400;color:var(--theme-muted,#788875)}
+.tool-window-controls{display:flex;flex:none;gap:0}
+.tool-window-controls>button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font-size:24px;border-radius:8px;cursor:pointer}
+.tool-window-controls>button:hover{background:var(--theme-soft,#edf1ed)}
+.tool-window-body{flex:1;min-height:0;min-width:0;overflow:auto;border-radius:0 0 16px 16px}
+.tool-window-notice{flex:none;margin:0;padding:6px 12px;font-size:12px;color:var(--theme-muted,#788875)}
+.tool-window-edge{position:absolute;z-index:12;touch-action:none;user-select:none;outline-offset:-3px}
+/* Header buttons own their visible hit area where the resize handles overlap. */
+.tool-window[data-tool-kind="magic-space"]>.tool-window-edge{z-index:1}
+.tool-window[data-tool-kind="magic-space"] .tool-window-controls{position:relative;z-index:2}
+.tool-window-edge:focus-visible,.tool-window-title:focus-visible{outline:2px solid var(--theme-accent,#3c7467)}
+.tool-window-edge:is(.edge-n,.edge-s){left:20px;right:20px;height:10px;cursor:ns-resize}
+.edge-n{top:0}.edge-s{bottom:0}
+.tool-window-edge:is(.edge-e,.edge-w){top:20px;bottom:20px;width:10px;cursor:ew-resize}
+.edge-e{right:0}.edge-w{left:0}
+.tool-window-edge:is(.edge-ne,.edge-nw,.edge-se,.edge-sw){width:20px;height:20px}
+.edge-ne{top:0;right:0;cursor:nesw-resize}.edge-nw{top:0;left:0;cursor:nwse-resize}.edge-se{bottom:0;right:0;cursor:nwse-resize}.edge-sw{bottom:0;left:0;cursor:nesw-resize}
+.edge-se:after{content:"";position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-right:2px solid var(--theme-muted,#89998d);border-bottom:2px solid var(--theme-muted,#89998d)}
+@media(max-width:599px), (max-height:599px) and (pointer:coarse){
+ .tool-window:is([data-tool-kind="uw"],[data-tool-kind="session-settings"]){top:8px;right:8px;bottom:auto;width:calc(100vw - 16px);height:calc(100dvh - 16px)}
+}
+
+.tool-window[data-compact] .tool-window-header{min-height:0;padding-block:0}
+.tool-window[data-compact] .tool-window-title{min-height:0;padding-block:2px;line-height:1.12}
+@media (pointer:fine){
+ .tool-window[data-compact] .tool-window-controls>button{width:34px;min-width:34px;height:32px;min-height:32px;font-size:21px}
+}
+.tool-window[data-tool-kind="magic-space"]>.tool-window-header{padding:0 8px 0 18px;gap:8px}
+.tool-window[data-tool-kind="magic-space"] .tool-window-title{min-height:48px;padding-block:8px;line-height:1.25;font-size:16px}
+.tool-window[data-tool-kind="magic-space"] .tool-window-title strong{font-weight:650}
+@media (max-width:599px){
+ .tool-window[data-tool-kind="magic-space"]>.tool-window-header{padding-inline:14px 6px}
+}
+@media (min-width:600px) and (min-height:600px){
+ .tool-window[data-tool-kind="magic-space"]{width:min(520px,calc(100vw - 32px));height:min(410px,calc(100dvh - 32px))}
+}

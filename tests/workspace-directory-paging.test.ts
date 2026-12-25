@@ -1,0 +1,31 @@
+import {expect,it} from 'vitest';
+import {randomUUID} from 'node:crypto';
+import {createAgentWorkspaceHandlers} from '../src/server/agent-workspace-routes.js';
+import type {AppWorkspaceDirectory} from '../src/shared/agent-workspace.js';
+import type {AppWorkspaceService} from '../src/server/app-workspace-service.js';
+import type {RemoteContext} from '../src/server/remote/types.js';
+import {WorkspaceDirectoryPager} from '../src/server/workspace-directory-pager.js';
+it('finishes one consistent directory while native status, order and membership change between pages',async()=>{
+ const project=randomUUID(),sessions=Array.from({length:205},(_,i)=>({id:randomUUID(),projectId:project,title:'Session '+i,cwd:'/fixture',nativeThreadId:null,agent:'codex' as const,collaboration:'no_execute' as const,archived:false,updatedAt:'before',summary:null}));
+ let directory:AppWorkspaceDirectory={projects:[{id:project,name:'Project',roots:['/fixture'],nativeProjectId:null}],sessions,sync:{available:true,note:''},observedAt:'before'},reads=0;
+ const handlers=createAgentWorkspaceHandlers({service:{list:async()=>{reads++;return structuredClone(directory);}} as AppWorkspaceService,read:async()=>{throw Error('unused');}});
+ const context:RemoteContext={accessMode:'local',csrfToken:'first-owner',signal:new AbortController().signal,assertAuthorized(){}};
+ const read=async(cursor?:string,owner=context)=>{const result=await handlers['workspace.directory']({operation:'workspace.directory',params:{},query:{pages:'true',...(cursor?{cursor}:{})},body:null},owner);if(result.kind!=='json')throw Error('expected JSON');return result.body as AppWorkspaceDirectory;};
+ const first=await read();expect(first.page?.nextCursor).toBeTruthy();
+ directory={...directory,sessions:[...sessions.slice(1).reverse()].map(s=>({...s,updatedAt:'after',pendingInteractionCount:2})),observedAt:'after'};
+ const second=await read(first.page!.nextCursor!);
+ const third=await read(second.page!.nextCursor!);
+ expect([...first.sessions,...second.sessions,...third.sessions]).toEqual(sessions);
+ expect(reads).toBe(1);
+ expect((await read()).page?.totalSessions).toBe(204);expect(reads).toBe(2);
+ await expect(read(first.page!.nextCursor!,{...context,csrfToken:'other-owner'})).rejects.toMatchObject({status:409});
+ await expect(read(first.page!.nextCursor!,{...context,assertAuthorized(){throw Object.assign(Error('revoked'),{status:403});}})).rejects.toMatchObject({status:403});
+});
+it('expires abandoned snapshots and accepts a fresh traversal without a file-count restriction',async()=>{
+ let now=0;const pager=new WorkspaceDirectoryPager(()=>now);
+ const directory:AppWorkspaceDirectory={projects:Array.from({length:101},()=>({id:randomUUID(),name:'Project',roots:[],nativeProjectId:null})),sessions:[],sync:{available:true,note:''},observedAt:'before'};
+ const first=await pager.read({pages:'true'},'owner',async()=>directory);now=120001;
+ await expect(pager.read({pages:'true',cursor:first.page!.nextCursor!},'owner',async()=>directory)).rejects.toMatchObject({status:409});
+ const fresh=await pager.read({pages:'true'},'owner',async()=>directory);
+ expect((await pager.read({pages:'true',cursor:fresh.page!.nextCursor!},'owner',async()=>{throw Error('continuation must not reread');})).projects).toHaveLength(1);
+});

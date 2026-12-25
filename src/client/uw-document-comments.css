@@ -1,0 +1,59 @@
+.uw-comment-bar { display:flex; align-items:center; gap:7px; padding:6px 10px; border-bottom:1px solid var(--theme-border, #dbe3d8); flex-shrink:0; }
+.uw-comment-bar>span { flex:1; min-width:0; color:var(--theme-muted, #788875); font-size:12px; }
+.uw-comment-bar>button { display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; font-size:12px; }
+.uw-comment-panel { flex:0 0 280px; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; border-left:1px solid var(--theme-border, #dbe3d8); background:var(--theme-surface, #fcfdfb); padding:10px; }
+.uw-comment-panel>header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+.uw-comment-heading { min-width:0; }
+.uw-comment-heading strong,.uw-comment-heading small { display:block; }
+.uw-comment-panel .uw-comment-reading-toggle { display:none; }
+.uw-comment-panel p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.6; margin:6px 0; }
+.uw-comment-panel form>p,.uw-comment-panel small { font-size:11px; color:var(--theme-muted, #788875); }
+.uw-comment-panel textarea { width:100%; min-height:76px; max-height:160px; resize:vertical; }
+.uw-comment-panel label { font-size:13px; }
+.uw-comment-actions { display:flex; gap:7px; justify-content:flex-end; margin-top:8px; }
+.uw-comment-list { display:flex; flex-direction:column; gap:8px; }
+.uw-comment-list article { border:1px solid var(--theme-border, #dbe3d8); border-radius:9px; padding:9px; background:var(--theme-surface, #fff); }
+.uw-comment-list article.is-selected { border-color:var(--theme-border, #648f7d); box-shadow:0 0 0 1px var(--accent); }
+.uw-comment-list article>div,.uw-comment-list nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.uw-comment-list article>div>strong { display:flex; align-items:center; gap:6px; font-size:13px; flex:1; }
+.uw-comment-list button { font-size:12px; padding:4px 8px; }
+.uw-comment-number { border-radius:50%; background:var(--accent-solid); color:var(--on-accent); display:inline-grid; place-items:center; min-width:22px; height:22px; font-size:12px; }
+.uw-comment-region { position:absolute; pointer-events:none; box-sizing:border-box; }
+.uw-comment-region.is-selected { outline:2px dashed var(--theme-border, #397664); outline-offset:3px; }
+.uw-document-dialog button.uw-comment-marker { position:absolute; left:0; top:0; min-height:26px; min-width:26px; padding:0 5px; border-radius:13px; background:var(--accent-solid); color:var(--on-accent); border:2px solid var(--theme-border, white); box-shadow:0 1px 5px #173d3750; font-size:12px; pointer-events:auto; cursor:pointer; touch-action:manipulation; }
+@media (max-width:599px), (max-device-width:599px) and (any-pointer:coarse), (max-device-height:599px) and (any-pointer:coarse) {
+  .uw-comment-bar { padding:5px 6px; gap:5px; flex-wrap:wrap; }
+  .uw-comment-bar>span { font-size:11px; }
+  .uw-comment-bar>button { min-height:36px; padding:5px 8px; }
+  .uw-comment-panel { flex:0 1 auto; max-height:46%; border-left:0; border-top:1px solid var(--theme-border, #dbe3d8); padding:8px; }
+  .uw-comment-panel>header { margin-bottom:4px; }
+  .uw-comment-panel textarea { min-height:64px; max-height:100px; }
+  /* The keyboard leaves only a small visual viewport. Keep one compact
+     composer and give the rest to the document, rather than shrinking both. */
+  .uw-document-dialog.is-comment-editing>header { padding:3px 8px; gap:6px; }
+  .uw-document-dialog.is-comment-editing>header small,
+  .uw-document-dialog.is-comment-editing>.uw-document-mode-bar,
+  .uw-document-dialog.is-comment-editing>.uw-document-toolbar,
+  .uw-document-dialog.is-comment-editing>.uw-comment-bar,
+  .uw-document-dialog.is-comment-editing>footer,
+  .uw-document-dialog.is-comment-editing>.uw-document-notice,
+  .uw-document-dialog.is-comment-editing>.uw-document-source-update { display:none; }
+  .uw-document-dialog.is-comment-editing>.uw-document-body { flex:1 1 0; }
+  .uw-document-dialog.is-comment-editing .uw-document-canvas-scroll { flex:1 1 0; }
+  .uw-document-dialog.is-comment-editing .uw-comment-panel { flex:0 0 auto; max-height:none; overflow:visible; padding:5px 8px; box-shadow:0 -3px 12px #203b2910; }
+  .uw-comment-panel.is-composing>header { min-height:36px; margin:0 0 4px; gap:6px; }
+  .uw-comment-panel.is-composing .uw-comment-heading { display:flex; align-items:baseline; gap:6px; overflow:hidden; }
+  .uw-comment-panel.is-composing .uw-comment-heading strong { flex:none; font-size:13px; }
+  .uw-comment-panel.is-composing .uw-comment-heading small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .uw-comment-panel .uw-comment-reading-toggle { display:block; flex:none; font-size:12px; padding:5px 8px; }
+  .uw-comment-panel.is-composing form>small { display:none; }
+  .uw-comment-panel.is-composing label { gap:0; }
+  .uw-comment-panel.is-composing label>span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+  .uw-document-dialog .uw-comment-panel.is-composing textarea { min-height:52px; height:52px; max-height:52px; resize:none; font-size:16px; line-height:20px; }
+  .uw-comment-panel.is-composing .uw-comment-actions { margin-top:5px; }
+  .uw-comment-panel.is-composing .uw-comment-actions button { min-height:36px; font-size:13px; padding:5px 12px; }
+  .uw-comment-panel.is-reading>header { margin-bottom:0; }
+  .uw-comment-panel.is-reading form { display:none; }
+  .uw-document-dialog.is-comment-editing>.uw-document-error { max-height:32px; }
+  .uw-document-dialog.is-comment-editing>.uw-document-close-confirm { position:absolute; bottom:0; left:0; right:0; z-index:2; }
+}

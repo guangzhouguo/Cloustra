@@ -1,0 +1,10 @@
+.multi-agent-workbench{display:flex;flex-direction:column;height:100%;min-width:0;min-height:0;color:var(--ink);background:var(--paper)}
+.multi-agent-workbench-content{flex:1;min-width:0;min-height:0}
+.multi-agent-workbench .mobile-workspace-navigation{position:relative;background:var(--paper)}
+.multi-agent-workbench [hidden]{display:none!important}
+.mobile-agent-destinations{display:grid;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:8px}
+.mobile-agent-destinations button{min-height:44px;padding:10px 12px;text-align:left;font-size:14px;border:0;background:transparent;color:inherit;border-radius:8px}
+.agent-task-center .super-workspace label{display:grid;gap:8px}.agent-task-center .super-create label{margin:0}.agent-task-center .super-create .super-settings label{margin:12px 0 8px}
+@media(max-width:799px),(any-pointer:coarse){.multi-agent-workbench>.mobile-workspace-navigation{padding:8px 12px 0}}
+
+.multi-agent-workbench-views{display:flex;gap:8px;align-items:center;padding:6px 12px}.multi-agent-workbench-views [aria-pressed=true]{color:var(--accent)}

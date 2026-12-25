@@ -1,0 +1,75 @@
+.composer-tools-disclosure, .uw-composer .composer-tools-panel { display:contents; }
+.composer-more, .composer-tool-label, .compact-send-label { display:none; }
+.compact-composer-row { display:contents; }
+.uw-composer-row.compact-composer-row { display:grid; }
+.uw-composer-row .composer-tools-panel>button { width:38px; height:42px; display:flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:none; color:var(--theme-muted, #7b887b); cursor:pointer; }
+.uw-composer-row .composer-tools-panel>button:disabled { opacity:.45; cursor:default; }
+
+@media (max-width:799px), (any-pointer:coarse) {
+  :is(.workspace-shell,.office-session-page) .composer-wrap, :is(.workspace-shell,.office-session-page) .codex-composer-wrap {
+    padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    background:var(--theme-soft, #f5f5f5); border-top:1px solid var(--theme-border, #e4e6e2); max-height:60%; overflow:auto;
+  }
+  /* Butler already reserves the home indicator below its bottom navigation. */
+  :is(.workspace-shell,.office-session-page) .composer-wrap { padding-bottom:6px; }
+  :is(.workspace-shell,.office-session-page) .compact-composer {
+    padding:0; margin:0 auto; width:100%; border:0; border-radius:0; background:transparent; box-shadow:none;
+  }
+  :is(.workspace-shell,.office-session-page) .uw-composer.compact-composer { padding:6px 8px; background:var(--theme-soft, #f5f5f5); border-top:1px solid var(--theme-border, #e4e6e2); }
+  :is(.workspace-shell,.office-session-page) .compact-composer .compact-composer-row {
+    display:grid; align-items:end; gap:6px;
+    /* Optional controls add their own columns without taking the text field's flexible space. */
+    grid-template-columns:var(--composer-voice,) minmax(0,1fr) 44px var(--composer-stop,) var(--composer-send,);
+  }
+  .compact-composer-row:has(.codex-voice-trigger) { --composer-voice:44px; }
+  .compact-composer-row:has(.native-turn-stop) { --composer-stop:44px; }
+  .compact-composer-row.has-content { --composer-send:56px; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-bottom, :is(.workspace-shell,.office-session-page) .compact-composer .composer-tools-disclosure { display:contents; }
+  :is(.workspace-shell,.office-session-page) .compact-composer textarea {
+    order:1; width:100%; min-width:0; min-height:44px; max-height:116px; padding:9px 11px; margin:0;
+    border:1px solid var(--theme-border, #e6e8e4); border-radius:9px; background:var(--theme-surface, #fff); box-sizing:border-box;
+    font-size:16px; line-height:24px; overflow-y:auto; resize:none;
+  }
+  :is(.workspace-shell,.office-session-page) .compact-composer textarea:focus { border-color:var(--theme-border, #a0b9ad); box-shadow:none; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-more {
+    order:2; display:grid; place-items:center; width:44px; height:44px; padding:0;
+    border:0; border-radius:8px; background:transparent; color:var(--theme-text, #333b36); cursor:pointer;
+  }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-more svg { border:1.7px solid currentColor; border-radius:50%; width:28px; height:28px; padding:3px; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .compact-send { display:none; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .has-content .compact-send {
+    order:3; display:grid; place-items:center; width:56px; min-width:56px; height:44px; min-height:44px;
+    padding:0; border:0; border-radius:8px; background:var(--accent-solid, var(--accent)); color:white; font-size:14px;
+  }
+  :is(.workspace-shell,.office-session-page) .compact-composer .compact-send:disabled { opacity:.45; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .compact-send>svg, :is(.workspace-shell,.office-session-page) .compact-composer .codex-send-label { display:none; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .compact-send-label { display:inline; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-tools-panel { display:none; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-tools-panel.is-open {
+    order:4; grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; padding:8px 0 2px; margin:0;
+  }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-tools-panel>button {
+    display:flex; align-items:center; justify-content:center; gap:7px; flex:0 1 auto;
+    width:auto; height:44px; min-width:96px; padding:0 12px; border:1px solid var(--theme-border, #e1e5df);
+    border-radius:9px; background:var(--theme-surface, white); color:var(--theme-accent, #526b60); font-size:13px;
+  }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-tool-label,
+  :is(.workspace-shell,.office-session-page) .compact-composer .codex-paste-label { display:inline; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-model { flex-basis:100%; font-size:11px; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .composer-separator,
+  :is(.workspace-shell,.office-session-page) .composer-foot { display:none; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .codex-composer-footer:not(.has-delivery-issue) { display:none; }
+  :is(.workspace-shell,.office-session-page) .compact-composer:has(.composer-more[aria-expanded="true"]) .codex-composer-footer { display:flex; margin-top:6px; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .codex-draft-images { margin-bottom:6px; }
+  :is(.workspace-shell,.office-session-page) .compact-composer .draft-attachments { margin:0 0 6px; }
+  /* A measured soft keyboard selects the smaller inset. Mouse focus keeps the
+     desktop composer in place. */
+  :root[data-mobile-keyboard="true"] .workspace-shell .composer-wrap,
+  :root[data-mobile-keyboard="true"] .office-session-page .composer-wrap,
+  :root[data-mobile-keyboard="true"] .workspace-shell .codex-composer-wrap,
+  :root[data-mobile-keyboard="true"] .office-session-page .codex-composer-wrap { padding-top:4px; padding-bottom:var(--composer-bottom-space); }
+  :root[data-mobile-keyboard="true"] :is(.workspace-shell,.office-session-page) .compact-composer textarea { max-height:92px; }
+  :root[data-mobile-keyboard="true"] :is(.workspace-shell,.office-session-page) .compact-composer .codex-draft-image { width:48px; height:48px; flex-basis:48px; }
+  :root[data-mobile-keyboard="true"] :is(.workspace-shell,.office-session-page) .compact-composer .codex-draft-images-wrap { margin-bottom:4px; }
+  :root[data-mobile-keyboard="true"] :is(.workspace-shell,.office-session-page) .compact-composer .codex-draft-images { margin-bottom:0; padding-bottom:0; }
+}

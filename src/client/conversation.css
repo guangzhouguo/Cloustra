@@ -1,0 +1,97 @@
+/* Shared by desktop and phone, regardless of where a message was originally sent. */
+@media screen {
+  .synced-conversation > [data-conversation-key]:nth-last-child(n+5) > .measured-history-message {
+    contain-intrinsic-block-size:auto var(--history-height);
+    content-visibility:auto;
+  }
+}
+.session-history.synced-conversation .message { width:100%; }
+.session-history.synced-conversation .message.user { flex-direction:column; align-items:flex-end; }
+.session-history.synced-conversation .message.user .user-avatar { display:none; }
+.session-history.synced-conversation .message.user .message-content {
+  flex:initial;
+  max-width:82%;
+}
+.session-history.synced-conversation .message.user.has-message-bubble .message-content { padding:0; }
+.session-history.synced-conversation .message.user .message-bubble { padding:12px 17px; border-radius:18px 18px 4px 18px; }
+.session-history.synced-conversation .message.assistant { justify-content:flex-start; }
+.session-history.synced-conversation .message.assistant .message-content { min-width:0; }
+.conversation-activity {
+  margin:0 0 12px;
+  color:var(--muted,#788275);
+  font-size:12px;
+}
+.conversation-activity>summary {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 7px;
+  width:fit-content;
+  max-width:100%;
+  min-height:36px;
+  padding:3px 0;
+  list-style:none;
+  cursor:pointer;
+  border-radius:5px;
+}
+.conversation-activity>summary::-webkit-details-marker { display:none; }
+.conversation-activity>summary:hover { color:var(--ink); }
+.conversation-activity>summary:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.conversation-activity[open]>summary>svg:last-of-type { transform:rotate(90deg); }
+.activity-count { opacity:.7; font-size:11px; }
+.activity-running { color:var(--accent); }
+.activity-warning { color:var(--theme-danger, #9a6934); }
+.activity-records {
+  margin:2px 0 8px;
+  padding:0;
+  max-height:360px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  list-style:none;
+}
+.activity-records>li { display:flex; align-items:flex-start; gap:8px; padding:3px 8px 3px 0; }
+.activity-records>li>svg { flex-shrink:0; margin-top:3px; opacity:.8; }
+.activity-records>li>div { min-width:0; }
+.activity-records>li:not(.activity-progress) p { margin:0; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.activity-records .activity-progress { padding:10px 0; color:var(--ink); }
+.activity-progress .message-text { font-size:13px; line-height:1.7; }
+.activity-progress .markdown-body p { white-space:normal; }
+.conversation-progress-live { margin:0 0 12px; color:var(--ink); }
+.conversation-progress-live>.activity-progress { padding:4px 0 8px; }
+.conversation-progress-live .message-text.markdown-body { font-size:14px; line-height:1.85; }
+.activity-detail-note { display:flex; gap:8px; margin:2px 0 6px; color:var(--muted); font-size:11px; }
+.activity-file-name { opacity:.8; text-decoration:underline dotted; text-underline-offset:3px; }
+.activity-record-detail { margin:3px 0; font-size:11px; }
+.activity-record-detail>summary { width:fit-content; cursor:pointer; }
+.activity-record-detail pre { max-height:180px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+.activity-record-warning { color:var(--theme-danger, #9a6934); }
+.synced-message-note { display:flex; align-items:center; gap:5px; margin-top:9px; font-size:11px; color:var(--muted,#788275); }
+.synced-question-replies { margin:0; text-align:start; }
+.synced-question-replies>div+div {
+  border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);
+  margin-top:10px; padding-top:10px;
+}
+.synced-question-replies dd { display:flex; align-items:flex-start; gap:7px; margin:4px 0 0; }
+.synced-question-replies dd>svg {
+  flex:none; margin-top:.22em; border:1.5px solid currentColor; border-radius:50%; padding:1px; stroke-width:2.8;
+}
+.synced-question-replies dd .message-text { min-width:0; font-weight:700; }
+.synced-question-replies+.synced-message-source { color:inherit; }
+.synced-message-source { margin-top:9px; font-size:10px; color:var(--muted,#788275); }
+.synced-message-source>summary { width:fit-content; margin-left:auto; cursor:pointer; }
+.synced-document-source>summary { display:flex; align-items:center; gap:5px; max-width:100%; overflow-wrap:anywhere; font-size:12px; padding:3px 0; }
+.synced-document-source>summary::after { content:'›'; margin-left:3px; }
+.synced-document-source[open]>summary::after { transform:rotate(90deg); }
+.synced-message-source pre { max-height:260px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-family:inherit; font-size:11px; line-height:1.65; text-align:left; }
+/* The header already shows the connection state; keep problems, omit repeated success cards. */
+.workspace-shell .codex-activation-progress.is-verified,
+.workspace-shell .codex-bridge-status.connected { display:none; }
+@media(max-width:799px), (max-width:1024px) and (pointer:coarse) {
+  .session-history.synced-conversation .message.user .message-content { max-width:88%; }
+  .session-history.synced-conversation .message.user .message-bubble { padding:11px 14px; }
+  .conversation-activity>summary { min-height:44px; }
+  .activity-records { max-height:280px; }
+  .synced-message-source>summary { padding:7px 0; }
+}
+
+.native-activity-status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding-block:6px;min-height:22px}

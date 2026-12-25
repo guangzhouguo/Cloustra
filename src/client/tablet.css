@@ -1,0 +1,83 @@
+/* Window width, not orientation or user agent, also covers iPad Split View
+   and Stage Manager. any-pointer keeps touch sizing with a trackpad attached. */
+@media (min-width:768px) and (any-pointer:coarse) {
+  .workspace-shell:not(.simple-workspace) .topbar { height:64px; gap:12px; padding-inline:20px; }
+  .workspace-shell:not(.simple-workspace) .topbar h1 { font-size:18px; }
+  .workspace-shell .page-content,
+  .workspace-shell .messages { padding-inline:clamp(24px,4vw,56px); }
+  .workspace-shell .message-text,
+  .workspace-shell .session-history .message-text { font-size:16px; }
+  .workspace-shell .codex-composer-wrap,
+  .workspace-shell .composer-wrap { padding-inline:20px; }
+  .workspace-shell .compact-composer { max-width:960px; }
+  .workspace-shell .sidebar.open { width:320px; }
+  .workspace-shell .mobile-application-switcher button {
+    flex-direction:column; gap:2px; min-height:44px; font-size:11px; white-space:nowrap;
+  }
+  .workspace-shell .inspector { display:none; }
+  .workspace-shell .inspector.open { display:block; right:0; z-index:45; }
+  .workspace-shell .inspector-toggle,
+  .workspace-shell .inspector-close { display:inline-flex; }
+  .workspace-shell .drawer-backdrop.inspector-backdrop {
+    display:block; position:absolute; inset:0; background:#24301f33; z-index:40;
+  }
+
+  .workspace-shell .magic-space-companion.is-open {
+    inset:16px 16px 16px auto; width:min(880px,calc(100% - 32px));
+  }
+  .workspace-shell .magic-space-panel { border-radius:18px; }
+  .workspace-shell .magic-space-panel>header { padding:12px 16px; }
+  .workspace-shell .magic-space-panel>header .icon-button,
+  .workspace-shell .uw-panel>header .icon-button { min-width:44px; min-height:44px; }
+  .workspace-shell .file-library-intro { font-size:13px; }
+  .workspace-shell .file-library-file-body>strong,
+  .workspace-shell .host-files-list strong { font-size:14px; }
+  .workspace-shell .file-library-file-body>small,
+  .workspace-shell .host-files-list small { font-size:12px; }
+  .workspace-shell .file-library-source { min-height:44px; font-size:12px; }
+
+  .workspace-shell .uw-companion.is-open {
+    position:absolute; inset:16px; z-index:32; pointer-events:none;
+  }
+  .workspace-shell .uw-companion.is-open .uw-panel {
+    inset:auto 0 0 auto; width:min(560px,100%); max-width:100%;
+    height:min(700px,100%); max-height:100%; pointer-events:auto;
+  }
+  .workspace-shell .uw-panel-tabs button { min-height:44px; }
+  .workspace-shell .session-magic-entry { min-height:44px; font-size:13px; }
+
+  /* Dialogs live in a portal outside the shell. Stay inside the visual
+     viewport when Safari pans to an editor input or opens the keyboard. */
+  :root .uw-document-dialog {
+    top:calc(var(--mobile-viewport-top,0px) + 12px); bottom:auto; margin:0 auto;
+    width:min(1200px,calc(100vw - 24px));
+    height:calc(var(--mobile-viewport-height,100dvh) - 24px);
+    max-height:calc(var(--mobile-viewport-height,100dvh) - 24px);
+    border-radius:14px;
+  }
+  :root .uw-document-dialog>header { padding:10px 14px; }
+  :root .uw-document-dialog>header button,
+  :root .uw-document-toolbar button,
+  :root .uw-document-toolbar select { min-height:44px; }
+
+  :root[data-mobile-keyboard="true"] .workspace-shell .magic-space-companion.is-open,
+  :root[data-mobile-keyboard="true"] .workspace-shell .uw-companion.is-open { inset:6px; width:auto; }
+  :root[data-mobile-keyboard="true"] .workspace-shell .uw-companion.is-open .uw-panel {
+    inset:0 0 0 auto; width:min(560px,100%); height:100%;
+  }
+}
+
+/* A permanent session column fits when the window leaves at least 744px for
+   the conversation. Narrower portrait/multitasking windows keep the drawer. */
+@media (min-width:1024px) and (any-pointer:coarse) {
+  .workspace-shell .sidebar,
+  .workspace-shell .sidebar.open {
+    display:flex; position:relative; inset:auto; width:280px; flex:0 0 280px;
+    height:100%; padding:16px 12px max(14px,env(safe-area-inset-bottom));
+    box-shadow:none; z-index:30;
+  }
+  .workspace-shell .main { flex:1; width:auto; }
+  .workspace-shell .mobile-menu,
+  .workspace-shell .drawer-backdrop.sidebar-backdrop { display:none; }
+  .workspace-shell .sidebar .brand { padding-bottom:14px; }
+}

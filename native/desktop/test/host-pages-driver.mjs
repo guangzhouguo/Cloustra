@@ -1,0 +1,20 @@
+// Synthetic, isolated Electron integration driver; no real accounts or profiles.
+import {app} from 'electron';import {readFileSync} from 'node:fs';import {createInterface} from 'node:readline';import assert from 'node:assert/strict';import {createDesktopApp} from '../app.mjs';
+const config=JSON.parse(readFileSync(process.argv[2],'utf8'));app.setPath('userData',config.profile);app.on('window-all-closed',()=>{});
+async function main(){let browser;try{
+ console.log(JSON.stringify({phase:'starting'}));await app.whenReady();console.log(JSON.stringify({phase:'app-ready'}));browser=await createDesktopApp({profile:config.profile,host:{homeURL:config.origin,browserSourceConfig:config.sourceConfig,start:async()=>{},stop:async()=>{}},restore:false,visible:false,exposeControl:false});
+ console.log(JSON.stringify({phase:'browser-ready'}));await browser.websiteSession.protocol.handle('https',async request=>{const url=new URL(request.url);if(url.pathname==='/settings/profile'){const cookies=await browser.websiteSession.cookies.get({url:'https://github.com/'});return cookies.some(c=>c.name==='fixture_login')?new Response('<meta name="user-login" content="fixture-user">',{headers:{'Content-Type':'text/html'}}):new Response('',{status:302,headers:{Location:'https://github.com/login'}});}return new Response('<title>Host daily fixture</title><p>Native original</p>',{headers:{'Content-Type':'text/html'}});});
+
+ const tab=browser.tabs.add('https://fixture.test/page',{context:browser.tabs.defaultContext,deviceId:'local'});browser.tabs.select(tab.id);await new Promise((resolve,reject)=>{if(!tab.view.webContents.isLoading()&&tab.view.webContents.getURL()==='https://fixture.test/page')return resolve();tab.view.webContents.once('did-finish-load',resolve);setTimeout(()=>reject(Error('fixture page load timeout')),8000).unref();});console.log(JSON.stringify({ready:true,pageId:tab.id}));
+ const lines=createInterface({input:process.stdin});for await(const line of lines){const cmd=JSON.parse(line);try{
+  if(cmd.kind==='menu'){await browser.window.webContents.executeJavaScript("window.butlerBrowser.action({type:'pages'})");const result=await browser.window.webContents.executeJavaScript("({text:document.querySelector('#page-list').innerText,title:document.querySelector('#page-heading').innerText,hidden:document.querySelector('#page-panel').hidden})");assert.equal(result.hidden,false);assert.match(result.text,/Host daily fixture/);assert.match(result.text,/主机窗口/);assert.equal(tab.view.getVisible(),false);console.log(JSON.stringify({id:cmd.id,menu:true}));}
+  else if(cmd.kind==='login-menu'){await browser.window.webContents.executeJavaScript("window.butlerBrowser.action({type:'page-refresh'})");await browser.window.webContents.executeJavaScript("document.querySelector('#login-list button').onclick()");assert.equal(browser.tabs.current().id,cmd.pageId);assert.equal(await browser.window.webContents.executeJavaScript("document.querySelector('#login-bar').hidden"),false);assert.equal(browser.tabs.current().view.getBounds().y,148);console.log(JSON.stringify({id:cmd.id,claimed:true}));}
+  else if(cmd.kind==='complete'){await browser.window.webContents.executeJavaScript("window.butlerBrowser.action({type:'login-complete'})");const text=await browser.window.webContents.executeJavaScript("document.querySelector('#login-status').innerText");assert.match(text,/主机已确认/);console.log(JSON.stringify({id:cmd.id,completed:true}));}
+  else if(cmd.kind==='login-read'){await assert.rejects(browser.tabs.read(cmd.pageId),/禁止读取/);await browser.websiteSession.cookies.set({url:'https://github.com',name:'fixture_login',value:'synthetic',secure:true,httpOnly:true});console.log(JSON.stringify({id:cmd.id,blocked:true}));}
+  else if(cmd.kind==='close'){browser.tabs.close(cmd.pageId);console.log(JSON.stringify({id:cmd.id,closed:true}));}
+  else if(cmd.kind==='stop')break;
+ }catch(error){console.log(JSON.stringify({id:cmd.id,error:error.message}));}}
+}catch(error){console.error(error.stack);process.exitCode=1;}finally{await browser?.close();app.exit(process.exitCode??0);}
+
+}
+void main().catch(error=>{console.error(error.stack);app.exit(1);});

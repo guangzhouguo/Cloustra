@@ -1,0 +1,18 @@
+{
+  "version": "0.7.0-butler.4",
+  "source": "https://github.com/storytold/photocraft/tree/79261615956ab21334e49ca1d384390272e647da",
+  "upstreamVersion": "0.7.0",
+  "modifications": "Bounded region view, explicit layout, deterministic tool buttons, native left-tool flyouts and brush panel, visible-viewport popup bounds, optional brush outline",
+  "initializerSha256": "2eU4AQ7+5oB5DOVlU39/0Zs/XGIVho6pzC5syyLfrAU=",
+  "files": {
+    "ATTRIBUTION.md": "38a612e93584cb2ff662fde0c5e85ecbe2453a6e2ddd39eda4684e287da9b289",
+    "HOSTING.md": "b2d87092cae0a7ff29539d55ba1c737802fca8c2464c3721864246c5b2918fa7",
+    "LICENSE-APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "LICENSE-MIT": "1a8f66d8a86b146f5336fa0d4b1186576c8aa98e60823080c85c7811cfd810af",
+    "LICENSE-brand.txt": "f0a582a0645a2ec9c979ac2619e9503315483a33f1bb39b56fe5b55632b0ca79",
+    "NOTICE": "495296775b241b3b57ff9df454ab8c6254caa2d9f9e0b690ebfc4a3883b60d33",
+    "index.html": "deb0cb17588629360966d28b34e803c22454065d5773741340e1f163a659ce13",
+    "photocraft-web-cf025e9c4f74e74a.js": "8c7d48a1025c45c97f8f1187f45c8b7cba90a10286d3e61a794aeabc9e006fc2",
+    "photocraft-web-cf025e9c4f74e74a_bg.wasm": "f06c4fcb73163f682f1adcf2c26df9d008a0781cdd00b9e8403a11730e0948dc"
+  }
+}

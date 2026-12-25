@@ -1,0 +1,37 @@
+.th-hotels {
+  container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;
+  margin:12px 0;min-width:0;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere;
+}
+.th-header,.th-actions,.th-labels {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.th-header {justify-content:space-between}
+.th-hotels .th-header select {width:auto;max-width:100%;min-width:0;font:inherit;font-size:.82rem;color:var(--ink);border:1px solid var(--line);background:var(--theme-surface);border-radius:8px;padding:5px 7px}
+.th-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:8px}
+.th-offer {display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:6px 14px;
+  min-width:0;padding:12px 14px;border-radius:12px;background:var(--theme-surface);border:1px solid var(--line)}
+.th-selected {background:var(--tp-soft);border-color:color-mix(in srgb,var(--tp-green) 50%,var(--line))}
+.th-labels {font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.th-labels b,.th-price b,.th-actions a {color:var(--tp-green)}
+.th-price {text-align:right;font-variant-numeric:tabular-nums;align-self:start}
+.th-price b {display:block;font-size:1.05rem}
+.th-price span {font-size:.82rem}
+.th-hotels small {display:block;font-size:.8rem;line-height:1.5;color:var(--muted)}
+.th-actions,.th-detail {grid-column:1/-1}
+.th-detail summary {cursor:pointer;font-size:.81rem;color:var(--muted)}
+.th-actions {justify-content:space-between;margin-top:auto}
+.th-actions a,.th-actions button {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;cursor:pointer;font:inherit;font-weight:600;font-size:.83rem;text-decoration:none}
+.th-actions a:hover {text-decoration:underline}
+.th-actions button {border-radius:8px;padding:4px 12px;background:var(--tp-soft);border:1px solid var(--line);color:var(--tp-green)}
+.th-actions button:hover:enabled {border-color:var(--tp-green)}
+.th-actions button:disabled {cursor:default;opacity:.55}
+.th-hotels .th-reference {color:var(--tp-warn)}
+.th-hotels .th-expand {justify-self:center}
+@container(max-width:670px) {
+  .th-options {grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:400px) {
+  .th-hotels .th-offer {grid-template-columns:minmax(0,1fr);padding:10px 12px}
+  .th-price {display:flex;flex-wrap:wrap;align-items:baseline;text-align:left;gap:2px 7px}
+}
+@media(pointer:coarse) {
+  .th-actions :is(button,a),.th-header select,.th-hotels .th-expand {min-height:42px}
+}

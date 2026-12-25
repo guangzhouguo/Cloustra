@@ -1,0 +1,11 @@
+<resources>
+    <attr name="workspaceSolid" format="color" />
+    <attr name="workspaceSelection" format="color" />
+    <style name="WorkspacePhone" parent="CloustraWorkspace">
+        <item name="android:buttonStyle">@style/WorkspacePhoneButton</item>
+        <item name="android:colorControlActivated">?android:attr/colorAccent</item>
+    </style>
+    <style name="WorkspacePhoneButton" parent="CloustraButton">
+        <item name="android:textColor">@color/phone_button_text</item>
+    </style>
+</resources>

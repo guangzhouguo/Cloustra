@@ -1,0 +1,150 @@
+/* The native browser and the workbench both mark the visible page with aria-current. */
+:is(.shell-web-strip, .work-web-strip) .work-web-tab {
+  position: relative;
+  background: transparent;
+  color: var(--muted, #606e7c);
+}
+:is(.shell-web-strip, .work-web-strip) .work-web-tab > button {
+  color: inherit;
+}
+:is(.shell-web-strip, .work-web-strip) .work-web-tab > button:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+:is(.shell-web-strip, .work-web-strip) .work-web-tab:has(> [aria-current="page"]) {
+  background: var(--accent-soft, #e6f2ef);
+  color: var(--accent, #276b63);
+}
+.work-web-tab:has(> [aria-current="page"])::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 1px;
+  border-bottom: 2px solid currentColor;
+  pointer-events: none;
+}
+
+
+@media (prefers-color-scheme: dark) {
+  .shell-web-strip {
+    --muted: #adbac6;
+    --accent: #92cfc2;
+    --accent-soft: #293f3b;
+  }
+}
+
+/* Plain actions share hit areas and interaction feedback in both toolbar renderers. */
+:root :is(
+  .simple-workspace header.work-header .work-device,
+  .unified-desktop > header .work-device,
+  header.work-header .simple-tabs > button,
+  header.work-header .work-new-web-tab,
+  header.work-header .work-browser-return,
+  .unified-desktop > header :where(#return-workspace),
+  .shell-web-strip > button
+) {
+  --control-ink: var(--ink, var(--shell-ink, #252d37));
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--control-ink);
+  box-shadow: none;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+
+  &:is(.work-new-web-tab, #new) {
+    flex: none;
+    width: 30px;
+    padding: 0;
+  }
+  &:is(.work-new-web-tab, #new) > svg {
+    width: 16px;
+    height: 16px;
+  }
+  &[aria-current="page"] {
+    color: var(--accent, #205dcd);
+    font-weight: 600;
+  }
+  &:hover:not(:disabled) {
+    background: var(--sidebar, #f0f2f5);
+  }
+  &:active:not(:disabled) {
+    background: var(--raised, #e8ecf2);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent, #276b63);
+    outline-offset: 2px;
+  }
+}
+
+/* Context actions keep their own icon, unread count and accessible target size. */
+.simple-workspace header.work-header :is(
+  .work-header-actions > .button,
+  .topbar-controls > .session-interactions-entry,
+  .topbar-controls > .icon-button
+),
+.simple-workspace header.work-header > .button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  &:hover:not(:disabled) { background: var(--sidebar, #f0f2f5); }
+  &:active:not(:disabled) { background: var(--raised, #e8ecf2); }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+/* Only the foreground inline view gets --desktop-caption-row from the shell.
+   The workbench also bundles this sheet, so older shells can host the new bar.
+   Electron exposes titlebar-area-* in the view's current zoom coordinates. */
+@container style(--desktop-caption-row) {
+  :root .simple-workspace:is([data-navigation=classic], [data-navigation=navigator]):not([data-embedded]) {
+    --bar-height: var(--desktop-caption-row);
+  }
+  :root .simple-workspace .application-rail > .workspace-toolbar {
+    --caption-controls: var(--linux-caption-width, max(0px, 100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%)));
+    box-sizing: border-box;
+    padding-left: calc(8px + env(titlebar-area-x, 0px));
+    padding-right: calc(var(--caption-controls) + 32px);
+    gap: clamp(4px, 2vw - 14px, 10px);
+    user-select: none;
+    app-region: drag;
+    container: workspace-caption / inline-size;
+  }
+  .workspace-toolbar :is(button, a, input, select, label, summary, [role="button"], [role="tab"], .work-web-list, .document-tab-strip) {
+    app-region: no-drag;
+  }
+  /* Web and document tabs can share a row. Keep the add-tab target outside
+     the scrollable list, even with a return action and a long device name. */
+  :root .workspace-toolbar .workspace-device span { max-width: min(20cqi, 14rem); }
+  .workspace-toolbar .workspace-browser-slot { min-width: 48px; }
+  .workspace-toolbar .workspace-browser-slot:has(.work-return, .work-browser-return) { min-width: 134px; }
+  .workspace-toolbar .workspace-browser-slot :is(.work-return, .work-browser-return) {
+    max-width: calc(100% - 52px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* A narrow desktop window can switch to the multi-line reading header. */
+  :root .phone-workspace-bar:has(.phone-command-row) {
+    height: auto;
+    min-height: var(--desktop-caption-row);
+  }
+}
+@container workspace-caption (width < 850px) {
+  .workspace-toolbar :is(.workspace-more, .workspace-link[title="找功能"]) span { display: none; }
+}
+@container workspace-caption (width < 700px) {
+  .workspace-toolbar > .workspace-link span { display: none; }
+}
+
+/* Keep reconnect and update notices clear of the active toolbar. */
+:root:has(.work-header, .workspace-toolbar, .phone-workspace-bar) .service-window-status {
+  top: calc(var(--desktop-caption-row, 48px) + 8px + env(safe-area-inset-top, 0px));
+}

@@ -1,0 +1,61 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": [
+    "src",
+    "tests",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "scripts/verify-integration-recovery.ts",
+    "scripts/orchestration-p1.ts",
+    "scripts/orchestration-mcp.ts",
+    "scripts/orchestration-ui-preview.ts",
+    "scripts/orchestration-p3-live.ts",
+    "scripts/orchestration-p4-live.ts",
+    "scripts/orchestration-p4-faults.ts",
+    "scripts/orchestration-p5-live.ts",
+    "scripts/orchestration-p6-live.ts",
+    "scripts/orchestration-p6-fault-live.ts",
+    "scripts/orchestration-p7-live.ts",
+    "scripts/orchestration-p7-fault-live.ts",
+    "scripts/orchestration-p8-live.ts",
+    "scripts/orchestration-p8-fault-live.ts",
+    "scripts/orchestration-p9-live.ts",
+    "scripts/orchestration-p9-fault-live.ts",
+    "scripts/orchestration-p10-live.ts",
+    "scripts/orchestration-p11-live.ts",
+    "scripts/orchestration-p12-live.ts",
+    "scripts/orchestration-p13-live.ts",
+    "scripts/orchestration-code.ts",
+    "scripts/orchestration-p13-sandbox-probe.ts",
+    "scripts/orchestration-p13-nested-fixture.ts",
+    "scripts/orchestration-p13-direct-fixture.ts",
+    "scripts/orchestration-gateway.ts",
+    "scripts/orchestration-p14-live.ts",
+    "scripts/orchestration-p15-live.ts",
+    "scripts/orchestration-catalog.ts",
+    "scripts/orchestration-p20-fixture.ts",
+    "scripts/orchestration-p20-live.ts",
+    "scripts/orchestration-p20-browser.ts",
+    "scripts/orchestration-p23-fault-live.ts"
+  ]
+}

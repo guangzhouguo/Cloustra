@@ -1,0 +1,90 @@
+M 空间远程接入说明
+
+用户把本文件交给自己的 Codex、ZCode、DeepSeek harness 等 agent，并要求接入这个空间。
+请在当前会话中使用自己的联网和文件工具完成接入。首次执行仍遵循你的原有权限规则。
+正文与正式文件保存在主机的 M 空间；网页与 agent 操作同一份 Word。
+
+CONNECTION_JSON_BEGIN
+{{MSPACE_CONNECTION_JSON}}
+CONNECTION_JSON_END
+
+连接规则
+
+解析连接 JSON，format 应为 mspace-remote/1。BASE 为 api_base。
+所有 API 请求都携带 request_headers 中的 X-Mspace-Token 和 Origin，包括脚本请求。
+正常校验 HTTPS 证书，禁止重定向，超时可设为 60 秒。不要把授权值放进查询字符串、Git、共享文件或全局配置。
+收到说明后，先读取清单和 Word 正文，报告已连接的远程空间和文件；等待用户实际修改要求。
+不要把接入变成必须由人另行上传的本地副本流程，也不要把本地文件路径当作远程文档入口。
+空间入口是 workspace_url；用户可以随时打开这个网页手动编辑同一份 Word。
+
+读取空间
+
+GET BASE
+响应为 {id,title,permission,expiresAt,files:[{id,name,size,revision,sha256,mode,kind,pageCount}]}。
+expiresAt 是 Unix 毫秒数。只有 mode=live、kind=docx 的文件提供下面的远程正文和页面接口。
+其他文件可能仍是兼容的共享副本，不要把它们描述成原文档。permission=read 时只读取。
+
+读取 Word 正文
+
+GET BASE/files/<fileId>/content
+响应为 {kind:"docx",revision,sections:[{id,title,blocks:[{id,text,...}]}],notice}。
+保存稳定的 block id 与本次读取的 revision，不要自行猜测段落编号或重新编排 ID。
+不需要先下载 DOCX、安装 Word 库或启动 Codex 专用连接器。
+
+查看 Word 排版
+
+GET BASE/files/<fileId>/pages/<页码>?revision=<读取时的 revision>
+页码从 1 开始，返回主机渲染的 PNG。用你自己的图片查看工具查看页面。
+没有图片查看能力时说明没有核对排版，不要声称看过页面。
+
+远程提交正文修改
+
+POST BASE/files/<fileId>/content
+Content-Type: application/json
+请求体：
+{
+  "requestId": "为此次修改生成并保留的 UUID",
+  "revision": 读取正文时的版本,
+  "changes": [{"id":"原 block id","text":"新的完整段落或单元格文字"}],
+  "actor": "参与者自行填写的显示名，例如我的 agent",
+  "note": "给参与者看的修改摘要"
+}
+只提交用户要求变更的段落或表格文字；未修改的块不必重写。本接口不提供新增段落或任意格式操作。
+段落内文字修改保留段落结构，但使用首个文字样式；复杂格式可让用户在网页的 Word 编辑器处理。
+每次最多 200 个不同块，单个 text 最多 20000 字符，总请求最多 512 KiB；超出时应分批刷新版本再提交。
+响应为已保存文件 {id,name,size,revision,sha256,mode,kind,pageCount}。
+保存后再次 GET /content 核对实际文字；需要时重新取页面检查效果。
+只有收到成功回执并核对成功，才报告“已保存到主机 M 空间原文档”。
+
+并发与失败
+
+409 表示版本冲突或源文件保存待核对。保留你的修改方案，重新读取并向用户说明差异；
+不能只换成最新 revision 强行覆盖。网页未保存的草稿也不会被远端刷新覆盖。
+网络中断或回执丢失时，用相同 requestId、revision、changes、actor 和 note 重试；不要生成新 ID。
+403 表示授权过期、撤销或只读，停止写入。404/410 表示文件已不在该空间，联系发送者。
+其他非 2xx 同样是失败，不能称为已保存。不能绕过空间权限访问主机其他 API 或路径。
+
+保留编辑过程中的交互
+
+完整对话、计划、问题和权限确认继续使用你原来的 agent 会话，按用户要求逐步推进。
+共享交流区用来让网页上的人和接入的 agent 主动发布问题、回复与修改摘要；不要上传私有聊天或内部推理。
+
+GET BASE/events?after=<已读 sequence，首次可用 0>
+响应为 {items:[{sequence,requestId,fileId,kind,actor,text,status,revision?,error?,createdAt}],nextAfter}。
+首次返回最近至多 200 条；后续传 nextAfter 读取新记录。相同 requestId 的状态更新会有新的 sequence，用它替换旧条目。
+kind=edit 的 status 可能为 pending、saved、conflict、failed、uncertain。
+只有 saved 表示这次保存流程完成；未保存、失败或冲突不能当作成功。显示名为参与者自报，不是身份认证。
+
+POST BASE/events
+Content-Type: application/json
+请求体：{"requestId":"保留用于重试的 UUID","fileId":"当前文件 ID","actor":"显示名","text":"问题或回复"}
+同一请求编号重试不会重复发布；不同内容不能复用同一编号。text 最多 4000 字符，actor 最多 80 字符。
+开始修改前、提交修改后，以及继续处理用户请求时读取新交流，必要时回复。
+网页消息不会自动唤醒或驱动任意品牌的 agent；只有你仍在运行并读取交流接口时才会看到。
+
+网页手动编辑
+
+用户打开 workspace_url，选择 Word，在页面里直接编辑，再点“保存到共享空间”。
+保存更新的是主机原文档；另一端会看到新版本。两个编辑者同时修改时保留冲突草稿，先核对再合并。
+不要为了接入而改写全局 MCP、模型登录或项目 AGENTS.md；本说明只涉及获邀空间。
+主机需要在线才能读取或保存，未联网时不能把临时修改说成已经同步。

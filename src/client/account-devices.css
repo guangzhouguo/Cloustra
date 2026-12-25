@@ -1,0 +1,135 @@
+.account-avatar {display:flex;flex-direction:column;align-items:center;border:0;background:transparent;color:inherit;gap:3px;cursor:pointer;max-width:100%}
+.account-avatar img {width:36px;height:36px}
+.account-avatar span {font-size:11px;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+.account-access-state {max-width:600px;margin:15vh auto;padding:20px;box-sizing:border-box}
+.account-access-state button {margin:8px;padding:8px 14px}
+
+.account-device-dialog {
+  box-sizing:border-box;width:min(500px,calc(100% - 32px));max-width:100%;max-height:90vh;max-height:90dvh;
+  margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--ds-line);
+  border-radius:22px;background:var(--ds-paper);color:var(--ds-ink);box-shadow:0 20px 72px rgba(9,38,27,.23);
+  font-size:14px;text-align:start;
+}
+.account-device-dialog::backdrop {background:rgba(12,35,28,.48)}
+.account-sheet-heading {
+  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:20px 22px 15px;background:var(--ds-paper);border:0;
+}
+.account-sheet-heading>div {min-width:0}
+.account-sheet-heading h2 {margin:0;font-size:23px;font-weight:700;line-height:1.3;letter-spacing:-.035em;color:var(--ds-ink)}
+.account-sheet-heading small {display:block;margin-top:4px;overflow-wrap:anywhere;color:var(--ds-muted);font-size:12px;line-height:1.4}
+.account-sheet-body {padding:0 22px 14px}
+.account-current {padding:12px 14px 10px}
+.account-current-caption {display:flex;align-items:center;justify-content:space-between;color:var(--ds-board-sub);font-size:12px;font-weight:550}
+.account-current-caption .ds-presence {color:var(--ds-board-ink)}
+.account-device-row {display:flex;align-items:center;min-width:0}
+.account-device {
+  display:flex;align-items:center;flex:1;min-width:0;min-height:63px;margin-right:4px;
+  color:inherit;text-decoration:none;border-radius:8px;
+}
+/* Android WebView 78 supports grid gaps but ignores flex gaps. */
+.account-device-tile {flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:12px;border-radius:11px;color:var(--ds-soft-ink);background:var(--ds-soft)}
+.account-device-tile[data-kind="phone"] {background:var(--ds-phone-bg);color:var(--ds-phone-ink)}
+.account-current .account-device-tile {width:44px;height:44px;background:var(--positive-soft);color:var(--positive)}
+.account-device-tile img {width:30px;height:30px;object-fit:contain}
+.account-device-copy {display:grid;min-width:0;gap:3px;line-height:1.35}
+.account-device-copy strong {color:inherit;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.account-device-copy small {display:flex;align-items:center;flex-wrap:wrap;color:var(--ds-muted);font-size:12px}
+.account-device-copy small>span:not(:last-child) {margin-right:8px}
+.account-current strong {color:var(--ds-board-ink);font-size:20px}
+.account-current .account-device-copy small {color:var(--ds-board-sub)}
+.account-device-dialog .account-rename {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border:0;
+  background:transparent;border-radius:10px;color:var(--ds-muted);cursor:pointer;
+}
+.account-device-dialog .account-rename:hover:not(:disabled) {background:var(--ds-soft);color:var(--ds-accent)}
+.account-device-dialog .account-rename,.account-device-dialog .ds-close {position:relative}
+.account-device-dialog .account-rename>svg,.account-device-dialog .ds-close>svg {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;
+}
+.account-current .account-rename {color:var(--ds-board-ink);background:rgba(243,255,243,.10)}
+.account-directory {margin:17px 0 0}
+.account-directory h3 {display:flex;align-items:baseline;margin:0 0 4px;color:var(--ds-ink);font-size:14px;font-weight:650}
+.account-directory h3 span {margin-left:7px;color:var(--ds-muted);font:500 12px/1.3 system-ui;font-variant-numeric:tabular-nums}
+.account-device-item+.account-device-item {border-top:1px solid var(--ds-line)}
+.account-device[draggable="false"] {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.account-device-dialog .account-device-remove {
+  flex:none;min-height:44px;min-width:44px;padding:0 6px;border:0;border-radius:9px;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:550;color:var(--danger);background:transparent;
+}
+.account-device-dialog .account-device-remove:hover {background:var(--danger-soft,rgba(188,55,50,.1))}
+.account-remove-dialog {
+  width:min(396px,calc(100% - 32px));margin:auto;padding:22px;border:1px solid var(--ds-line);border-radius:16px;
+  background:var(--ds-paper);color:var(--ds-ink);font-size:14px;line-height:1.55;overflow-wrap:anywhere;
+}
+.account-remove-dialog::backdrop {background:rgba(12,35,28,.48)}
+.account-remove-dialog h3 {font-size:18px;margin:0}
+.account-remove-dialog p {margin:10px 0 0}
+.account-remove-dialog .account-save-actions {justify-content:flex-end;margin-top:18px}
+.account-remove-dialog .ds-primary {background:var(--danger);color:var(--white)}
+.account-device-dialog .ds-presence {gap:0}
+.account-device-dialog .ds-presence::before {margin-right:6px}
+.account-device-item .ds-presence::before {width:5px;height:5px;margin-right:4px}
+.account-options {margin:12px 0 0;padding:0 12px;border:1px solid var(--ds-line);border-radius:13px;background:var(--ds-bg)}
+.account-option {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:47px;padding:5px 0;color:var(--ds-ink);font-size:13px;text-decoration:none}
+.account-option>span {display:flex;align-items:center}
+.account-option>span>svg,.account-option .ds-glyph {margin-right:8px;color:var(--ds-muted)}
+.account-option .ds-glyph {transform:scale(.8);width:17px}
+.account-option+.account-option {border-top:1px solid var(--ds-line)}
+.account-sheet-footer {display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:5px}
+.account-sheet-footer a,.account-help-link,.account-device-dialog .account-text-action {display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--ds-accent);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.account-help-link {margin-top:5px}
+.account-empty {margin:12px 0;color:var(--ds-muted);line-height:1.6}
+.account-name-form {display:grid;gap:14px;padding-top:5px}
+.account-name-form label {display:grid;gap:7px;color:var(--ds-muted);font-size:13px;font-weight:600}
+.account-name-form .ds-field {min-height:44px;font-size:16px}
+.account-save-actions {display:flex}
+.account-save-actions button {min-height:42px}
+.account-save-actions button+button {margin-left:9px}
+.account-name-form .account-text-action {justify-self:start}
+.account-feedback {margin:6px 0;color:var(--ds-accent);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.account-feedback[role="alert"] {color:var(--ds-warn)}
+@media(max-width:600px) {
+  .account-device-dialog {inset:auto 0 0;width:100%;max-height:94vh;max-height:94dvh;margin:0 auto;border-bottom:0;border-radius:22px 22px 0 0}
+  .account-sheet-heading {padding:17px 18px 13px}
+  .account-sheet-heading h2 {font-size:21px}
+  .account-sheet-heading .ds-close {width:44px;height:44px}
+  .account-sheet-body {padding:0 18px calc(6px + env(safe-area-inset-bottom,0px))}
+}
+
+.device-space.account-device-dialog {
+  --ds-paper:var(--white); --ds-bg:var(--paper); --ds-ink:var(--ink); --ds-muted:var(--muted);
+  --ds-line:var(--line); --ds-accent:var(--accent); background:var(--paper); color:var(--ink);
+}
+.account-device-dialog .account-sheet-heading { background:var(--paper); }
+@media(max-width:599px),(any-pointer:coarse) and (max-device-height:599px),(any-pointer:coarse) and (max-device-width:599px) {
+  .device-space.account-device-dialog { margin:auto auto 0; width:min(100%,560px); border-radius:28px 28px 0 0; max-height:calc(var(--mobile-viewport-height,100dvh) - 12px); padding-bottom:env(safe-area-inset-bottom); }
+  .account-device-dialog .account-sheet-heading { padding-top:20px; }
+  .account-device-dialog .account-sheet-heading::before { content:''; position:absolute; top:8px; left:50%; transform:translateX(-50%); width:36px; height:4px; border-radius:8px; background:var(--muted); opacity:.5; }
+}
+
+.account-profile-sheet { --ds-ink:var(--ink); --ds-muted:var(--muted); --ds-line:var(--line); --ds-paper:var(--paper); --ds-bg:var(--white); --ds-soft:var(--sidebar); --ds-soft-ink:var(--muted); --ds-phone-bg:var(--sidebar); --ds-phone-ink:var(--muted); }
+.account-profile-sheet .account-sheet-heading { padding-bottom:16px; }
+.account-profile-sheet .account-sheet-heading h2 { font-size:27px; }
+.account-profile-sheet .account-host-label,.account-profile-sheet .account-directory h3 { font-size:14px; font-weight:600; color:var(--muted); margin:0 0 7px; }
+.account-profile-sheet .account-current { background:var(--accent-soft); border:1px solid var(--line); border-radius:13px; padding:1px 11px; box-shadow:none; }
+.account-profile-sheet .account-current::before,.account-profile-sheet .account-current::after { display:none; }
+.account-profile-sheet .account-current strong,.account-profile-sheet .account-device { color:var(--ink); }
+.account-profile-sheet .account-current small { color:var(--muted); }
+.account-profile-sheet .account-current .account-device-tile { background:var(--white); color:var(--accent); }
+.account-profile-sheet .account-current strong,.account-profile-sheet .account-device-copy strong { font-size:16px; }
+.account-profile-sheet .account-directory { margin-top:15px; }
+.account-profile-sheet .account-device-list { padding:0 10px; border:1px solid var(--line); border-radius:13px; background:var(--white); }
+.account-profile-sheet .account-device-copy { flex:1; }
+.account-profile-sheet .ds-presence { margin-left:5px; padding:3px 6px; border-radius:9px; white-space:nowrap; font-size:12px; color:var(--muted); background:var(--sidebar); }
+.account-profile-sheet .ds-presence[data-state=online] { color:var(--positive); background:var(--positive-soft); }
+.account-profile-sheet .ds-presence[data-state=waiting] { color:var(--attention); background:var(--attention-soft); }
+.account-profile-sheet .account-rename:disabled { display:none; }
+.account-profile-sheet .account-text-action,.account-profile-sheet .account-sheet-footer a,.account-profile-sheet .account-option .ds-action { color:var(--accent); }
+
+.account-addresses {margin-top:12px;padding:0 12px;border:1px solid var(--ds-line);border-radius:13px;font-size:13px}
+.account-addresses summary {cursor:pointer;line-height:46px}
+.account-addresses>div {padding:10px 0;border-top:1px solid var(--ds-line);overflow-wrap:anywhere}
+.account-addresses>div>div {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.account-addresses a {color:var(--ds-accent);user-select:all;-webkit-user-select:all}
+.account-addresses .ds-action {min-height:44px}

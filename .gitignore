@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.local/
+.env
+.env.*
+!.env.example
+.DS_Store
+.superpowers/
+artifacts/
+*.log
+# Local exports, diagnostic captures, credentials and generated workspaces
+output/
+tmp/
+coverage/
+.preview-baseline.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db-wal
+*.db-shm
+
+# Generated application bundles and Python caches
+*.app
+__pycache__/
+*.py[cod]

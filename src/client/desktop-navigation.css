@@ -1,0 +1,292 @@
+/* The original rail stays a single flex column. Its tools share the same
+   mounted components across themes, including an open appearance dialog. */
+[data-navigation=guo] .application-rail :is(.workspace-devices,.workspace-destinations,.workspace-tools) {
+  display:contents;
+}
+
+@media (min-width:600px) and (not (any-pointer:coarse)), (any-pointer:coarse) and (min-device-width:600px) and (min-device-height:600px) {
+  .workspace-shell:is([data-navigation=classic],[data-navigation=navigator]) {
+    --bar-height:48px;
+    grid-template-rows:var(--bar-height) minmax(0,1fr);
+    grid-template-columns:minmax(0,1fr);
+  }
+  .workspace-shell[data-navigation=navigator] {
+    --sidebar-width:clamp(9.5rem,14vw,13.5rem);
+    grid-template-columns:var(--sidebar-width) minmax(0,1fr);
+  }
+  .workspace-shell[data-navigation=navigator][data-collapsed] { --sidebar-width:3.6rem; }
+  .workspace-shell[data-navigation=navigator][data-embedded] { --bar-height:0px; }
+  .workspace-shell[data-navigation=navigator]>.workspace-body { grid-area:2/2; }
+  :root .workspace-shell:is([data-navigation=classic],[data-navigation=navigator])>.application-rail {
+    position:relative;
+    display:grid;
+    grid-column:1/-1;
+    grid-row:1;
+    width:auto;
+    padding:0;
+    gap:0;
+    overflow:visible;
+    align-items:stretch;
+    background:none;
+    border:none;
+    color:var(--ink);
+  }
+  /* Keep the work area interactive underneath the L-shaped navigation. */
+  :root .workspace-shell[data-navigation=navigator]>.application-rail {
+    grid-row:1/-1;
+    grid-template-rows:var(--bar-height) minmax(0,1fr);
+    grid-template-columns:var(--sidebar-width) minmax(0,1fr);
+    pointer-events:none;
+  }
+  [data-navigation=navigator] .application-rail > * { pointer-events:auto; }
+  .application-rail .workspace-toolbar {
+    grid-area:1/1/2/-1;
+    display:flex;
+    min-width:0; /* Long web tabs scroll inside the tab strip, not the whole toolbar. */
+    align-items:center;
+    gap:10px;
+    padding:0 12px;
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+  }
+  .application-rail :is(.workspace-toolbar,.workspace-tools) .workspace-device,
+  .application-rail .workspace-toolbar :is(.workspace-link,.workspace-more) {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    height:36px;
+    padding:0 8px;
+    border:0;
+    border-radius:var(--control-radius);
+    background:transparent;
+    color:var(--ink);
+    font:500 12px/1.3 var(--ui-font);
+    white-space:nowrap;
+  }
+  .application-rail .workspace-toolbar .workspace-link[aria-current=page] { color:var(--accent); font-weight:600; }
+  .application-rail .workspace-toolbar .workspace-link svg { width:15px; height:15px; }
+  .application-rail .workspace-toolbar button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .workspace-toolbar .workspace-avatar {
+    display:grid; place-items:center; padding:2px; border:none;
+    box-sizing:border-box; flex:none; width:34px; height:34px;
+    background:transparent; border-radius:var(--control-radius);
+  }
+  .workspace-toolbar #workbench-document-tabs { flex:1 1 300px; min-width:0; }
+  .workspace-toolbar .document-tab-strip.is-docked {
+    position:static; width:100%; background:none; border:0; scroll-padding-inline-start:96px;
+  }
+  .workspace-toolbar .document-tab-strip.is-docked > button {
+    position:sticky; left:0; z-index:1; background:var(--white); color:var(--accent);
+  }
+  .application-rail .workspace-device { anchor-name:--workspace-device; min-width:0; }
+  .application-rail .workspace-device span { overflow:hidden; text-overflow:ellipsis; max-width:28vw; }
+  .application-rail .workspace-device svg { flex:none; }
+  .application-rail .workspace-device svg:last-child { transform:rotate(90deg); }
+  .application-rail .workspace-more { anchor-name:--workspace-more; }
+  .application-rail .workspace-toolbar .workspace-more {
+    position:relative;
+    margin-inline-start:6px;
+    min-width:36px;
+    flex:none;
+    justify-content:center;
+  }
+  .workspace-toolbar .workspace-browser-slot :is(.work-return,.work-browser-return) {
+    flex:none;
+    white-space:nowrap;
+  }
+  @media (max-width:899px) {
+    .workspace-toolbar :is(.workspace-more,.workspace-link[data-icon="search"]) span { display:none; }
+  }
+  .application-rail .workspace-toolbar .workspace-more::before {
+    content:""; position:absolute; left:-6px; height:100%; border-left:1px solid var(--line);
+  }
+  .application-rail .workspace-toolbar button:is(:hover,[aria-expanded=true]) { background:var(--accent-soft); }
+
+  [data-navigation=classic] .workspace-destinations:not([hidden]),
+  [data-navigation=navigator] .workspace-tools:not([hidden]),
+  [data-navigation]:not([data-navigation=guo]) .workspace-devices:not([hidden]) {
+    --panel-width:230px;
+    position:absolute;
+    z-index:1;
+    top:calc(var(--bar-height) + 4px);
+    /* Web tabs push More to the right edge. Inline document tabs can leave it in the middle. */
+    left:calc(100% - var(--panel-width) - 12px);
+    @supports (left:anchor(left)) {
+      left:clamp(12px,anchor(--workspace-more left,12px),100% - var(--panel-width) - 12px);
+    }
+    display:flex;
+    flex-direction:column;
+    width:var(--panel-width);
+    max-width:calc(100% - 24px);
+    max-height:calc(100dvh - var(--bar-height) - 16px);
+    overflow:auto;
+    padding:7px;
+    gap:4px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 10px 30px #14233f20;
+  }
+  [data-navigation]:not([data-navigation=guo]) .application-rail .workspace-devices:not([hidden]) {
+    left:12px;
+    left:anchor(--workspace-device left,12px);
+    width:260px;
+  }
+  [data-navigation=navigator][data-embedded] .application-rail :is(.workspace-tools,.workspace-devices):not([hidden]) {
+    top:12px;
+    left:calc(var(--sidebar-width) + 4px);
+  }
+  .workspace-devices>strong {
+    display:flex; gap:8px; align-items:center; font-size:13px; padding:10px; overflow-wrap:anywhere;
+    border-bottom:1px solid var(--line);
+  }
+  [data-navigation=navigator] .workspace-destinations {
+    grid-area:2/1;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow-y:auto;
+    padding:16px 9px 10px;
+    gap:12px;
+    border-inline-end:1px solid var(--line);
+    background:var(--sidebar);
+  }
+  .workspace-destinations>header { display:flex; align-items:center; justify-content:space-between; padding-inline:8px 2px; }
+  .workspace-destinations>header strong { color:var(--muted); font-size:.86rem; font-weight:650; }
+  .workspace-destinations>header button,.workspace-destinations>.workspace-more {
+    display:flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; flex:none;
+    border:0; background:transparent; border-radius:var(--control-radius); color:var(--accent);
+  }
+  .workspace-destinations>.workspace-more {
+    width:100%; gap:6px; font:500 13px/1.35 var(--ui-font);
+  }
+  .workspace-links,
+  [data-navigation=classic] .workspace-tools:not([hidden]),
+  [data-navigation]:not([data-navigation=guo]) .application-rail .rail-footer {
+    display:grid; grid-template-columns:minmax(0,1fr); gap:3px; padding:0;
+  }
+  [data-navigation=classic] .workspace-destinations[data-combined]:not([hidden]) {
+    --panel-width:380px;
+    --menu-gap:5px;
+    gap:var(--menu-gap); border-radius:15px;
+  }
+  [data-navigation=classic] .workspace-destinations[data-combined] :is(.workspace-links,.workspace-tools) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:minmax(39px,auto);
+    gap:2px 4px;
+  }
+  .workspace-destinations[data-combined] .workspace-tools:not(:has(> [data-icon=spark])) > [data-icon=shield] { grid-column:1/-1; }
+  .workspace-future-open svg:last-child { margin-inline-start:auto; }
+  .workspace-future { display:grid; gap:3px; }
+  .workspace-future-header {
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    padding-bottom:4px; margin-bottom:1px; border-bottom:1px solid var(--line); font-size:13px;
+  }
+  .workspace-future-header svg { transform:rotate(180deg); }
+  [data-navigation=classic] .workspace-destinations>:is(.workspace-links,.workspace-tools)+* {
+    border-top:1px solid var(--line); padding-top:var(--menu-gap,4px);
+  }
+  [data-navigation=navigator] .workspace-links+.workspace-links { padding-top:12px; border-top:1px solid var(--line); }
+  [data-navigation]:not([data-navigation=guo]) .application-rail :is(.workspace-devices,.workspace-destinations) :is(.workspace-link,.application-button,.clipboard-open,.theme-toggle,.host-capabilities-entry) {
+    display:flex;
+    flex-flow:row nowrap;
+    flex:none;
+    width:100%;
+    justify-content:flex-start;
+    align-items:center;
+    gap:10px;
+    min-height:36px;
+    padding:8px 10px;
+    border:0;
+    border-radius:var(--control-radius);
+    background:transparent;
+    color:inherit;
+    text-align:start;
+    text-decoration:none;
+    font:500 13px/1.35 var(--ui-font);
+  }
+  [data-navigation]:not([data-navigation=guo]) .application-rail :is(.workspace-devices,.workspace-destinations) svg {
+    flex:none; color:var(--accent);
+  }
+  [data-navigation]:not([data-navigation=guo]) .application-rail :is(.workspace-devices,.workspace-destinations) :is(button,a):hover {
+    background:var(--raised,var(--accent-soft));
+  }
+  [data-navigation]:not([data-navigation=guo]) .application-rail :is(.workspace-links,.workspace-future) .workspace-link[aria-current=page] {
+    background:var(--accent-soft); color:var(--accent); font-weight:650; box-shadow:inset 3px 0 var(--accent);
+  }
+  [data-navigation=navigator][data-collapsed] .workspace-destinations { padding-inline:6px; }
+  [data-navigation=navigator][data-collapsed] .workspace-destinations>header { padding:0; justify-content:center; }
+  [data-navigation=navigator][data-collapsed] .workspace-destinations>header strong,
+  [data-navigation=navigator][data-collapsed] .workspace-destinations>.workspace-more span,
+  [data-navigation=navigator][data-collapsed] :is(.workspace-links,.rail-footer) button span { display:none; }
+  [data-navigation=navigator][data-collapsed] .application-rail .workspace-destinations :is(.workspace-links,.rail-footer) button {
+    justify-content:center; padding-inline:0;
+  }
+}
+
+.language-picker {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  color:var(--ink);
+}
+.language-picker > span { display:inline-flex; align-items:center; gap:10px; }
+.language-picker svg { color:var(--accent); }
+.language-picker select {
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--white);
+  color:inherit;
+  font:inherit;
+  padding:6px 10px;
+  min-height:34px;
+}
+.language-picker select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.language-picker small { flex-basis:100%; color:var(--danger); }
+/* Size the native picker to its label within one tool column. */
+.workspace-tools > .language-picker {
+  justify-self:start;
+  max-width:100%;
+  position:relative;
+  font:500 13px/1.35 var(--ui-font);
+}
+.workspace-tools > .language-picker > span {
+  min-height:39px;
+  padding:8px 10px;
+  border-radius:var(--control-radius);
+}
+.workspace-tools > .language-picker select {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+.workspace-tools > .language-picker:hover > span { background:var(--raised,var(--accent-soft)); }
+.workspace-tools > .language-picker:has(select:focus-visible) > span {
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+}
+@supports (appearance:base-select) {
+  .workspace-tools > .language-picker select,
+  .workspace-tools > .language-picker select::picker(select) { appearance:base-select; }
+  .workspace-tools > .language-picker select::picker(select) {
+    margin-block:10px;
+    padding:4px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--white);
+    color:var(--ink);
+    box-shadow:0 5px 18px #14233f20;
+  }
+  .workspace-tools > .language-picker option {
+    padding:7px 10px;
+    border-radius:6px;
+    font:500 13px/1.35 var(--ui-font);
+  }
+  .workspace-tools > .language-picker option:checked { color:var(--accent); }
+  .workspace-tools > .language-picker option:is(:hover,:focus) { background:var(--raised,var(--accent-soft)); }
+}

@@ -1,0 +1,37 @@
+import {createServer} from 'node:http';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {afterEach,it,expect} from 'vitest';
+import {createApp} from '../src/server/app';
+import {Store} from '../src/server/store';
+import {WorkspaceStore} from '../src/server/agent-workspace';
+import {CodexAdapter} from '../src/server/adapters/codex';
+import {isAllowedPublicRequest} from '../src/server/public-policy';
+import type {SessionDetail} from '../src/shared/types';
+const id='11111111-1111-4111-8111-111111111111';
+const cleanup:Array<()=>Promise<void>>=[];
+afterEach(async()=>{for(const close of cleanup.splice(0))await close();});
+it('persists exact-session policies through authenticated phone routes, rejecting unsupported agents and stale edits',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'agent-settings-')),store=new Store(join(root,'state.sqlite')),workspace=new WorkspaceStore(join(root,'workspace.sqlite'));
+ let archived=false;
+ const adapter={read:async(threadId:string)=>({session:{id:threadId,title:'测试会话',cwd:root,provider:'codex',updatedAt:new Date().toISOString(),archived,model:null,state:'idle',stateSource:'test',capabilities:{read:true,send:true,interrupt:true}},items:[],coverage:'complete',coverageNote:'',totalItems:0,observedAt:new Date().toISOString(),usage:{contextWindow:null,contextUsed:null,lastInputTokens:null,lastOutputTokens:null,cumulativeTokens:null,observedAt:null,source:'test',note:''}} as SessionDetail)} as CodexAdapter;
+ workspace.importSession((await adapter.read(id)).session); // This test operates on a user-selected App binding.
+ const app=createApp({store,workspace,adapter,projectRoot:root,dataDir:root,credentialConfigured:false,token:'fixture-token',runtime:{send:async()=>{throw Error('unused');},stop:async()=>{},close:async()=>{}}});
+ const server=createServer(app);await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
+ cleanup.push(async()=>{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));app.locals.closeUploadTransfers();workspace.close();store.close();rmSync(root,{recursive:true,force:true});});
+ const path=`/api/workspace/codex/sessions/${id}/settings`,base=`http://127.0.0.1:${(server.address() as {port:number}).port}`;
+ const initial=await fetch(base+path);expect(initial.status).toBe(200);const before=await initial.json();
+ expect(before).toMatchObject({threadId:id,agent:'codex',collaboration:'no_execute'});
+ const post=(body:unknown,auth=true)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...auth?{'X-Butler-Token':'fixture-token'}:{}},body:JSON.stringify(body)});
+ expect((await post({revision:before.revision,collaboration:'execute_reply'},false)).status).toBe(403);
+ expect((await post({revision:before.revision,agent:'zcode'})).status).toBe(409);
+ expect((await post({revision:before.revision,collaboration:'unknown'})).status).toBe(400);
+ expect((await post({revision:before.revision,agent:'codex',approvalPolicy:'never'})).status).toBe(400);
+ const saved=await post({revision:before.revision,collaboration:'execute_wait_reply'});expect(saved.status).toBe(200);
+ expect(await saved.json()).toMatchObject({threadId:id,collaboration:'execute_wait_reply',revision:before.revision+1});
+ expect((await post({revision:before.revision,collaboration:'execute_reply'})).status).toBe(409);
+ archived=true;expect((await post({revision:before.revision+1,collaboration:'execute_reply'})).status).toBe(409);
+ expect(isAllowedPublicRequest('GET',path)).toBe(true);expect(isAllowedPublicRequest('POST',path)).toBe(true);
+ expect(isAllowedPublicRequest('POST',path+'/arbitrary')).toBe(false);
+});

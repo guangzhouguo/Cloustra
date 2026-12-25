@@ -1,0 +1,16 @@
+<!doctype html><html><meta charset="utf-8"><title>文件下载</title><script>
+'use strict';
+let claimed = false;
+window.addEventListener('message', event => {
+ if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'download' || claimed) return;
+ claimed = true;
+ const port = new MessageChannel();
+ port.port1.onmessage = message => {
+  if (message.data?.type !== 'claimed') {parent.postMessage({type:'bridge-error'},location.origin);return;}
+  const link = document.createElement('a');link.href = message.data.url;link.referrerPolicy = 'same-origin';document.body.append(link);link.click();link.remove();port.port1.close();
+ };
+ if (!navigator.serviceWorker.controller) {parent.postMessage({type:'bridge-error'},location.origin);return;}
+ navigator.serviceWorker.controller.postMessage({type:'claim',id:event.data.id,ownerId:event.data.ownerId},[port.port2]);
+});
+parent.postMessage({type:navigator.serviceWorker.controller?'bridge-ready':'bridge-error'},location.origin);
+</script></html>

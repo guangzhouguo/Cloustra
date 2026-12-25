@@ -1,0 +1,134 @@
+/* M Space is also a floating tool. Size controls against this pane, not the desktop. */
+.ms-center{
+ --ms-fg:var(--theme-text,var(--ink,#17202d));--ms-sub:var(--theme-muted,var(--muted,#606e80));
+ --ms-line:var(--theme-border,var(--line,#e3e8ef));--ms-tint:var(--theme-soft,var(--accent-soft,#ecf3ff));
+ --ms-accent:var(--theme-accent,var(--accent,#235db9));--ms-field:var(--theme-background,var(--paper,#f4f6f9));
+ --ms-pad:18px;--ms-hit:36px;
+ min-width:0;min-height:0;flex:1;container:ms-center / size;color:var(--ms-fg);
+}
+.ms-center,.ms-browser{display:flex;flex-direction:column;font-size:14px;line-height:1.45}
+.ms-center *{box-sizing:border-box}
+.ms-center [hidden]{display:none}
+.ms-browser{min-height:0;flex:1}
+.ms-center :is(input,select,button){min-width:0;margin:0;color:inherit;font:inherit}
+.ms-center svg{flex:none}
+.ms-center button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:var(--ms-hit);padding:4px 9px;border:0;border-radius:9px;background:none;font-weight:500;cursor:pointer}
+.ms-center button:hover:not(:disabled){background:var(--ms-tint);color:var(--ms-accent)}
+.ms-center button:disabled{opacity:.55;cursor:default}
+.ms-center :is(button,input,select):focus-visible{outline:2px solid var(--ms-accent);outline-offset:-2px}
+.ms-center .ms-icon,.ms-center .ms-star{flex:none;width:var(--ms-hit);padding:0}
+.ms-center .ms-link,.ms-center .ms-crumb{color:var(--ms-accent)}
+.ms-center .fc-space-head{display:flex;flex:none;gap:3px;align-items:center;padding:10px 10px 9px}
+.ms-center .ms-back svg{transform:rotate(180deg)}
+.ms-center h2{display:flex;min-width:0;align-items:center;flex:1;gap:8px;margin:0;font-size:18px;line-height:1.4;font-weight:680}
+.ms-center h2 svg,.ms-center .ms-folder svg{color:var(--ms-accent)}
+.ms-center h2 span,.ms-center .ms-name>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.ms-center .fc-space-head button{flex:none;white-space:nowrap}
+.ms-center .ms-dismiss{color:var(--ms-sub)}
+.ms-center .ms-search{margin:0 var(--ms-pad);padding:0 12px;display:flex;flex:none;align-items:center;gap:9px;background:var(--ms-field);color:var(--ms-sub);border-radius:11px;border:1px solid var(--ms-line)}
+.ms-center .ms-search input{background:none;color:var(--ms-fg);padding:0;border:0;width:100%;height:max(39px,var(--ms-hit))}
+.ms-center .ms-search input::placeholder{color:var(--ms-sub);opacity:1}
+.ms-center .ms-search:focus-within{outline:2px solid var(--ms-accent);outline-offset:-1px}
+.ms-center .ms-search input:focus-visible{outline:none}
+.ms-center nav{flex:none;display:flex;align-items:center;gap:clamp(12px,4cqw,24px);margin:4px var(--ms-pad) 0;border-bottom:1px solid var(--ms-line)}
+.ms-center nav button{color:var(--ms-sub);padding:0;min-height:45px;position:relative;white-space:nowrap;border-radius:0}
+.ms-center nav button:hover:not(:disabled){background:none}
+.ms-center nav button:is([aria-pressed=true],[aria-expanded=true]){color:var(--ms-accent);font-weight:650}
+.ms-center nav button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 0 -1px;height:3px;background:currentColor;border-radius:2px}
+.ms-center .ms-filter-button{margin-left:auto;font-size:13px}
+.ms-center :is(.ms-scroll,.ms-menu,.ms-categories,.ms-preview){min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 var(--ms-pad) 14px}
+.ms-center .ms-results{display:flex;flex-direction:column;padding-top:5px}
+.ms-center .ms-compat{color:var(--ms-sub);padding:5px 0;line-height:1.5}
+.ms-center .ms-row{display:flex;gap:6px;align-items:center;min-height:67px;border-bottom:1px solid var(--ms-line)}
+.ms-center .ms-row:last-child{border-bottom:0}
+.ms-center .ms-row[data-selected=true]{background:var(--ms-tint);border-radius:9px}
+.ms-center .ms-row>label,.ms-center .ms-file{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;justify-content:flex-start;padding:8px 0;min-height:63px;cursor:pointer}
+.ms-center .fc-mark{width:32px;height:38px}
+.ms-center .fc-mark b{min-width:23px;height:18px;font-size:12px}
+.ms-center .ms-name{flex:1;min-width:0}
+.ms-center .ms-name strong{font-size:14.5px;font-weight:560}
+.ms-center small{font-size:12px;line-height:1.45;font-weight:400;color:var(--ms-sub);margin-top:4px}
+.ms-center .ms-star{color:var(--ms-sub)}
+.ms-center .ms-star[aria-pressed=true]{color:var(--theme-warning,#cc8a16)}
+.ms-center .ms-star[aria-pressed=true]:hover:not(:disabled){color:var(--theme-warning,#cc8a16)}
+.ms-center .ms-add,.ms-center .ms-added{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 7px;min-width:78px;min-height:var(--ms-hit);color:var(--ms-accent);background:var(--ms-tint);font-weight:550;font-size:13px;white-space:nowrap}
+.ms-center .ms-added{background:none;color:var(--theme-success,var(--success,#19815f))}
+.ms-center .ms-add:hover:not(:disabled),.ms-center .ms-primary,.ms-center .ms-primary:hover:not(:disabled){background:var(--accent-solid,var(--ms-accent));color:var(--on-accent,#fff)}
+.ms-center input[type=checkbox]{flex:none;width:18px;height:18px;appearance:auto;accent-color:var(--ms-accent);cursor:pointer}
+.ms-center .ms-row>label input{margin-left:4px}
+.ms-center .ms-folder{justify-content:flex-start;text-align:left;overflow-wrap:anywhere;min-height:52px}
+.ms-center .ms-folder svg:last-child{margin-left:auto}
+.ms-center .ms-owners{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0}
+.ms-center .ms-owners select,.ms-center .ms-categories input{flex:1;max-width:100%;background:var(--ms-field);border:1px solid var(--ms-line);border-radius:9px;min-height:var(--ms-hit);padding:5px}
+.ms-center .ms-owners select{min-width:min(100%,155px)}
+.ms-center .ms-owners label{display:flex;gap:7px;align-items:center;min-height:var(--ms-hit);font-size:13px}
+.ms-center .ms-filters{border-bottom:1px solid var(--ms-line);padding:0 0 12px}
+.ms-center h3{font-size:13px;color:var(--ms-sub);font-weight:600;margin:12px 0 6px}
+.ms-center .ms-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ms-center .ms-chips button{color:var(--ms-accent);background:var(--ms-tint);font-size:13px;padding-inline:12px;overflow-wrap:anywhere}
+.ms-center .ms-chips button[aria-pressed=false]{color:inherit;background:var(--ms-field)}
+.ms-center .ms-process{width:100%;text-align:left;justify-content:space-between;margin-top:12px;padding:12px 1px 0;border-top:1px solid var(--ms-line);border-radius:0}
+.ms-center .ms-process small{display:block}
+.ms-center .ms-process i{display:flex;flex:none;width:40px;height:24px;border-radius:12px;align-items:center;padding:3px;background:var(--ms-sub)}
+.ms-center .ms-process[aria-checked=true] i{justify-content:flex-end;background:var(--ms-accent)}
+.ms-center .ms-process i::before{content:'';width:18px;height:18px;border-radius:50%;background:#fff}
+.ms-center .ms-empty{text-align:center;color:var(--ms-sub);padding:24px 2px 8px}
+.ms-center .ms-empty p{margin:7px 0}
+.ms-center .ms-empty button,.ms-center .ms-menu svg:first-child{color:var(--ms-accent)}
+.ms-center :is(.ms-menu,.ms-categories)>button{width:100%;justify-content:flex-start;text-align:left;min-height:52px;gap:12px;overflow-wrap:anywhere}
+.ms-center :is(.ms-menu,.ms-categories) button span{flex:1}
+.ms-center .ms-categories form{display:flex;gap:6px}
+.ms-center .ms-preview{display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow-wrap:anywhere}
+.ms-center .ms-preview p,.ms-center .ms-categories p{font-size:13px;color:var(--ms-sub)}
+.ms-center footer,.ms-center .ms-copy-note{flex:none;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:10px var(--ms-pad);border-top:1px solid var(--ms-line)}
+.ms-center .ms-copy-note{justify-content:flex-start;flex-wrap:nowrap;font-size:12px;color:var(--ms-sub);padding-block:6px}
+.ms-center footer button{padding:6px 11px;border:1px solid var(--ms-line)}
+.ms-center footer button.ms-link{border:0;padding:0;margin-right:auto}
+.ms-center .ms-problem,.ms-center .ms-message{color:var(--ms-fg);background:var(--ms-tint);padding:7px 12px;font-size:13px;overflow:auto;overflow-wrap:anywhere;max-height:30%}
+.ms-center .ms-problem{color:var(--theme-warning,var(--ms-fg))}
+@media(any-pointer:coarse){
+ .ms-center{--ms-hit:44px}
+ .ms-center input[type=search],.ms-center input[type=text]{font-size:16px}
+}
+@container ms-center (max-width:449px){
+ .ms-center>*{--ms-pad:13px}
+ .ms-center .fc-space-head{padding:6px 5px;gap:0}
+ .ms-center h2{font-size:16px;gap:6px}
+ .ms-center h2 span{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+ .ms-center .fc-space-head .ms-link{padding-inline:5px}
+ .ms-center .ms-filter-button,.ms-center nav button{font-size:13px}
+ .ms-center .ms-row{gap:1px}
+ .ms-center .ms-row>label,.ms-center .ms-file{gap:8px}
+ .ms-center .ms-add,.ms-center .ms-added{min-width:69px;padding:4px 6px;font-size:12.5px}
+ .ms-center .ms-name strong{font-size:14px}
+ .ms-center .fc-mark{width:29px;height:35px}
+ .ms-center footer{gap:4px;font-size:13px}
+ .ms-center footer button{padding-inline:7px}
+ .ms-center .ms-filter-button:lang(en) span{display:none}
+}
+@container ms-center (max-width:390px){
+ .ms-center h2 svg{display:none}
+}
+@container ms-center (max-width:350px){
+ .ms-center>*{--ms-pad:10px}
+ /* The sources panel still exposes Close on very narrow displays. */
+ .ms-center .ms-more+.ms-dismiss{display:none}
+ .ms-center .fc-space-head .ms-link{padding-inline:4px;font-size:13px}
+ .ms-center h2{font-size:15px;gap:4px}
+ .ms-center nav{gap:10px}
+ .ms-center .ms-filter-button{gap:2px;font-size:12px}
+ .ms-center nav button{font-size:12px}
+ .ms-center .ms-row>label,.ms-center .ms-file{gap:6px}
+ .ms-center .ms-add,.ms-center .ms-added{min-width:61px;font-size:12px;padding-inline:4px}
+ .ms-center .ms-name strong{font-size:13px}
+ .ms-center .ms-row small{font-size:11.5px}
+}
+@container ms-center (max-width:290px){
+ .ms-center .ms-filter-button span{display:none}
+ .ms-center nav{gap:8px}
+}
+@container ms-center (max-height:350px){
+ .ms-center .fc-space-head,.ms-center footer{padding-block:3px}
+ .ms-center nav button{min-height:36px}
+ .ms-center .ms-search input{height:34px}
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "applications": [
+    {"id":"word","name":"Word 文档","formats":["docx","doc"],"independent":true,"create":"空白 DOCX","ai":"当前草稿修改、分析解释、生成副本","limits":"旧 DOC 只读与批注；复杂排版以引擎能力为准"},
+    {"id":"excel","name":"Excel 表格","formats":["xlsx"],"independent":true,"create":"空白 XLSX","ai":"选择范围的值、公式、基础样式；分析与副本","limits":"单次最多 500 格；共享、数组及联网公式不改写"},
+    {"id":"pdf","name":"PDF 阅读与批注","formats":["pdf"],"independent":true,"create":"打开已有 PDF","ai":"使用现有文件辅助入口","limits":"当前主机需具备文档处理能力"},
+    {"id":"script","name":"迷你脚本编辑器","formats":["txt","md","py","js","ts","tsx","jsx","json","yaml","yml","csv","tsv","html","css","tex","sh","sql","xml","toml","c","cpp","h","rs","go","java","swift","log"],"independent":true,"create":"文本、Markdown、Python 等","ai":"通过选定会话处理已保存文件","limits":"编辑与保存，不执行脚本；保存上限 128 KiB"},
+    {"id":"onlyoffice","name":"ONLYOFFICE","formats":["docx","xlsx"],"independent":true,"create":"打开已有 Office 文件","ai":"当前使用其已有编辑流程","limits":"需应用插件及来源主机 Docs 服务"},
+    {"id":"paint","name":"PS 图片编辑","formats":["png","jpg","jpeg","webp"],"independent":true,"create":"画布与图层作品","ai":"沿用图片编辑与作品流程","limits":"使用当前设备的内置 PhotoCraft 引擎"},
+    {"id":"browser","name":"浏览器","formats":[],"independent":true,"create":"网页标签","ai":"沿用网页助手","limits":"使用所选主机的网页会话"},
+    {"id":"itinerary","name":"我的行程","formats":[],"independent":true,"create":"多站和往返规划、查班次、酒店比价和订单管理","ai":"小舱规划和调整路线、建议归组、查询历史","limits":"票价和房价覆盖有限，核价、预订与支付在原站完成"},
+    {"id":"files","name":"文件管理","formats":[],"independent":true,"create":"浏览与管理文件","ai":"从文件准备 AI 任务","limits":"保存位置与访问权限按来源主机核对"}
+  ],
+  "drafts":{"maxRecords":30,"maxTotalMiB":120,"maxSingleMiB":50,"types":["Word 排版文档","内置 Office 内容","文本与脚本"]},
+  "aiModes":["修改当前内容","分析解释","生成副本"]
+}

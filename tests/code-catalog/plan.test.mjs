@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planCatalogAppend} from '../../src/server/orchestration/catalog-plan.ts';
+const row=(id='old',digest='a'.repeat(64))=>({id,digest});
+const bad=(fn,code='CODE_CATALOG_INVALID')=>assert.throws(fn,e=>e.code===code);
+test('adds only absent identities and preserves order, old rows and inputs',()=>{const a=[row()],b=[row(),row('next','b'.repeat(64))];const before=JSON.stringify([a,b]);assert.deepEqual(planCatalogAppend(a,b),{insert:[row('next','b'.repeat(64))],reused:['old'],total:2});assert.equal(JSON.stringify([a,b]),before);});
+test('same id and digest is idempotent at full capacity',()=>assert.deepEqual(planCatalogAppend([row()],[row()],1),{insert:[],reused:['old'],total:1}));
+test('different definition cannot replace an existing id',()=>bad(()=>planCatalogAppend([row()],[row('old','b'.repeat(64))]),'CODE_CATALOG_CONFLICT'));
+test('capacity checked without deleting older rows',()=>bad(()=>planCatalogAppend([row()],[row('new')],1),'CODE_CATALOG_FULL'));
+for(const value of [null,{},[null],[row(),row()],[{...row(),extra:1}],[row('../escape')],[row('x','BAD')],[row('')],[row('x'.repeat(65))]])test('rejects malformed existing '+JSON.stringify(value),()=>bad(()=>planCatalogAppend(value,[row('next')])));
+for(const value of [null,{},[],[null],[row(),row()],[{...row(),extra:1}],Array.from({length:33},(_,i)=>row('new'+i))])test('rejects malformed incoming '+JSON.stringify(value).slice(0,60),()=>bad(()=>planCatalogAppend([],value)));
+for(const n of [0,257,1.5,NaN,Infinity,'1'])test('rejects invalid capacity '+n,()=>bad(()=>planCatalogAppend([], [row()],n)));
+test('returns independent inserted objects',()=>{const input=row();const p=planCatalogAppend([],[input]);p.insert[0].digest='c'.repeat(64);assert.equal(input.digest,'a'.repeat(64));});
+test('all malformed rows validated before conflict',()=>bad(()=>planCatalogAppend([row()],[row('old','b'.repeat(64)),{id:'x',digest:1}])));
+test('hidden keys, symbols and inherited records are invalid',()=>{for(const key of ['hidden',Symbol('hidden')]){const r=row();Object.defineProperty(r,key,{value:1});bad(()=>planCatalogAppend([],[r]));}bad(()=>planCatalogAppend([],[Object.create(row())]));});

@@ -1,0 +1,8 @@
+.cloud-session-messages{margin:0;padding:0}.cloud-session-pending{padding:8px 0;border-top:1px solid var(--theme-border, #e2e8df)}.cloud-session-preview{margin:0 0 3px;font-size:13px;line-height:1.5;color:var(--theme-accent, #50674f);white-space:pre-wrap;overflow-wrap:anywhere;max-height:4.5em;overflow:auto}.cloud-session-status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;color:var(--muted,#7b897d);font-size:12px}.cloud-session-status button{border:0;background:transparent;color:inherit;padding:4px 0;min-height:36px;font:inherit;cursor:pointer}.cloud-offline-badge{display:inline-flex;align-items:center;gap:5px;color:var(--theme-warning, #927a4d);font-size:12px;white-space:nowrap}.cloud-offline-note{font-size:12px;color:var(--theme-muted, #8b826c);padding:6px 12px;margin:0}.cloud-offline-directory h3{margin:10px 12px;font-size:12px;color:var(--theme-muted, #7b897d)}.cloud-offline-directory .codex-thread-row{width:100%}
+
+.cloud-session-pending{display:flex;align-items:center;gap:10px;padding:7px 0}
+.cloud-session-preview{flex:1;min-width:0;margin:0;max-height:3em}
+.cloud-session-status{flex:0 0 auto;gap:8px}
+.cloud-handoff-history{margin:4px 0;font-size:12px;color:var(--muted,#7b897d)}
+.cloud-handoff-history>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+.cloud-handoff-history>summary::-webkit-details-marker{display:none}

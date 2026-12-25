@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {catalogCanonicalJson,catalogValueHash} from '../../src/server/orchestration/catalog-canonical.ts';
+const bad=fn=>assert.throws(fn,e=>e.code==='CODE_CATALOG_VALUE_INVALID');
+test('recursive object key order is stable while array order is retained',()=>{const a={z:[{b:2,a:1},null],a:'中\n'},b={a:'中\n',z:[{a:1,b:2},null]};assert.equal(catalogCanonicalJson(a),'\u007b"a":"中\\n","z":[{"a":1,"b":2},null]}');assert.equal(catalogValueHash(a),catalogValueHash(b));assert.notEqual(catalogValueHash([1,2]),catalogValueHash([2,1]));});
+test('hash is SHA256 of canonical UTF8 bytes',()=>assert.equal(catalogValueHash({b:2,a:1}),createHash('sha256').update('{"a":1,"b":2}').digest('hex')));
+test('null prototype and repeated noncyclic references are valid',()=>{const x=Object.assign(Object.create(null),{z:-0,a:true});assert.equal(catalogCanonicalJson([x,x]),'[{"a":true,"z":0},{"a":true,"z":0}]');});
+for(const x of [undefined,NaN,Infinity,-Infinity,1n,()=>0,Symbol('x'),new Date(),new Map(),{a:undefined},[undefined],Array(2),'\ud800'])test('rejects non JSON value '+typeof x,()=>bad(()=>catalogCanonicalJson(x)));
+test('rejects cycles, accessors, hidden keys and symbols without invoking getters',()=>{const x={};x.self=x;bad(()=>catalogCanonicalJson(x));let called=false;const getter={get x(){called=true;return 1;}};bad(()=>catalogCanonicalJson(getter));assert.equal(called,false);for(const key of ['hidden',Symbol('hidden')]){const v={a:1};Object.defineProperty(v,key,{value:1});bad(()=>catalogCanonicalJson(v));}});
+test('bounds traversal and UTF8 bytes',()=>{let x=1;for(let i=0;i<34;i++)x={x};bad(()=>catalogCanonicalJson(x));bad(()=>catalogCanonicalJson(Array.from({length:10001},()=>null)));bad(()=>catalogCanonicalJson('中'.repeat(90000)));});
+test('supports special JSON keys without changing object prototypes',()=>{const x=JSON.parse('{"__proto__":{"polluted":true},"constructor":"data"}');assert.equal(catalogCanonicalJson(x),'{"__proto__":{"polluted":true},"constructor":"data"}');assert.equal({}.polluted,undefined);});

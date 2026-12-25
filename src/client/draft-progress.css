@@ -1,0 +1,14 @@
+/* Keep the original image, including its cached URL and click target. */
+.codex-draft-image.uploading .codex-draft-image-open::after,
+.draft-file-icon[data-transferring]::after {
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:rgba(200,205,212,.50);
+  -webkit-backdrop-filter:grayscale(1);
+  backdrop-filter:grayscale(1);
+  clip-path:inset(0 0 var(--draft-fill,0%) 0);
+  transition:clip-path 140ms linear;
+}
+@media(prefers-reduced-motion:reduce) {
+  .codex-draft-image.uploading .codex-draft-image-open::after,
+  .draft-file-icon[data-transferring]::after {transition:none}
+}

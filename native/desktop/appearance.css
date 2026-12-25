@@ -1,0 +1,130 @@
+/* Workspace chrome. Document pages, canvases and remote browser content own their colors. */
+:root, :root[data-interface-theme=classic] {
+  color-scheme: light;
+  --ui-font: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --paper: #f5f6f8;
+  --white: #fff;
+  --ink: #20242c;
+  --muted: #5d6773;
+  --line: #dce1e7;
+  --sidebar: #f0f2f5;
+  --raised: #e8ecf2;
+  --accent: #205dcd;
+  --accent-solid: #205dcd;
+  --accent-pressed: #194ca8;
+  --on-accent: #fff;
+  --accent-soft: #e8effc;
+  --positive: #247453;
+  --positive-soft: #e4f2e9;
+  --attention: #8a601a;
+  --attention-soft: #f8eedb;
+  --danger: #ac413c;
+  --danger-soft: #fbece9;
+  --violet: #6e559e;
+  --violet-soft: #efeaf8;
+  --glass: rgb(255 255 255 / .90);
+  --elevation: 0 3px 12px rgb(30 48 72 / .07);
+  --overlay-shadow: 0 12px 44px rgb(25 41 63 / .16);
+  --scrim: rgba(25, 35, 49, .35);
+  --control-radius: 10px;
+  --card-radius: 16px;
+  --sheet-radius: 22px;
+}
+/* System appearance also applies to standalone windows with no theme preference. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #15181e; --white: #242931; --ink: #edf1f6; --muted: #afbac9; --line: #3d4653;
+    --sidebar: #1c2027; --raised: #343c48; --accent: #a6c6ff; --accent-solid: #285db8; --accent-pressed: #326aca; --accent-soft: #2c3b55;
+    --positive: #8bddb0; --positive-soft: #203c32; --attention: #f0cc90; --attention-soft: #433923;
+    --danger: #ffb4ad; --danger-soft: #452b2e; --violet: #cfb9f6; --violet-soft: #393047;
+    --glass: rgb(36 41 49 / .92); --elevation: 0 3px 14px rgb(0 0 0 / .22);
+    --overlay-shadow: 0 12px 44px rgb(0 0 0 / .40); --scrim: rgba(5, 9, 15, .56);
+  }
+}
+:root[data-theme="dark"], :root[data-interface-theme=classic][data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #15181e; --white: #242931; --ink: #edf1f6; --muted: #afbac9; --line: #3d4653;
+  --sidebar: #1c2027; --raised: #343c48; --accent: #a6c6ff; --accent-solid: #285db8; --accent-pressed: #326aca; --accent-soft: #2c3b55;
+  --positive: #8bddb0; --positive-soft: #203c32; --attention: #f0cc90; --attention-soft: #433923;
+  --danger: #ffb4ad; --danger-soft: #452b2e; --violet: #cfb9f6; --violet-soft: #393047;
+  --glass: rgb(36 41 49 / .92); --elevation: 0 3px 14px rgb(0 0 0 / .22);
+  --overlay-shadow: 0 12px 44px rgb(0 0 0 / .40); --scrim: rgba(5, 9, 15, .56);
+}
+
+/* The navigator workspace uses a sea-blue selection on neutral, opaque surfaces. */
+:root[data-interface-theme="navigator"] {
+  --paper: #f2f6f7;
+  --white: #fff;
+  --ink: #162e35;
+  --muted: #4f666d;
+  --line: #cddadc;
+  --sidebar: #e8eff1;
+  --raised: #dce7ea;
+  --accent: #006477;
+  --accent-solid: #006477;
+  --accent-pressed: #004f60;
+  --accent-soft: #d3e9ee;
+  --glass: rgb(242 246 247 / .95);
+  --control-radius: 9px;
+  --card-radius: 14px;
+  --sheet-radius: 18px;
+  --elevation: 0 1px 3px rgb(22 46 53 / .07);
+  --scrim: rgb(12 31 37 / .36);
+}
+:root[data-interface-theme="navigator"][data-theme="dark"] {
+  --paper: #101b20;
+  --white: #1b2a30;
+  --ink: #edf5f6;
+  --muted: #acc2c8;
+  --line: #354950;
+  --sidebar: #152329;
+  --raised: #2d4047;
+  --accent: #82d9e3;
+  --accent-solid: #176677;
+  --accent-pressed: #176d80;
+  --accent-soft: #233f49;
+  --glass: rgb(21 35 41 / .95);
+  --elevation: 0 1px 3px rgb(0 0 0 / .25);
+  --scrim: rgb(0 8 12 / .64);
+}
+@media (prefers-contrast: more) {
+  :root[data-interface-theme="navigator"] { --muted: #32494f; --line: #667a80; }
+  :root[data-interface-theme="navigator"][data-theme="dark"] { --muted: #d4e3e6; --line: #869da3; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-interface-theme="navigator"] { --glass: var(--white); }
+}
+
+/* The three streets share neutral surfaces and semantic status colors. Only
+   interactive accents, focus rings and selections vary with the landscape. */
+:root[data-interface-theme=classic][data-town-scenery=river] {
+  --accent:#2459ab; --accent-solid:#2d64b9; --accent-pressed:#214e93;
+  --accent-soft:#ebf2fd; --street-action:#d3e5ff; --street-grass:#e4f0f7;
+}
+:root[data-interface-theme=classic][data-town-scenery=forest] {
+  --accent:#126450; --accent-solid:#19735e; --accent-pressed:#115542;
+  --accent-soft:#e7f5ef; --street-action:#cbece0; --street-grass:#e5f2de;
+}
+:root[data-interface-theme=classic][data-town-scenery=square] {
+  --accent:#984724; --accent-solid:#aa5129; --accent-pressed:#843e1f;
+  --accent-soft:#fff0e7; --street-action:#ffdfcb; --street-grass:#fff1dd;
+}
+:root[data-theme=dark][data-interface-theme=classic][data-town-scenery=river] {
+  --accent:#b3d3ff; --accent-solid:#3264b2; --accent-pressed:#2757a0;
+  --accent-soft:#2c3b55; --street-action:#304c70;
+}
+:root[data-theme=dark][data-interface-theme=classic][data-town-scenery=forest] {
+  --accent:#99e5ce; --accent-solid:#19735e; --accent-pressed:#126451;
+  --accent-soft:#213b35; --street-action:#295446;
+}
+:root[data-theme=dark][data-interface-theme=classic][data-town-scenery=square] {
+  --accent:#ffbf96; --accent-solid:#a9512a; --accent-pressed:#944521;
+  --accent-soft:#422f26; --street-action:#5c3928;
+}
+:root[data-town-scenery] {
+  accent-color:var(--accent-solid);
+  --control-border:color-mix(in srgb,var(--accent) 35%,var(--line));
+  --focus-ring:color-mix(in srgb,var(--accent) 14%,transparent);
+}
+:root[data-town-scenery] ::selection { background:var(--street-action); color:var(--ink); }

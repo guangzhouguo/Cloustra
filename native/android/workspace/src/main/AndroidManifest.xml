@@ -1,0 +1,71 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <package android:name="com.tencent.mm" />
+        <package android:name="com.tencent.mobileqq" />
+    </queries>
+    <application android:label="@string/workspace_label" android:icon="@mipmap/cloustra_launcher"
+        android:roundIcon="@mipmap/cloustra_launcher"
+        android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:theme="@style/CloustraWorkspace">
+        <activity android:name=".WorkspaceActivity" android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/phone_assistant_shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService" android:foregroundServiceType="dataSync" />
+        <service android:name=".PhoneDeviceService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".ChatRecallService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Watch user-released chat image previews for on-demand retrieval" />
+        </service>
+        <receiver android:name=".ChatRecallStartup" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <activity android:name=".PhoneAssistantActivity" android:exported="false" android:label="@string/phone_assistant_shortcut" />
+        <activity-alias android:name=".PhoneAssistantShortcut" android:targetActivity=".PhoneAssistantActivity"
+            android:exported="true" android:label="@string/phone_assistant_shortcut" />
+        <service android:name=".PhoneNotifications" android:label="@string/phone_notifications"
+            android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+        <service android:name=".PhoneTapService" android:label="@string/phone_tap"
+            android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/phone_tap_accessibility" />
+        </service>
+        <activity android:name=".PhoneDeviceActivity" android:exported="false" android:label="@string/phone_devices" />
+        <activity android:name=".PhotoSaverActivity" android:exported="false" android:label="@string/phone_photo_saver" />
+        <activity android:name=".PhotoBackupActivity" android:label="@string/phone_photos" android:exported="false" />
+        <activity android:name=".AppRestoreActivity" android:label="@string/phone_migrate" android:exported="false" />
+        <activity android:name=".ChatSpaceActivity" android:label="@string/phone_chat_files" android:exported="false" />
+        <activity android:name=".MobileBackupActivity" android:label="@string/phone_backup" android:exported="false" />
+    </application>
+</manifest>

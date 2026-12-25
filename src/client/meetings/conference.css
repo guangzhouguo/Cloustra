@@ -1,0 +1,125 @@
+/* This standalone page starts without the main application stylesheet. */
+@import "../chen-appearance.css";
+.conference-app {
+  --conf-paper:#f4f6fa;
+  --conf-card:#fff;
+  --conf-ink:#202b40;
+  --conf-muted:#58657b;
+  --conf-line:#dbe1eb;
+  --conf-accent:#3c4cab;
+  --conf-soft:#ecf0ff;
+  --conf-danger:#ae4052;
+  min-height:100dvh;
+  height:100dvh;
+  overflow:auto;
+  background:var(--conf-paper);
+  color:var(--conf-ink);
+  font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  text-align:left;
+}
+body:has(.conference-app){margin:0}
+.conference-app *{box-sizing:border-box}
+.conference-app :is(h1,h2,p,ul){margin:0}
+.conference-app h1{font-size:clamp(29px,4.4vw,44px);line-height:1.25;letter-spacing:-.045em;font-weight:680;overflow-wrap:anywhere}
+.conference-app h2{font-size:21px;line-height:1.35;letter-spacing:-.03em;font-weight:650}
+.conference-app a{color:var(--conf-accent);text-decoration:none}
+.conference-app a:hover{text-decoration:underline}
+.conference-app .conference-bar .language-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.conference-bar .language-picker span{display:inline-flex;align-items:center;gap:5px}
+.conference-app .conference-bar .language-picker select{width:auto;min-height:36px}
+@media(max-width:600px){.conference-bar .language-picker span{display:none}}
+.conference-bar{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--conf-line);background:var(--conf-card);padding:calc(8px + env(safe-area-inset-top)) max(5vw,calc((100% - 1000px)/2)) 8px}
+.conference-app .conference-brand{display:inline-flex;align-items:center;gap:9px;font-size:17px;font-weight:650;letter-spacing:-.02em;color:var(--conf-ink)}
+.conference-brand img{border-radius:9px}
+.conference-app main{width:min(100% - 40px,1000px);margin:0 auto;padding:clamp(28px,5vw,60px) 0 calc(36px + env(safe-area-inset-bottom));display:grid;gap:20px}
+.conference-title{display:grid;justify-items:start;gap:10px;padding-bottom:4px}
+.conference-title p,.conference-muted{color:var(--conf-muted)}
+.conference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.conference-card{display:grid;min-width:0;gap:18px;padding:clamp(18px,3vw,28px);background:var(--conf-card);border:1px solid var(--conf-line);border-radius:19px}
+.conference-card form{display:grid;gap:16px}
+.conference-app label{display:grid;min-width:0;gap:6px;font-size:14px;font-weight:570}
+.conference-app input,.conference-app select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--conf-line);border-radius:9px;background:var(--conf-card);color:var(--conf-ink);font-family:inherit;font-size:16px;font-weight:400;line-height:1.4}
+.conference-app input::placeholder{color:var(--conf-muted);opacity:.78}
+.conference-app button,.conference-app .conference-button{display:inline-flex;justify-content:center;align-items:center;justify-self:start;gap:6px;max-width:100%;border:1px solid var(--conf-line);border-radius:10px;min-height:42px;padding:8px 15px;background:var(--conf-card);color:var(--conf-ink);font:inherit;font-size:14px;font-weight:570;cursor:pointer;text-align:center}
+.conference-app button:hover:not(:disabled),.conference-app .conference-button:hover{background:var(--conf-soft);text-decoration:none}
+.conference-app .primary{background:var(--conf-accent);border-color:var(--conf-accent);color:white}
+.conference-app .primary:hover:not(:disabled){background:#344298;color:white}
+.conference-app :is(button,input,select):disabled{opacity:.52;cursor:not-allowed}
+.conference-app :focus-visible{outline:3px solid #8392db;outline-offset:2px}
+.conference-switch{display:inline-flex;background:var(--conf-paper);padding:4px;gap:3px;border-radius:11px;justify-self:start}
+.conference-switch button{background:transparent;border-color:transparent;border-radius:8px;min-height:36px;color:var(--conf-muted)}
+.conference-switch button[aria-pressed=true]{background:var(--conf-card);border-color:var(--conf-line);color:var(--conf-accent)}
+.conference-app .conference-text{appearance:none;border:0;background:none;color:var(--conf-accent);font:inherit;font-weight:550;font-size:14px;padding:4px 0;min-height:34px}
+.conference-app .conference-text:hover:not(:disabled){background:none;text-decoration:underline}
+.conference-agenda{grid-column:1/-1;gap:14px}
+.conference-agenda header,.conference-auth{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.conference-auth h2{margin-bottom:5px}
+.conference-agenda ul{padding:0;list-style:none}
+.conference-agenda li+li{border-top:1px solid var(--conf-line)}
+.conference-agenda li a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;color:var(--conf-ink)}
+.conference-agenda li a>span:first-child{min-width:0}
+.conference-agenda strong{display:block;overflow-wrap:anywhere}
+.conference-agenda small{display:block;font-size:13px;color:var(--conf-muted)}
+.conference-status{display:inline-flex;justify-self:start;align-items:center;flex-shrink:0;padding:3px 10px;border-radius:20px;background:var(--conf-soft);color:var(--conf-accent);font-size:12px;font-weight:620}
+.conference-status.open{background:#dcf4e9;color:#226248}
+.conference-status.ended{background:var(--conf-line);color:var(--conf-muted)}
+.conference-invite,.conference-controls,.conference-host,.conference-error{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.conference-invite{font-size:14px;color:var(--conf-muted)}
+.conference-invite b{font-variant-numeric:tabular-nums;color:var(--conf-ink);margin-left:3px}
+.conference-invite label{flex-basis:100%}
+.conference-call .meeting-stage{min-width:0}
+.conference-call .meeting-people{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.conference-call .meeting-stage:not(.has-share) .meeting-person:only-child{width:min(100%,calc(50dvh * 16 / 9));justify-self:center}
+.conference-controls{gap:8px}
+.conference-controls button[aria-pressed=true]{border-color:#89b3a3;color:#27674e;background:#e0f2e9}
+.conference-app .conference-danger{color:var(--conf-danger)}
+.conference-connection{color:var(--conf-muted);font-size:14px}
+.conference-devices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.conference-error{justify-content:space-between;padding:12px 16px;border:1px solid var(--conf-line);border-left:3px solid var(--conf-danger);border-radius:8px;background:var(--conf-card);overflow-wrap:anywhere;color:var(--conf-danger)}
+.conference-error button{padding:3px 10px;min-height:30px}
+@media (max-width:680px) {
+  .conference-bar{min-height:58px;padding-inline:16px}
+  .conference-app main{width:calc(100% - 28px);padding-top:25px;gap:14px}
+  .conference-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .conference-card{border-radius:15px;gap:14px}
+  .conference-card form{gap:13px}
+  .conference-call .meeting-people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .conference-call .meeting-person:only-child{grid-column:1/-1}
+}
+html[data-theme=dark] .conference-app{--conf-paper:#171c29;--conf-card:#202737;--conf-ink:#e9ecf7;--conf-muted:#b4bed3;--conf-line:#3c465d;--conf-accent:#afb9ff;--conf-soft:#303a56;--conf-danger:#ffa1af;color-scheme:dark}
+html[data-theme=dark] .conference-app .primary{background:#4b5dba;border-color:#6275d5;color:#fff}
+
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .conference-app {
+  --conf-paper:var(--paper); --conf-card:var(--white); --conf-ink:var(--ink); --conf-muted:var(--muted);
+  --conf-line:var(--line); --conf-accent:var(--accent); --conf-soft:var(--accent-soft); --conf-danger:var(--danger);
+  font-family:var(--ui-font);
+}
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .conference-card { border-radius:var(--card-radius); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .conference-app :is(input,select,button,.conference-button) { border-radius:var(--control-radius); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .conference-app .primary {
+  background:var(--accent-solid); border-color:var(--accent-solid); color:var(--on-accent);
+}
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .conference-app .primary:hover:not(:disabled) { background:var(--accent-pressed); color:var(--on-accent); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .conference-app :focus-visible { outline-color:var(--accent); }
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) :is(.conference-status.open,.conference-controls button[aria-pressed=true]) {
+  background:var(--positive-soft); color:var(--positive); border-color:var(--positive);
+}
+
+/* Reserve space for actual controls and the host row, then grow the shared
+   picture into the remaining space. Manual sizing can still scroll the page. */
+.conference-app:has(.has-share){display:flex;flex-direction:column}
+.conference-app:has(.has-share) main{display:flex;flex-direction:column;flex:1 0 auto;width:100%;max-width:none;gap:8px;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+.conference-app:has(.has-share) .conference-bar{flex:none;min-height:0;padding:calc(6px + env(safe-area-inset-top)) 16px 6px}
+.conference-app:has(.has-share) .conference-title{display:flex;flex-wrap:wrap;align-items:center;padding:0 10px}
+.conference-app:has(.has-share) .conference-title h1{font-size:17px;letter-spacing:0}
+.conference-call:has(.has-share){display:flex;flex-direction:column;flex:1 0 auto;padding:8px;gap:6px;border-radius:14px}
+.conference-call .meeting-stage.has-share,.conference-call .meeting-shared:not(.sized){display:flex;flex-direction:column;flex:1 0 auto}
+.conference-call .meeting-shared:not(.sized) .meeting-share-frame{height:160px;flex:1 0 auto}
+.conference-call:has(.has-share) .meeting-person{max-height:72px;flex-basis:128px}
+.conference-call:has(.has-share) .conference-connection{font-size:13px}
+.conference-call:has(.sized),.conference-call .meeting-stage:has(.sized){flex-grow:0}
+
+@media (max-aspect-ratio:1/1){
+ .conference-call:has(.has-share),.conference-call .meeting-stage.has-share,.conference-call .meeting-shared:not(.sized){flex-grow:0}
+ .conference-call .meeting-shared:not(.sized) .meeting-share-frame{height:56.25cqw}
+}

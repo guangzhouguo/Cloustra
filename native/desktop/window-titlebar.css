@@ -1,0 +1,129 @@
+/* The shell loads this file locally. Only the foreground workbench that owns
+   the same row receives it, including workbenches served by an older host. */
+:root {
+  --desktop-toolbar-height: 48px;
+  /* When zoomed out the native buttons occupy more CSS pixels. Keep the
+     divider below them instead of including it in their painted area. */
+  --desktop-caption-row: max(var(--desktop-toolbar-height), calc(env(titlebar-area-height, 0px) + 1px));
+}
+body.unified-desktop > header {
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-synthesis: none;
+}
+
+:is(body.unified-desktop > header, :root .simple-workspace .work-header) {
+  gap: 10px;
+}
+:is(body > header, :root .work-header) .workspace-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.workspace-avatar img { width: 100%; height: 100%; }
+:is(body.unified-desktop > header, :root .work-header) .work-device {
+  min-width: 0;
+  max-width: clamp(90px, 15vw, 220px);
+}
+:is(body.unified-desktop > header, :root .work-header) .work-device svg { flex: none; }
+:is(body.unified-desktop > header, :root .work-header) .work-device span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+@media (min-width: 800px) and (max-width: 1000px) {
+  :is(body.unified-desktop > header, :root .simple-workspace .work-header) { gap: 4px; }
+}
+
+body.native-window-titlebar > header,
+:root .simple-workspace .work-header,
+:root .phone-workspace-bar:has(.work-context) {
+  box-sizing: border-box;
+  height: var(--desktop-caption-row);
+  min-height: var(--desktop-caption-row);
+  --caption-controls: var(--linux-caption-width, calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%)));
+  --caption-drag-width: 32px;
+  padding-left: calc(8px + env(titlebar-area-x, 0px));
+  padding-right: calc(var(--caption-controls) + var(--caption-drag-width));
+  user-select: none;
+}
+
+/* Electron combines drag regions across views. Reserve the same empty strip
+   beside the window controls even while the workbench covers the shell. */
+body > header > .window-drag-area { display: none; }
+body.native-window-titlebar > header > .window-drag-area {
+  display: block;
+  position: fixed;
+  top: 0;
+  right: var(--caption-controls);
+  width: var(--caption-drag-width);
+  height: var(--desktop-toolbar-height);
+  app-region: drag;
+}
+/* Device space covers the draggable workbench. Extend the shell's strip
+   across the empty caption, leaving its buttons and scrollable tabs interactive. */
+body.native-window-titlebar:has(> #device-picker:not([hidden])) > header {
+  > .window-drag-area {
+    left: env(titlebar-area-x, 0px);
+    width: auto;
+    pointer-events: none;
+  }
+  #tabs { app-region: no-drag; }
+}
+:root .simple-workspace .work-header,
+:root .phone-workspace-bar:has(.work-context) {
+  app-region: drag;
+}
+
+:is(body.native-window-titlebar > header, .work-header, .phone-workspace-bar)
+  :is(button, a, input, select, label, summary, details[open], [role="button"], [role="slider"]),
+[role="dialog"][aria-modal="true"] {
+  app-region: no-drag;
+}
+
+/* Floating windows can move and resize within the area below the native buttons. */
+:root .tool-window-mount:has(> .tool-window[data-detached="false"]:not([data-file-page], [data-document-tab="true"])) {
+  inset-block-start: var(--desktop-caption-row);
+  > .tool-window {
+    /* Older workbenches measure the inset on the frame itself. */
+    --tool-safe-top: var(--desktop-toolbar-height);
+  }
+}
+:root .tool-window[data-file-page][data-detached="false"]:not([data-document-tab="true"]),
+:root dialog.synced-image-preview {
+  app-region: no-drag;
+}
+:root .tool-window[data-file-page][data-detached="false"]:not([data-document-tab="true"]) {
+  margin-block-start: var(--desktop-caption-row);
+  max-height: calc(100dvh - var(--desktop-caption-row));
+}
+:root dialog.synced-image-preview {
+  inset-block-start: var(--desktop-caption-row);
+  max-height: min(800px, calc(100dvh - var(--desktop-caption-row) - 24px));
+}
+
+/* An inline workbench's drag region reaches behind the local caption view.
+   Leave the caption buttons clickable without taking space from the drag strip. */
+@container style(--linux-caption-width) {
+  :root .simple-workspace .work-header::after,
+  :root .simple-workspace .application-rail > .workspace-toolbar::after,
+  :root .phone-workspace-bar:has(.work-context)::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: var(--linux-caption-width);
+    height: var(--desktop-caption-row);
+    app-region: no-drag;
+  }
+}

@@ -1,0 +1,30 @@
+.session-activity{display:flex;align-items:center;gap:4px;width:100%;min-width:0;overflow:hidden}
+.work-context .session-activity h1{min-width:0;max-width:45%;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session-activity h1 small,.session-activity-tab small{display:block;color:var(--muted);font-size:10px;font-weight:500;line-height:1.25}
+.session-activity button,.session-activity-list button,.town-quick button,.building-links button,.function-actions button,.work-return{font:inherit;color:var(--ink);cursor:pointer}
+.session-activity-tab,.activity-overflow,.work-return{border:1px solid var(--line);background:var(--paper);border-radius:8px}
+.session-activity-tab{min-width:0;max-width:146px;padding:3px 8px;text-align:left;line-height:1.2}
+.session-activity-tab>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.session-activity-tab[data-unread=true]{background:var(--accent-soft);border-color:var(--accent)}
+.activity-overflow,.work-return{padding:4px 8px;white-space:nowrap;font-size:12px}
+.session-activity-list,.function-actions{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.session-activity-list .session-activity-tab{max-width:none;padding:9px}
+.town-quick,.building-links{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.town-quick button,.building-links button,.function-actions button,.town-day-stats button{border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--paper);text-align:left}
+.town-quick button:first-child{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.town-quick small,.function-actions small{display:block;font-size:12px;color:var(--muted)}
+.function-actions button:hover,.town-quick button:hover,.building-links button:hover,.work-return:hover{background:var(--accent-soft)}
+.work-header-actions .work-find{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.work-return{max-width:12em;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:799px){.town-quick{display:grid;grid-template-columns:1fr 1fr}.town-quick button:first-child{grid-column:1/-1}.work-return{max-width:9em}.setup-dialog:has(.function-search){width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.session-activity h1 small{font-size:9px}.phone-workspace-bar:has(.session-activity) .phone-device-button span{display:none}}
+
+.function-more>summary{cursor:pointer;margin:10px 0;padding:6px 0;font-weight:600}
+
+.work-context .session-activity h1:only-child{max-width:100%}
+.session-activity .activity-mobile-status,.session-activity-list .activity-mobile-status{display:flex;align-items:center;white-space:nowrap}
+.activity-new-reply{margin-left:5px;font-size:11px;font-weight:650;color:var(--accent)}
+.activity-overflow-running{display:block;font-size:11px;font-weight:700;line-height:1.25;color:#096545}
+html[data-theme=dark] .activity-overflow-running{color:#83e1af}
+.phone-workspace-bar .session-activity h1:has(:is(.session-running-badge,.session-paused-badge)){min-width:min(4.5rem,100%)}
+.phone-workspace-bar :is(.session-running-badge,.session-paused-badge){padding:1px 5px;font-size:11px;line-height:14px}
+.phone-workspace-bar .activity-mobile-status .activity-new-reply{width:7px;height:7px;flex:none;border-radius:50%;background:var(--accent);font-size:0}

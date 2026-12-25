@@ -1,0 +1,50 @@
+.market-manager.application-center { background:var(--paper); }
+.market-manager .manager-content { max-width:880px; }
+.android-workspace .market-manager .market-toolbar,.android-workspace .manager-heading h1 { display:none; }
+.android-workspace .manager-heading .market-search { width:100%; }
+.manager-heading { margin-bottom:16px; }
+.manager-filters { display:inline-flex; max-width:100%; background:var(--raised); padding:3px; border-radius:14px; }
+.manager-filters button { min-width:64px; min-height:42px; padding:0 13px; background:none; border:0; border-radius:11px; color:var(--muted); font:inherit; font-weight:600; cursor:pointer; }
+.manager-filters button[aria-pressed=true] { background:var(--white); color:var(--ink); }
+.manager-group { margin:22px 0 0; }
+.manager-group h2 { display:flex; align-items:baseline; gap:8px; margin:0 0 8px 3px; color:var(--ink); font-size:1.04rem; }
+.manager-group h2 span { color:var(--muted); font-size:.88rem; font-weight:400; }
+.manager-list { margin:0; padding:0 16px; list-style:none; background:var(--white); border:1px solid var(--line); border-radius:18px; }
+.manager-list li { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:13px; padding:13px 0; min-height:68px; box-sizing:border-box; }
+.manager-list li+li::before { content:""; position:absolute; inset:0 0 auto 59px; border-top:1px solid var(--line); }
+.manager-list .market-mark { width:46px; height:46px; border-radius:13px; font-size:1.05rem; }
+.manager-app-icon { position:relative; }
+.manager-app-icon .market-pin-toggle { inset:0; width:100%; height:100%; align-items:flex-start; justify-content:flex-end; }
+.manager-app-icon .market-pin-toggle>span { margin-block-start:-3px; margin-inline-end:-3px; }
+.manager-app-info h3 { margin:0; font-size:1.05rem; line-height:1.35; overflow-wrap:anywhere; }
+.manager-app-info p { margin:3px 0 0; color:var(--muted); font-size:.9rem; line-height:1.45; overflow-wrap:anywhere; }
+.market-manager .manager-action { display:inline-grid; place-items:center; min-width:64px; min-height:44px; padding:0; background:none; border:0; color:var(--accent); font:inherit; font-weight:650; cursor:pointer; }
+.manager-action span { min-width:58px; padding:5px 12px; box-sizing:border-box; border-radius:100px; background:var(--accent-soft); text-align:center; }
+.manager-action[data-installed=true] { color:var(--muted); }
+.manager-action[data-installed=true] span { background:var(--sidebar); }
+.manager-support { margin-top:22px; }
+.market-manager .market-support { margin:0; border-top:1px solid var(--line); }
+.market-manager .market-support>summary { min-height:46px; padding:8px 4px; box-sizing:border-box; width:100%; color:var(--muted); font-size:.94rem; }
+.market-package-tools,.manager-support-body { padding:0 4px 14px; }
+.market-package-tools { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+.market-package-tools p { flex-basis:100%; margin:0; color:var(--muted); }
+.market-package-tools :is(a,button) { display:inline-flex; align-items:center; min-height:44px; padding:0; border:0; background:none; color:var(--accent); font:inherit; cursor:pointer; text-decoration:none; }
+.manager-support-body dt { font-weight:600; }
+.manager-support-body dd { margin:3px 0; color:var(--muted); }
+.manager-support-body dl>div+div { margin-top:10px; }
+.market-install-feedback { display:flex; gap:7px; align-items:center; margin:12px 0; color:var(--positive); }
+.market-install-feedback[role=alert] { color:var(--danger); }
+.manager-empty { margin:24px 0; color:var(--muted); }
+.setup-dialog:has(.manager-confirm) { max-width:min(360px,calc(100vw - 24px)); }
+.manager-confirm p { color:var(--muted); margin:12px 0 18px; }
+.manager-confirm>div { display:flex; gap:8px; justify-content:flex-end; }
+.manager-confirm>div button { min-height:44px; min-width:70px; background:var(--sidebar); color:var(--ink); border:0; border-radius:12px; font:inherit; cursor:pointer; }
+.manager-confirm>div .manager-destructive { background:var(--danger); color:var(--white); }
+.market-manager :is(button,input,a,summary):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media(max-width:540px) {
+  .manager-filters { display:flex; }
+  .manager-filters button { min-height:44px; min-width:0; flex:1; white-space:nowrap; padding-inline:4px; }
+  .manager-list { padding-inline:12px; }
+  .manager-list li { gap:10px; }
+  .manager-list li+li::before { inset-inline-start:56px; }
+}

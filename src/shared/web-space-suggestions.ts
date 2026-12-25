@@ -1,0 +1,3 @@
+import {z} from 'zod';import {spaceId,spaceFile,spacePage,spaceTheme} from './web-spaces.js';
+export const spaceProposal=z.object({version:z.literal(1),spaceId,baseRevision:z.number().int().nonnegative(),sources:z.array(z.object({fileId:spaceId,version:z.string().min(1).max(128)}).strict()).max(100),edits:z.array(spaceFile.pick({id:true,name:true,note:true,tags:true,relations:true}).omit({id:true}).partial().extend({fileId:spaceId}).strict()).max(100),pages:z.array(spacePage).max(200).optional(),theme:spaceTheme.optional()}).strict();
+export const applySpaceProposal=spaceProposal.extend({requestId:spaceId}).strict();

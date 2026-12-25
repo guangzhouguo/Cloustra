@@ -1,0 +1,64 @@
+.application-workspace .source-sidebar-head { display:flex; align-items:center; gap:8px; margin:0 4px; }
+.application-workspace .source-sidebar-head .brand { min-width:0; flex:1; padding:0; gap:8px; }
+.application-workspace .source-sidebar-head .brand strong { font-size:16px; }
+.application-workspace .source-sidebar-head .brand small { display:none; }
+.application-workspace .source-sidebar-head .codex-account-entry { flex:none; min-height:34px; padding:5px 6px; gap:4px; border:0; background:transparent; font-size:11px; }
+.application-workspace .source-sidebar-head .codex-account-entry:hover { background:var(--accent-soft); }
+.application-workspace .source-sidebar-head .application-mark { width:34px; height:34px; border-radius:10px; }
+.application-workspace .source-sidebar-head .source-primary { width:34px; height:34px; min-height:34px; padding:0; margin:0; flex:none; justify-content:center; gap:0; font-size:0; background:transparent; border:0; }
+.application-workspace .source-sidebar-head .source-primary svg:first-child { display:none; }
+.application-workspace .source-sidebar-head .source-primary svg:last-child { width:17px; height:17px; margin:0; }
+.application-workspace .sidebar-search-controls { display:grid; grid-template-columns:minmax(0,1fr) 32px; gap:0 4px; align-items:start; flex:none; }
+.application-workspace .sidebar-search-controls .archive-filter { grid-row:2; grid-column:1 / -1; }
+.application-workspace .sidebar-search-controls .sidebar-refresh { grid-row:1; grid-column:2; }
+.application-workspace .sidebar-divider { margin:12px 9px 10px; }
+.application-workspace .source-footer { padding-top:10px; }
+.codex-recent-sessions { margin:0 0 12px; padding:0 0 10px; border-bottom:1px solid var(--line); }
+.codex-project-heading-row.codex-project-manageable.project-order-enabled { grid-template-columns:26px minmax(0,1fr) 36px 36px; }
+.project-order-handle { width:26px; min-height:36px; display:flex; align-items:center; justify-content:center; border:0; border-radius:6px; padding:0; color:var(--muted); background:transparent; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:22px; }
+.project-order-handle:hover,.project-order-handle:focus-visible { color:var(--accent); background:var(--accent-soft); }
+.project-order-handle:disabled { opacity:.35; cursor:default; }
+.codex-project[data-project-order-source] { opacity:.55; }
+.codex-project[data-project-order-id] { position:relative; }
+.codex-project[data-project-order-edge]::before { content:''; position:absolute; left:0; right:0; height:3px; border-radius:2px; background:var(--accent); z-index:2; pointer-events:none; }
+.codex-project[data-project-order-edge="before"]::before { top:-3px; }
+.codex-project[data-project-order-edge="after"]::before { bottom:-3px; }
+.project-order-confirm { display:flex; align-items:center; gap:6px; margin:10px 0; }
+.project-order-confirm input { width:auto; }
+.project-order-actions { margin-bottom:10px; }
+@media(max-width:799px),(pointer:coarse) {
+ .codex-project-heading-row.codex-project-manageable.project-order-enabled { grid-template-columns:30px minmax(0,1fr) 42px 42px; }
+ .project-order-handle { width:30px; min-height:42px; }
+}
+.codex-recent-sessions h3 { margin:3px 10px 6px; color:var(--muted); font-size:11px; font-weight:600; }
+.codex-recent-sessions .codex-thread-row { min-height:38px; gap:8px; }
+.codex-recent-sessions .codex-thread-row>svg { flex:none; color:var(--muted); }
+.codex-thread-row>.codex-session-pending,
+.codex-session-pending { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-width:19px; height:19px; padding:0 5px; border-radius:10px; background:var(--theme-confirm-bg,#f3d693); color:var(--theme-confirm-text,#78551b); font-size:11px; font-weight:700; line-height:1; white-space:nowrap; }
+
+@media (max-width:799px), (any-pointer:coarse) {
+  .workspace-shell .application-workspace .sidebar,
+  .workspace-shell .application-workspace .sidebar.open { padding:8px 10px max(8px,env(safe-area-inset-bottom)); overflow:hidden; }
+  .workspace-shell .application-workspace .source-sidebar-head { min-height:44px; flex-shrink:0; padding:0 3px; }
+  .workspace-shell .application-workspace .source-sidebar-head .brand { display:none; }
+  .workspace-shell .application-workspace .source-sidebar-head .source-primary,
+  .workspace-shell .application-workspace .sidebar-search-controls .sidebar-refresh { display:flex; flex:none; width:44px; height:44px; min-height:44px; }
+  .workspace-shell .application-workspace .source-sidebar-head .codex-account-entry { flex:1; min-height:44px; justify-content:flex-start; }
+  .workspace-shell .application-workspace .sidebar-search-controls { display:flex; flex:0 0 auto; gap:6px; align-items:center; margin-bottom:6px; }
+  .workspace-shell .application-workspace .sidebar-divider { margin:2px 5px; flex-shrink:0; }
+  .workspace-shell .application-workspace .sidebar-section-head { padding:0 8px 3px; flex-shrink:0; min-height:30px; }
+  .workspace-shell .application-workspace .sidebar .search { flex:1; min-width:0; min-height:44px; margin:0; padding:5px 8px; }
+  .workspace-shell .application-workspace .sidebar .search input { font-size:16px; }
+  .workspace-shell .application-workspace .sidebar .archive-filter { margin:0; min-width:0; width:88px; flex:none; font-size:12px; }
+  .workspace-shell .application-workspace .sidebar .archive-filter>span { display:none; }
+  .workspace-shell .application-workspace .sidebar .archive-filter select { width:100%; min-width:0; min-height:44px; font-size:12px; padding:2px 0; }
+  .workspace-shell .application-workspace .sidebar .source-footer { display:none; }
+  .workspace-shell .application-workspace .codex-sidebar-tree { padding:0 3px 8px; flex:1; min-height:0; overscroll-behavior:contain; }
+  .workspace-shell .application-workspace .codex-sidebar-section { margin-bottom:10px; }
+  .workspace-shell .application-workspace .codex-sidebar-section h3 { margin:4px 8px; }
+  .workspace-shell .application-workspace .codex-project { margin:3px 0 7px; }
+  .workspace-shell .application-workspace .codex-thread-row { min-height:42px; padding:8px; }
+  .workspace-shell .application-workspace .codex-thread-row>span { font-size:14px; }
+  .workspace-shell .application-workspace .codex-project-heading { min-height:38px; padding:6px 8px; }
+  .workspace-shell .application-workspace .codex-recent-sessions { margin-bottom:8px; padding-bottom:8px; }
+}

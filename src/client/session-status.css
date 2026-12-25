@@ -1,0 +1,40 @@
+.session-unread-dot,.codex-thread-row>.session-unread-dot {
+  display:inline-block; flex:none; width:8px; height:8px; border-radius:50%; background:#287cf5;
+}
+.office-session-avatar>.session-unread-dot {
+  position:absolute; right:1px; top:1px; box-shadow:0 0 0 6px #fff;
+}
+:is(.office-sidebar-session,.office-directory-row,.town-choice-list,.codex-thread-row,.android-session-meta,.cs-session-row,.recent-session-copy) :is(.session-running-badge,.session-paused-badge) {
+  display:inline-flex; align-items:center; flex:none; padding:2px 7px; border-radius:20px;
+  background:var(--session-badge-bg,#096545); color:var(--session-badge-fg,#fff); font-size:12px; font-weight:700; line-height:16px; white-space:nowrap;
+}
+.session-paused-badge { --session-badge-bg:#914e00; color:var(--session-badge-bg); }
+html[data-theme=dark] .session-running-badge { --session-badge-bg:#83e1af; --session-badge-fg:#102c20; }
+html[data-theme=dark] .session-paused-badge { --session-badge-bg:#ffd08a; --session-badge-fg:#402300; }
+
+@media (max-width:760px) {
+ .application-workspace .codex-sidebar-tree .codex-session-pending,
+ .application-workspace .codex-sidebar-tree .session-unread-dot { display:none; }
+}
+
+/* The project session header keeps the title and its status in the available space. */
+.android-detail-mast[data-session-heading] { height:56px; gap:4px; }
+.android-detail-mast[data-session-heading] .android-detail-title { position:static; flex:1; min-width:0; }
+.android-detail-mast[data-session-heading] .session-activity { gap:8px; }
+.android-detail-mast[data-session-heading] .session-detail-heading { flex:1; min-width:0; }
+.android-detail-mast[data-session-heading] h1 { text-align:start; font-size:18px; line-height:24px; }
+.session-detail-meta { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:13px; line-height:18px; }
+.session-detail-meta>span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.session-detail-meta small { flex:none; color:var(--accent); font-size:12px; font-weight:600; }
+.session-detail-meta :is(.session-running-badge,.session-paused-badge) { display:inline-flex; align-items:center; gap:3px; }
+.android-detail-mast[data-session-heading] .android-back {flex:none}
+@media (max-width:379px) {
+ .android-detail-mast[data-session-heading] { gap:0; }
+ .android-detail-mast[data-session-heading] .session-activity { gap:4px; }
+}
+.application-workspace[data-phone-detail]>.main>.topbar {
+ height:auto; min-height:0; flex-wrap:wrap; justify-content:flex-end; padding:0 12px;
+}
+.application-workspace[data-phone-detail]>.main>.topbar:not(:has(button,.session-upload-header,.native-inference-warning,.cloud-offline-badge)),
+.application-workspace[data-phone-detail] .application-content>.application-welcome h2,
+.application-workspace[data-phone-detail] .application-content>.page-intro h2 { display:none; }

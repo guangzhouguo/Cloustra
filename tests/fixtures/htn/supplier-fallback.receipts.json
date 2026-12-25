@@ -1,0 +1,12 @@
+[
+  {
+    "step": "95bca4c0bebd463ad4f8b376",
+    "outcome": "pass",
+    "evidence": "模拟回执：三份报价的含税口径和有效期均已核实"
+  },
+  {
+    "step": "16b9c529eafd29a5dd2099b2",
+    "outcome": "failed",
+    "evidence": "模拟回执：报告执行器未生成交付物，已确认调用结束"
+  }
+]

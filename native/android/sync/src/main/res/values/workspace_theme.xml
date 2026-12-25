@@ -1,0 +1,24 @@
+<resources>
+    <style name="CloustraWorkspace" parent="CloustraPlatform">
+        <item name="android:colorAccent">@color/workspace_accent</item>
+        <item name="android:windowBackground">@color/workspace_canvas</item>
+        <item name="android:colorBackground">@color/workspace_canvas</item>
+        <item name="android:textColorPrimary">@color/workspace_ink</item>
+        <item name="android:textColorSecondary">@color/workspace_muted</item>
+        <item name="android:statusBarColor">@color/workspace_canvas</item>
+        <item name="android:navigationBarColor">@color/workspace_canvas</item>
+        <item name="android:windowLightStatusBar">@bool/workspace_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/workspace_light_bars</item>
+        <item name="android:buttonStyle">@style/CloustraButton</item>
+    </style>
+    <style name="CloustraButton" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/workspace_control</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:textColor">@color/workspace_button_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {assertManagedIdentity} from '../../scripts/lib/orchestration-release-identity.mjs';
+const good=()=>({pid:123,startedAt:'Fri Oct 23 01:00:00 2026',command:'/usr/local/bin/node /isolated/app/dist/server/server/index.js',instanceId:'11111111-1111-4111-8111-111111111111',dataDir:'/isolated/data',root:'/isolated/app',port:57891});
+test('exact observed identity permits stopping only the owned instance',()=>{assert.equal(assertManagedIdentity(good(),good()),true);});
+test('PID reuse, instance replacement, command/root/data/port mismatch all fail closed',()=>{for(const patch of [{pid:124},{startedAt:'different birth'},{command:'node elsewhere'},{instanceId:'22222222-2222-4222-8222-222222222222'},{dataDir:'/other/data'},{root:'/other/app'},{port:57892}])assert.throws(()=>assertManagedIdentity(good(),{...good(),...patch}),e=>e.code==='HOST_IDENTITY_MISMATCH');});
+test('malformed identity cannot match itself',()=>{for(const patch of [{pid:0},{pid:1.5},{startedAt:''},{command:''},{instanceId:'bad'},{dataDir:'relative'},{root:'relative'},{port:80}]){const v={...good(),...patch};assert.throws(()=>assertManagedIdentity(v,v),e=>e.code==='HOST_IDENTITY_INVALID');}for(const v of [null,[],{},'x'])assert.throws(()=>assertManagedIdentity(v,v),e=>e.code==='HOST_IDENTITY_INVALID');});
+test('neither caller record is mutated',()=>{const a=good(),b=good(),before=JSON.stringify([a,b]);assertManagedIdentity(a,b);assert.equal(JSON.stringify([a,b]),before);});

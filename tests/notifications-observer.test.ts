@@ -1,0 +1,22 @@
+import {it,expect,afterEach} from 'vitest';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID,createECDH} from 'node:crypto';
+import {NotificationStore} from '../src/server/notifications/store';import {NotificationObserver,type NotificationObservation} from '../src/server/notifications/observer';
+const cleanup:Array<()=>void>=[];afterEach(()=>{for(const close of cleanup.splice(0).reverse())close();});
+function fixture(){const root=mkdtempSync(join(tmpdir(),'butler-notify-watch-'));cleanup.push(()=>rmSync(root,{recursive:true,force:true}));const store=new NotificationStore(join(root,'notifications.sqlite'));cleanup.push(()=>store.close());const key=createECDH('prime256v1');key.generateKeys();store.subscribe('public:fixture',randomUUID(),{endpoint:'https://web.push.apple.com/fixture',expirationTime:null,keys:{p256dh:key.getPublicKey().toString('base64url'),auth:Buffer.alloc(16,1).toString('base64url')}},'');return {store,observer:new NotificationObserver(store)};}
+const state=(patch:Partial<NotificationObservation>={}):NotificationObservation=>({key:'codex:fixture',source:'codex',sessionId:'fixture',title:'fixture',runId:'turn-one',status:'running',updatedAt:new Date().toISOString(),ordinal:1,hasResult:false,...patch});
+it('baselines historical results, notifies a new complete round once, and ignores duplicate or older snapshots',()=>{
+ const {store,observer}=fixture();observer.observe([state({status:'completed',hasResult:true})]);expect(store.pending(Date.now())).toEqual([]);
+ observer.observe([state({runId:'turn-two',ordinal:2,status:'completed',hasResult:true})]);expect(store.pending(Date.now())).toHaveLength(1);
+ observer.observe([state({runId:'turn-two',ordinal:2,status:'completed',hasResult:true})]);observer.observe([state({status:'completed',hasResult:true})]);expect(store.pending(Date.now())).toHaveLength(1);
+});
+it('uses persisted running state after observer restart without requiring a browser or websocket',()=>{const {store,observer}=fixture();observer.observe([state()]);new NotificationObserver(store).observe([state({status:'completed',hasResult:true})]);expect(store.pending(Date.now())).toHaveLength(1);});
+it('does not report completion on unknown/disconnected/interrupted state or a tool-only terminal snapshot',()=>{
+ const {store,observer}=fixture();observer.observe([state()]);for(const status of ['unknown','completed'] as const)observer.observe([state({status})]);expect(store.pending(Date.now())).toEqual([]);
+ observer.observe([state({status:'completed',hasResult:true})]);expect(store.pending(Date.now())).toHaveLength(1);
+});
+it('tracks different UW discussions and failures independently from native execution',()=>{
+ const {store,observer}=fixture(),uw=state({key:'discussion:fixture',source:'discussion'});observer.observe([state(),uw]);observer.observe([state({status:'failed'}),{...uw,status:'completed',hasResult:true}]);expect(store.pending(Date.now()).map(j=>j.event.kind).sort()).toEqual(['completed','failed']);
+});
+it('notifies a current input request once without claiming the task completed',()=>{const {store,observer}=fixture();observer.observe([state({status:'input',inputId:'question-one'})]);observer.observe([state({status:'input',inputId:'question-one'})]);observer.observe([state({status:'input',inputId:'question-two'})]);expect(store.pending(Date.now()).map(j=>j.event.kind)).toEqual(['input','input']);});
+it('does not resurrect stale input or lose terminal proof after completion',()=>{const {store,observer}=fixture();observer.observe([state()]);observer.observe([state({status:'completed',hasResult:true})]);observer.observe([state({status:'completed',hasResult:false})]);observer.observe([state({status:'input',inputId:'stale'})]);expect(store.pending(Date.now()).map(j=>j.event.kind)).toEqual(['completed']);});
+
+it('does not replay historical collaboration questions on later scans, but notifies a new question once',()=>{const {store,observer}=fixture();const old=state({key:'orchestration:old',source:'orchestration',status:'input',inputId:'old-question',updatedAt:'2020-01-01T00:00:00Z',completedAt:'2020-01-01T00:00:00Z'});observer.observe([old]);observer.observe([old]);expect(store.pending(Date.now())).toHaveLength(0);const current={...old,inputId:'new-question',updatedAt:new Date().toISOString(),completedAt:new Date().toISOString()};observer.observe([current]);observer.observe([current]);expect(store.pending(Date.now())).toHaveLength(1);});

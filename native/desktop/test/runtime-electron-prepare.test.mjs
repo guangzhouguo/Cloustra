@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,readFile,cp,rm,realpath} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {generateKeyPairSync} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {createDelta} from '../updates/delta.mjs';
+
+test('actual Electron prepares a signed runtime update from an ASAR-packaged updater', {skip:process.platform!=='darwin',timeout:30000},async t=>{
+ const directory=await realpath(await mkdtemp(join(tmpdir(),'cloustra-prepare-asar-')));t.after(()=>rm(directory,{recursive:true,force:true}));
+ const run=promisify(execFile),asar=await import('../node_modules/@electron/asar/lib/asar.js'),electron=(await import('../node_modules/electron/index.js')).default;
+ const source=join(directory,'source'),archive=join(directory,'updater.asar'),root=join(directory,'host'),appPath=join(directory,'Shell.app'),resources=join(appPath,'Contents/Resources'),target=join(directory,'target');
+ for(const path of [source,resources,join(appPath,'Contents/MacOS'),join(root,'dist'),join(root,'.local/development'),join(root,'scripts')])await mkdir(path,{recursive:true,mode:0o700});
+ await cp(new URL('../updates',import.meta.url),join(source,'updates'),{recursive:true});await asar.createPackage(source,archive);
+ await writeFile(join(root,'scripts/lifecycle.mjs'),"throw Error('Preparation must not touch a backend')");
+ await writeFile(join(appPath,'Contents/Info.plist'),'<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.cloustra.prepare-fixture</string><key>CFBundleExecutable</key><string>Butler Browser Dev</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>');
+ await cp('/usr/bin/true',join(appPath,'Contents/MacOS/Butler Browser Dev'));await cp('/usr/bin/true',join(resources,'cloustra-swap'));
+ const keys=generateKeyPairSync('ed25519'),publicKey=keys.publicKey.export({type:'spki',format:'pem'}),descriptor={format:'cloustra-fixed-shell-v1',compatibility:{fixture:1}};
+ await writeFile(join(resources,'cloustra-update-public.pem'),publicKey);await writeFile(join(resources,'cloustra-bootstrap.json'),JSON.stringify(descriptor));await writeFile(join(resources,'app.asar'),await readFile(archive));
+ await run('/usr/bin/codesign',['--force','--deep','--sign','-',appPath]);await cp(resources,target,{recursive:true});await writeFile(join(target,'feature'),'module B');
+ const proof=await createDelta({baseRoots:{shell:resources},targetRoots:{shell:target},privateKey:keys.privateKey,metadata:{version:'0.3.28',buildId:'development-prepare-fixture',channel:'development',compatibility:descriptor.compatibility}});
+ const payload=join(directory,'payload');await writeFile(payload,proof);
+ const options={appPath,root,node:await realpath(process.execPath),transactionRoot:join(directory,'recovery'),descriptor};
+ const driver=`import{app}from'electron';import{readFile}from'node:fs/promises';import{join}from'node:path';import{prepareRuntimeUpdate}from${JSON.stringify(pathToFileURL(join(archive,'updates/prepare-runtime.mjs')).href)};import{inspectDelta}from${JSON.stringify(pathToFileURL(join(archive,'updates/delta.mjs')).href)};app.setPath('userData',${JSON.stringify(join(directory,'profile'))});try{const buffer=await readFile(${JSON.stringify(payload)}),publicKey=${JSON.stringify(publicKey)},{manifest}=inspectDelta(buffer,publicKey);const prepared=await prepareRuntimeUpdate({...${JSON.stringify(options)},buffer,publicKey,manifest});const worker=await readFile(join(prepared.config.transactionDir,'worker.mjs'),'utf8');if(!worker.includes('applyTransaction'))throw Error('Worker missing');console.log('PACKAGED_UPDATER_PREPARED');app.exit(0);}catch(error){console.error(error.stack);app.exit(1);}`;
+ const script=join(directory,'driver.mjs');await writeFile(script,driver);const env={...process.env};for(const name of ['ELECTRON_RUN_AS_NODE','NODE_OPTIONS','NODE_PATH'])delete env[name];
+ const result=await run(electron,[script],{env,timeout:20000,maxBuffer:65536});assert.match(result.stdout,/PACKAGED_UPDATER_PREPARED/);
+});

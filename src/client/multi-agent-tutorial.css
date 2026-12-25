@@ -1,0 +1,37 @@
+.agent-tutorial-entry{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--accent);border-color:transparent!important;white-space:nowrap!important}
+.agent-tutorial-entry svg{width:17px;height:17px;flex:none}
+/* Leave room to scroll a highlighted control above the coach mark on shorter screens. */
+.agent-tutorial-stage{padding-bottom:min(440px,70dvh)}
+.unified-agent-workspace [data-agent-tour]{scroll-margin-block-start:12px}
+.agent-tutorial-shell{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#1d1d1f;overflow:hidden;box-sizing:border-box}
+.agent-tutorial-shell::backdrop{background:transparent}
+.agent-tutorial-shell *{box-sizing:border-box}
+.agent-tutorial-veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.agent-tutorial-highlight{position:absolute;border:2px solid #fff;border-radius:14px;box-shadow:0 0 0 3px #458de0,0 0 24px #1d68d34d;pointer-events:none}
+.agent-tutorial-card{position:absolute;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:#fff;border:1px solid #ffffff80;border-radius:20px;box-shadow:0 16px 64px #08182f38,0 3px 12px #08182f1c;overflow:hidden;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left}
+.agent-tutorial-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 8px 20px;flex-shrink:0}
+.agent-tutorial-kicker{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#43607e;letter-spacing:.1px}
+.agent-tutorial-kicker svg{width:18px;height:18px}
+.agent-tutorial-card button{font:inherit;cursor:pointer;touch-action:manipulation;min-height:44px;border:0;border-radius:10px}
+.agent-tutorial-close{width:44px;padding:0;background:transparent;color:#6e6e73;font-size:26px!important;line-height:1}
+.agent-tutorial-close:hover,.agent-tutorial-previous:hover{background:#edf2f8}
+.agent-tutorial-progress{height:3px;background:#edf2f8;flex-shrink:0}
+.agent-tutorial-progress span{display:block;height:100%;background:#0868d2;transition:width .18s ease-out}
+.agent-tutorial-copy{padding:18px 22px 8px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.agent-tutorial-count{font-size:12px;color:#64758a;margin:0 0 10px;font-variant-numeric:tabular-nums}.agent-tutorial-count span{font-size:11px;color:#7d8794}
+.agent-tutorial-copy h3{font-size:21px;font-weight:650;line-height:1.4;letter-spacing:-.4px;margin:0 0 12px;color:inherit}
+.agent-tutorial-copy>p:not(.agent-tutorial-count){margin:0 0 12px;overflow-wrap:anywhere}
+.agent-tutorial-hint{padding:12px 14px;border-radius:12px;background:#f0f6fe;color:#33516f;font-size:13px;line-height:1.7}
+.agent-tutorial-legacy-note{font-size:12px;color:#796747}
+.agent-tutorial-card footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 16px;flex-shrink:0}
+.agent-tutorial-previous{color:#4f6073;background:transparent;padding:10px 12px}.agent-tutorial-previous:disabled{opacity:.35;cursor:default}
+.agent-tutorial-next{display:flex;align-items:center;justify-content:center;gap:20px;min-width:116px;padding:10px 16px;background:#0868d2;color:#fff;font-weight:600!important}.agent-tutorial-next:hover{background:#005abf}
+.agent-tutorial-card button:focus-visible{outline:3px solid #72adf2;outline-offset:-3px}
+.agent-tutorial-example{padding:24px!important;background:var(--white);border:1px solid var(--line);border-radius:18px}
+.agent-tutorial-example-label{font-size:12px;font-weight:600;letter-spacing:.4px;color:var(--accent);margin:0 0 18px}
+.agent-tutorial-example-result{line-height:1.8;padding:8px 0 20px}.agent-tutorial-example-result h4{margin:0}.agent-tutorial-example-result ul{padding-left:22px}
+.agent-tutorial-example-actions{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0}.agent-tutorial-example-actions p{width:100%;margin:0 0 6px;color:var(--muted);font-size:13px}.agent-tutorial-example-actions .button{display:inline-flex;align-items:center;padding:10px 16px;border:1px solid var(--line);cursor:default}
+.agent-tutorial-legacy{height:100%;min-height:0;display:flex;flex-direction:column}.agent-tutorial-legacy>.agent-task-center{flex:1;min-height:0}.agent-tutorial-legacy-heading{display:flex;align-items:center;justify-content:space-between;padding:8px 24px;gap:12px}.agent-tutorial-legacy-heading p{font-size:13px;margin:0}
+html[data-theme=dark] .agent-tutorial-card{background:#242426;color:#f5f5f7;border-color:#49494d;box-shadow:0 16px 64px #0007}html[data-theme=dark] .agent-tutorial-kicker,html[data-theme=dark] .agent-tutorial-count{color:#b5c6d9}html[data-theme=dark] .agent-tutorial-count span,html[data-theme=dark] .agent-tutorial-close{color:#aaaab0}html[data-theme=dark] .agent-tutorial-hint{background:#293b50;color:#c1d8ef}html[data-theme=dark] .agent-tutorial-progress,html[data-theme=dark] .agent-tutorial-previous:hover,html[data-theme=dark] .agent-tutorial-close:hover{background:#333d49}html[data-theme=dark] .agent-tutorial-previous{color:#c8d4e1}
+@media(max-width:600px){.agent-tutorial-entry{padding:8px!important;min-width:44px}.agent-tutorial-entry svg{display:none}.agent-tutorial-card{border-radius:18px}.agent-tutorial-copy{padding:16px 20px 4px}.agent-tutorial-copy h3{font-size:20px}.unified-agent-workspace .agent-center-heading{flex-wrap:wrap;row-gap:8px}.unified-agent-workspace .agent-center-heading-actions{margin-left:auto}.agent-tutorial-example{padding:18px!important}}
+@media(prefers-reduced-motion:reduce){.agent-tutorial-progress span{transition:none}}

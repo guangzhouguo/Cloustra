@@ -1,0 +1,10 @@
+.onlyoffice-panel{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--theme-surface,#fff);color:var(--ink)}
+.onlyoffice-panel>header{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:7px 14px;border-bottom:1px solid var(--line)}
+.onlyoffice-panel>header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+.onlyoffice-panel>header span{flex:1;color:var(--muted);font-size:13px}
+.onlyoffice-panel iframe{flex:1;min-height:0;width:100%;border:0}
+.onlyoffice-host-view{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column}.onlyoffice-host-view>button{align-self:flex-start}
+.onlyoffice-start{padding:clamp(16px,4vw,36px);line-height:1.6}
+.onlyoffice-panel button{font:inherit;color:inherit;background:var(--theme-surface,#fff);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.onlyoffice-panel button+button{margin-inline-start:8px}
+.onlyoffice-panel p[role=alert]{padding:8px 14px;color:var(--danger)}

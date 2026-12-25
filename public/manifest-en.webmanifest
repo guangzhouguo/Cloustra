@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Cloustra",
+  "short_name": "Cloustra",
+  "description": "Connect to your host and continue your chats and projects.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f4",
+  "theme_color": "#f7f7f4",
+  "icons": [
+    {
+      "src": "/icons/cloustra-octopus-192.png?v=octopus-v2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/cloustra-octopus-512.png?v=octopus-v2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/cloustra-octopus-maskable-512.png?v=octopus-v2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

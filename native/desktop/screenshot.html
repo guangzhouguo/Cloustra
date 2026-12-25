@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>截图预览 · 云舱</title>
+ <link rel="stylesheet" href="screenshot.css">
+ <script src="shell-language.js" defer></script><script src="screenshot.js" defer></script>
+</head>
+<body>
+ <header><div class="source-heading"><h1>框选截图区域</h1><p id="source">正在读取截图…</p></div><button id="close" type="button" aria-label="关闭截图预览">取消</button></header>
+ <main aria-label="当前页面截图">
+  <div id="capture-stage" hidden>
+   <img id="image" alt="当前页面可见区域的截图" draggable="false">
+   <div id="selection-surface" aria-label="拖动框选截图区域">
+    <div id="selection" role="group" aria-label="截图选区，方向键移动，聚焦边角后用方向键调整大小" tabindex="0" hidden>
+     <button class="handle nw" data-handle="nw" aria-label="调整左上角" type="button"></button>
+     <button class="handle n" data-handle="n" aria-label="调整上边" type="button"></button>
+     <button class="handle ne" data-handle="ne" aria-label="调整右上角" type="button"></button>
+     <button class="handle e" data-handle="e" aria-label="调整右边" type="button"></button>
+     <button class="handle se" data-handle="se" aria-label="调整右下角" type="button"></button>
+     <button class="handle s" data-handle="s" aria-label="调整下边" type="button"></button>
+     <button class="handle sw" data-handle="sw" aria-label="调整左下角" type="button"></button>
+     <button class="handle w" data-handle="w" aria-label="调整左边" type="button"></button>
+    </div>
+    <output id="dimensions" hidden></output>
+   </div>
+  </div>
+ </main>
+ <footer><div class="instructions"><p id="status" role="status">拖动框选，拖动选区移动，拖动边角调整大小。</p><p class="hint">双击选区或按 Enter 完成 · Esc 取消 · 方向键微调</p></div><div class="actions"><button id="reset" type="button" disabled>重新框选</button><button id="all" type="button" disabled>全选</button><button id="copy" type="button" disabled>复制图片</button><button id="save" type="button" disabled>保存 PNG…</button><button id="done" type="button" disabled>完成</button></div></footer>
+</body>
+</html>

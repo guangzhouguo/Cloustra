@@ -1,0 +1,6 @@
+import {z} from 'zod';
+export const economicsPolicySchema=z.object({
+ version:z.literal(1),tokenLimit:z.number().int().min(1).max(1e9),maxRequests:z.number().int().min(1).max(128),elapsedMsLimit:z.number().int().min(1000).max(86400000),
+ reserveTokens:z.object({codex:z.number().int().min(1).max(1e8),deepseek:z.number().int().min(1).max(1e8)}).strict(),contextMode:z.enum(['minimal','full']),receiptMode:z.literal('compact-v1').optional(),planningMode:z.literal('contract-v1').optional(),workflowMode:z.literal('reuse-v1').optional(),
+ rates:z.array(z.object({provider:z.enum(['codex','deepseek']),model:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/),currency:z.literal('USD'),inputPerMillion:z.number().finite().min(0).max(10000),cachedInputPerMillion:z.number().finite().min(0).max(10000),outputPerMillion:z.number().finite().min(0).max(10000),source:z.string().trim().min(1).max(500),asOf:z.string().regex(/^\d{4}-\d{2}-\d{2}$/)}).strict()).max(16).refine(rows=>new Set(rows.map(r=>r.provider+':'+r.model)).size===rows.length).optional(),
+}).strict().refine(p=>!p.planningMode||p.contextMode==='minimal',{message:'Contract planning requires minimal context'}).refine(p=>!p.workflowMode||p.planningMode==='contract-v1',{message:'Workflow reuse requires contract planning'});

@@ -1,0 +1,36 @@
+.codex-create{margin:8px 0}.codex-create-actions{display:flex;gap:8px}.codex-create-actions>button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;flex:1;padding:6px 9px;border:1px solid var(--theme-border, #d6dfd4);border-radius:8px;background:var(--theme-surface, #fff);color:var(--accent);font:inherit;font-size:12px;cursor:pointer}.codex-create-actions>button:disabled{opacity:.5;cursor:default}.codex-create-form{margin-top:8px;padding:10px;border:1px solid var(--theme-border, #d6dfd4);border-radius:10px;background:var(--theme-surface, #fff)}.codex-create-form h3{margin:0 0 8px;font-size:14px}.codex-create-form label{display:block;margin:8px 0;font-size:12px}.codex-create-form input,.codex-create-form select{box-sizing:border-box;width:100%;min-width:0;margin-top:4px;padding:8px;border:1px solid var(--theme-border, #d6dfd4);border-radius:7px;font:inherit;font-size:16px;background:var(--theme-surface, #fff);color:var(--ink)}.codex-create-form small{display:block;font-size:11px;color:var(--muted);margin-top:5px}.codex-create-error{font-size:12px;color:var(--theme-warning, #9c7254);overflow-wrap:anywhere}.codex-create-form .codex-create-actions{margin-top:12px}
+@media(max-width:799px),(max-width:1024px) and (pointer:coarse){.codex-create-actions>button{min-height:42px}}
+.codex-project-heading-row,.codex-project-list-heading{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;gap:2px}
+.codex-project-list-heading{margin:0 0 6px}
+.codex-project-list-heading>h3{margin:0 10px;color:var(--muted);font-size:12px;font-weight:600}
+.codex-project-create,.codex-new-project{display:contents}
+.codex-project-add{display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.codex-project-add:hover,.codex-project-add:focus-visible{background:var(--surface-soft,#eef2ed);color:var(--accent)}
+.codex-project-heading-row>.codex-project-heading{min-width:0}
+.codex-project-create>.codex-create-form,.codex-project-create>.codex-create-error,.codex-new-project>.codex-create-form,.codex-new-project>.codex-create-error{grid-column:1/-1;margin:4px 4px 8px;min-width:0}
+.codex-create-target{margin:0;color:var(--accent);font-size:12px;overflow-wrap:anywhere}
+.session-creation-settings{container-type:inline-size}
+.session-creation-details{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px}
+.session-creation-details>label{min-width:0;margin-top:0}
+.session-creation-settings small button{border:0;background:transparent;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+@container (max-width:280px){.session-creation-details{grid-template-columns:1fr;gap:0}}
+.codex-project-heading-row.codex-project-manageable{grid-template-columns:minmax(0,1fr) 36px 36px}
+.codex-project-removal,.codex-project-notice{margin:6px 4px;padding:10px;border:1px solid var(--theme-border,#d6dfd4);border-radius:10px;font-size:12px;overflow-wrap:anywhere}
+.codex-project-removal p,.codex-project-notice p{margin:0 0 8px;line-height:1.5}
+.codex-project-notice button{min-height:36px;padding:6px 10px;border:1px solid var(--theme-border,#d6dfd4);border-radius:7px;background:var(--theme-surface,#fff);color:var(--accent);font:inherit;cursor:pointer}
+@media(max-width:799px),(max-width:1024px) and (pointer:coarse){.codex-project-heading-row.codex-project-manageable{grid-template-columns:minmax(0,1fr) 42px 42px}.codex-project-notice button{min-height:42px}}
+@media(max-width:799px),(max-width:1024px) and (pointer:coarse){.codex-project-heading-row,.codex-project-list-heading{grid-template-columns:minmax(0,1fr) 42px}.codex-project-add{width:42px;height:42px}}
+
+/* The creation form must not remain below the visible part of the sidebar
+   when Safari opens the keyboard. Its fields scroll; actions stay in view. */
+.codex-create-dialog{position:fixed;box-sizing:border-box;width:min(440px,calc(100vw - 16px));max-width:none;max-height:calc(var(--mobile-viewport-height,100dvh) - 16px);padding:0;border:1px solid var(--theme-border,#d6dfd4);border-radius:12px;background:var(--theme-surface,#fff);color:var(--ink);overflow:hidden}
+.codex-create-dialog::backdrop{background:#152c2460}
+.codex-create-dialog>.codex-create-form{display:flex;flex-direction:column;box-sizing:border-box;min-height:0;max-height:calc(var(--mobile-viewport-height,100dvh) - 18px);margin:0;padding:14px;border:0;border-radius:0}
+.codex-create-dialog .codex-create-form>h3,.codex-create-dialog .codex-create-actions{flex:none}
+.codex-create-dialog .codex-create-fields{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding:8px}
+.codex-create-dialog .codex-create-fields label{margin:8px 0}
+@media(max-width:799px),(max-width:1024px) and (pointer:coarse){
+ .codex-create-dialog{top:calc(var(--mobile-viewport-top,0px) + 8px);bottom:auto;left:0;right:0;margin:0 auto}
+ .codex-create-dialog>.codex-create-form{padding:10px}
+ .codex-create-dialog input,.codex-create-dialog select{min-height:44px;font-size:16px}
+}

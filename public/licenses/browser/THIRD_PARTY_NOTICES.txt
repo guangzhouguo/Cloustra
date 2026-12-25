@@ -1,0 +1,5 @@
+MP4Box.js 2.4.1
+https://github.com/gpac/mp4box.js
+BSD-3-Clause; see mp4box-LICENSE in this directory.
+Used in the Mac browser backend to demultiplex/remultiplex MP4 compressed samples.
+No video re-encoding or screen capture is performed by this library.

@@ -1,0 +1,8 @@
+import {uiText} from '../language';
+import {useEffect,useRef,useState} from 'react';
+import {BUILTIN_BUILDINGS,type TownBuildingKind} from '../../shared/town-buildings';
+export function TownBuildingEditor({active,onClose,onSave}:{active:boolean;onClose:()=>void;onSave:(name:string,kind:TownBuildingKind)=>void}){
+ const [name,setName]=useState(''),[kind,setKind]=useState<TownBuildingKind>('office'),dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{if(active&&!dialog.current?.open)dialog.current?.showModal();else if(!active)dialog.current?.close();},[active]);
+ return <dialog ref={dialog} className="town-create-dialog" aria-label={uiText('新建建筑')} onCancel={e=>{e.preventDefault();onClose();}}><form onSubmit={e=>{e.preventDefault();if(name.trim())onSave(name.trim(),kind);}}><header><h3>{uiText('新建建筑')}</h3><button type="button" aria-label={uiText('关闭建筑编辑')} onClick={onClose}>×</button></header><label>{uiText('建筑名称')}<input value={name} maxLength={40} onChange={e=>setName(e.target.value)} placeholder={uiText('例如：设计工坊、灵感实验室')}/></label><label>{uiText('建筑样式')}<select aria-label={uiText('建筑样式')} value={kind} onChange={e=>setKind(e.target.value as TownBuildingKind)}>{BUILTIN_BUILDINGS.filter(b=>b.kind!=='post-office').map(b=><option key={b.id} value={b.kind}>{b.name}</option>)}</select></label><p className="town-muted">{uiText('每栋建筑都有独立的主题房间目录。创建后可在「编辑建筑」里调整位置和大小。')}</p><footer><button type="button" className="town-secondary" onClick={onClose}>{uiText('取消')}</button><button type="submit" className="town-primary" disabled={!name.trim()}>{uiText('创建建筑')}</button></footer></form></dialog>;
+}

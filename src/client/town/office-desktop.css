@@ -1,0 +1,211 @@
+.office-desktop{position:relative;width:100%;overflow:visible;isolation:isolate}
+.office-desktop-plane{position:relative}.office-scaled-space{position:relative}
+.office-session-window{position:absolute;display:flex;flex-direction:column;min-width:320px;min-height:360px;border:1px solid #bed0be;border-radius:12px;background:#fffefb;box-shadow:0 8px 25px #233a2b18;overflow:visible}
+.office-session-window>header{display:flex;align-items:center;flex:0 0 44px;min-width:0;border-radius:12px 12px 0 0;background:#f1f5eb;border-bottom:1px solid #dfe7d8;padding:0 6px}
+.town-workspace .office-window-grip{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:42px;text-align:left;border:0;background:none;color:#456650;padding:5px 8px;touch-action:none;cursor:grab}
+.office-window-grip strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.office-window-grip small{font-size:10px;color:#87957d}.office-window-actions{display:flex;flex:none;gap:2px}.town-workspace .office-window-actions button{border:0;background:transparent;color:#6c846c;width:32px;height:34px;border-radius:6px;font-size:20px}.office-window-actions button:hover{background:#e1e9da}
+.office-session-window>iframe{display:block;flex:1;width:100%;min-height:0;border:0;border-radius:0 0 12px 12px;background:#fafbf9}
+.town-workspace .office-resize{position:absolute;z-index:2;padding:0;border:0;background:transparent;touch-action:none;min-height:0;min-width:0;border-radius:4px}
+.office-resize-n,.office-resize-s{left:14px;right:14px;height:7px;cursor:ns-resize}.office-resize-n{top:-3px}.office-resize-s{bottom:-3px}.office-resize-e,.office-resize-w{top:14px;bottom:14px;width:7px;cursor:ew-resize}.office-resize-e{right:-3px}.office-resize-w{left:-3px}
+.office-resize-ne,.office-resize-nw,.office-resize-se,.office-resize-sw{width:15px;height:15px}.office-resize-ne{top:-4px;right:-4px;cursor:nesw-resize}.office-resize-nw{top:-4px;left:-4px;cursor:nwse-resize}.office-resize-se{bottom:-4px;right:-4px;cursor:nwse-resize}.office-resize-sw{bottom:-4px;left:-4px;cursor:nesw-resize}.office-resize-se:after{content:'';position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-right:2px solid #92ab92;border-bottom:2px solid #92ab92}
+.office-session-window.is-expanded{position:fixed;inset:16px;width:auto;height:auto;min-width:0;min-height:0;box-shadow:0 0 0 100vmax #233b2d66;z-index:40!important}.office-session-window.is-expanded .office-window-grip{cursor:default}.office-pointer-shield{position:fixed;inset:0;z-index:3;cursor:grabbing}.office-session-window.is-moving{user-select:none}
+@media(max-width:760px){.office-session-window.is-expanded{inset:6px}.office-window-grip small{display:none}.office-window-actions button{width:30px!important}}
+
+.town-workspace.is-office{padding:0 8px 16px}
+.is-office .town-topbar{min-height:50px;padding:4px 0;gap:8px;flex-wrap:nowrap}
+.is-office .town-brand{display:none}
+.is-office .town-topbar nav{width:auto;order:0;padding:3px;gap:2px;border-radius:9px}
+.is-office .town-topbar nav button{min-height:32px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.is-office .office-add-window{margin-left:auto;min-height:34px;padding:7px 10px;font-size:12px;border-radius:8px}
+.is-office .town-refresh{min-width:34px;min-height:34px;padding:4px}
+.is-office .town-refresh span{display:none}
+.is-office .town-office{padding-top:4px}
+
+.office-view-tools{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
+.town-workspace .office-view-tools button{min-height:30px;padding:5px 9px;border:1px solid #dce4d6;border-radius:7px;background:#fffefb;color:#456650;font-size:12px;white-space:nowrap}
+.office-zoom-controls{display:flex;gap:2px;margin-left:auto;flex:none}.town-workspace .office-zoom-controls button{padding:5px 7px}
+.office-phone-tabs{display:flex;overflow-x:auto;gap:4px;min-width:0;flex:1;scrollbar-width:none}.town-workspace .office-phone-tabs button[aria-selected=true]{background:#456650;color:#fff;border-color:#456650}
+.office-session-window.is-fitted{min-width:0}.office-session-window.is-fitted .office-window-grip{touch-action:auto;cursor:default}
+.town-workspace .office-overview-select{position:absolute;inset:44px 0 0;z-index:1;padding:0;border:0;border-radius:0 0 12px 12px;background:transparent;touch-action:pan-x pan-y}
+@media(max-width:760px){.office-view-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}.office-view-tools>*{flex-shrink:0}.office-phone-tabs{flex:0 0 auto;overflow:visible}.town-workspace .office-view-tools button{min-height:34px}.office-view-tools{position:sticky;top:0;z-index:30;background:#f7f8f2;padding:3px 0}.office-desktop{touch-action:pan-x pan-y}}
+
+.office-session-window.is-fitted>iframe{border-radius:0}
+
+.office-phone-menu{display:none}.office-directory-row{display:flex;align-items:center;border-bottom:1px solid var(--town-line)}.office-directory-row>button:first-child{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;color:var(--town-ink);text-align:left;padding:14px 0}.office-directory-row>button:first-child>.office-session-name{flex:1;min-width:0}.office-directory-row strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.office-session-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;font-weight:600;line-height:1;font-size:19px}.office-directory-shortcuts{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}.office-directory-shortcuts>button{border:1px solid var(--town-line);background:#f7faf2;border-radius:8px;padding:8px;font-size:12px;color:var(--town-ink)}
+@media(max-width:760px){
+ .town-workspace.is-office{padding:0}.is-office>.town-mobile-nav{padding:3px 8px 0}.is-office>.town-topbar{display:none}.is-office .town-office{padding:0}.town-office.is-conversation>.office-view-tools{display:none}
+ .office-session-window.is-fitted{border:0;border-radius:0;box-shadow:none}.office-session-window.is-fitted>header{display:none}.town-workspace .office-phone-menu{position:absolute;display:grid;place-items:center;z-index:2;top:5px;left:6px;width:38px;height:38px;min-height:38px;border:0;background:transparent;color:#627b69;font-size:23px;padding:0}
+ .town-workspace .office-directory-shade{display:flex;padding:0;align-items:stretch;justify-content:flex-start;background:#263c364d}.office-directory-shade>.office-directory{width:min(360px,88vw);height:100%;max-height:100%;border-radius:0;padding:18px 14px;box-shadow:8px 0 28px #203b3020;overflow-y:auto;overscroll-behavior:contain}.office-directory .town-choice-list{flex:none;overflow:visible}.office-directory .town-status{font-size:10px;white-space:nowrap;padding:4px}.office-directory>header{margin-bottom:10px}.office-empty{margin:12px}
+}
+
+.office-session-avatar{position:relative}
+
+/* Phone conversations own the visible viewport; navigation belongs to the left drawer. */
+@media(max-width:760px){
+ .town-workspace.is-office:has(.office-session-window.is-fitted:not([hidden]))>.town-mobile-nav{display:none}
+ .office-session-window.is-fitted{min-height:0}
+ .office-directory-shade>.office-directory{overflow-y:auto;overscroll-behavior:contain}
+ .office-directory .town-choice-list{flex:none;overflow:visible}
+ .office-directory .mobile-workspace-navigation{flex:none;margin-bottom:10px}
+ .town-workspace .office-directory .mobile-application-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:0;padding:4px 0}
+ .office-directory .mobile-application-switcher button{min-height:48px}
+ .town-workspace .office-directory-shade{inset:auto 0 auto 0;top:var(--mobile-viewport-top,0px);height:var(--mobile-viewport-height,100dvh)}
+}
+
+/* One conversation and a left directory, on both desktop and phone. Free placement stays in overview. */
+.town-workspace.is-office:has(>div:not([hidden]) .town-office.is-conversation),.town-workspace.is-room-conversation:has(>.town-building-content .town-office.is-conversation){padding:0}
+.town-workspace:is(.is-office,.is-room-conversation):has(>div:not([hidden]) .town-office.is-conversation,>.town-building-content .town-office.is-conversation)>.town-topbar,
+.town-workspace:is(.is-office,.is-room-conversation):has(>div:not([hidden]) .town-office.is-conversation,>.town-building-content .town-office.is-conversation)>.town-mobile-nav{display:none}
+.town-office.is-conversation{padding:0}
+.town-office.is-conversation>.office-view-tools{display:none}
+.office-session-window.is-fitted{min-height:0;border:0;border-radius:0;box-shadow:none}
+.office-session-window.is-fitted>header{display:none}
+.town-workspace .office-phone-menu{position:absolute;display:grid;place-items:center;z-index:2;top:5px;left:6px;width:38px;height:38px;min-height:38px;border:0;background:transparent;color:#627b69;font-size:23px;padding:0}
+.town-workspace .office-directory-shade{display:flex;padding:0;align-items:stretch;justify-content:flex-start;background:#263c364d}
+.office-directory-shade>.office-directory{width:min(360px,88vw);height:100%;max-height:100%;border-radius:0;padding:18px 14px;box-shadow:8px 0 28px #203b3020;overflow-y:auto;overscroll-behavior:contain}
+.office-directory .town-choice-list{flex:none;overflow:visible}.office-directory .town-status{font-size:10px;white-space:nowrap;padding:4px}.office-directory>header{margin-bottom:10px}
+.office-directory .mobile-workspace-navigation{display:block;flex:none;margin-bottom:10px}
+.town-workspace .office-directory .mobile-application-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:0;padding:4px 0}
+.office-directory .mobile-application-switcher button{min-height:48px}
+.is-room-conversation:has(.is-conversation) .town-section-heading{display:none}
+.is-room-conversation .town-room-detail{margin:0;padding:0;border:0}
+.town-room-files{background:var(--town-bg,#f8faf6);width:min(1200px,100%);height:min(900px,100%);display:flex;flex-direction:column;padding:12px;border-radius:12px;min-height:0}
+.town-room-files>header{display:flex;align-items:center;justify-content:space-between}
+.town-room-files>.town-file-panel{flex:1;min-height:0;height:auto;margin:0}
+
+@media(max-width:760px){
+ .town-workspace.is-office:has(.office-session-window.is-fitted:not([hidden]))>.town-notice{display:none}
+ .office-connection-details{flex:none;padding:8px 0;color:var(--town-muted);font-size:12px;overflow-wrap:anywhere}
+ .office-connection-details>summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+ .office-connection-details .direct-connection{max-width:none}
+}
+
+.office-directory-tools{flex:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--town-line)}
+@media(max-width:760px){
+ .town-workspace .office-session-window.is-fitted>.office-phone-menu{top:2px;left:2px;width:44px;height:44px;min-height:44px;line-height:1}
+ .office-directory>header{min-height:44px;margin:0 0 8px;flex:none}
+ .office-directory>header h3{margin:0;font-size:16px}
+}
+
+/* Desktop keeps the original Sessions beside the active conversation. */
+.town-office.has-session-sidebar{position:relative}
+.office-session-sidebar{position:absolute;inset:0 auto 0 0;display:flex;flex-direction:column;gap:10px;width:260px;padding:14px 12px;box-sizing:border-box;border-right:1px solid var(--town-line);background:var(--town-bg,#f7f8f2);min-height:0}
+.office-session-sidebar[hidden]{display:none}
+.office-session-sidebar>header{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+.office-session-sidebar>header>strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.town-workspace .office-session-sidebar>header>button{border:0;background:none;font-size:20px;color:var(--town-muted);min-width:36px;min-height:36px}
+.office-session-sidebar>input{width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--town-line);border-radius:8px;background:#fffefb;box-sizing:border-box}
+.office-sidebar-sessions{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.session-only h1[aria-haspopup="menu"],.office-window-grip[aria-haspopup="menu"],.office-overview-select[aria-haspopup="menu"],.office-phone-tabs [aria-haspopup="menu"],.office-sidebar-session[aria-haspopup="menu"],.office-directory-row>[aria-haspopup="menu"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.town-workspace .office-sidebar-session{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;padding:12px 8px;border:0;border-radius:8px;color:var(--town-ink);background:none}
+.town-workspace .office-sidebar-session[aria-current=page]{background:#e6eee2}
+/* Keep the selected fill stable when focus returns from a menu or dialog. */
+.town-workspace .office-sidebar-session:focus{outline:none}
+.town-workspace .office-sidebar-session:focus-visible .office-session-name strong{text-decoration:underline 2px;text-underline-offset:2px}
+.office-sidebar-session>.office-session-name{flex:1;min-width:0}
+.office-sidebar-session strong,.office-sidebar-session small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.office-sidebar-session strong{font-size:13px}.office-sidebar-session small{font-size:11px;color:var(--town-muted);margin-top:5px}
+.office-session-sidebar>.town-primary{flex:none;min-height:36px;font-size:12px}
+
+/* Persistent navigation remains reachable after the outer town toolbar is hidden. */
+.office-session-sidebar{padding-top:0}
+.office-session-sidebar>header,.office-directory>header{height:48px;min-height:48px;margin:0;gap:4px;flex:none;box-sizing:border-box}
+.office-directory-shade>.office-directory{padding-top:0}
+.office-view-navigation{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.town-workspace .office-view-navigation>button{border:0;background:none;color:var(--town-muted);padding:7px 10px;min-height:36px;white-space:nowrap;border-radius:8px;font-size:13px}
+.town-workspace .office-view-navigation>button[aria-current=page]{color:var(--town-ink);background:#e6eee2;font-weight:600}
+.town-workspace .office-back{min-width:32px;min-height:40px;font-size:26px;line-height:1;border:0;background:none;color:var(--town-ink);padding:0}
+.office-directory-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.office-room-name{display:block;flex:none;font-size:12px;color:var(--town-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.office-inline-session>.office-session-page{flex:1;height:100%}
+
+.office-directory-row>a{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:48px;padding:10px 8px;color:var(--town-ink);text-decoration:none}
+.office-directory-row>a:hover,.office-directory-row>a:focus-visible{background:#e6eee2;border-radius:8px}
+
+/* A fitted conversation fills its parent even if the host toolbar changes on its own. */
+.town-workspace:has(.town-office.is-conversation):is(.is-office,.is-room-conversation){display:flex;flex-direction:column}
+.town-workspace.is-office>div:has(>.town-office.is-conversation),
+.town-building-content:has(.town-office.is-conversation),.town-project-detail:has(.town-office.is-conversation),
+.town-office.is-conversation{display:flex;flex-direction:column;flex:1;min-height:0}
+.town-office.is-conversation>.office-desktop{flex:1;min-height:0}
+.is-conversation>.office-desktop>.office-scaled-space,.is-conversation .office-desktop-plane,.office-inline-session.is-fitted{position:absolute;inset:0;min-width:0}
+
+.workspace-host>div:has(>.town-workspace){height:100%;min-height:0}
+.collaboration-page .town-workspace.collaboration-embedded.is-room-conversation{height:100%;min-height:0}
+
+/* The sidebar only changes the local viewport. The shared desk keeps its bounds. */
+.town-office.has-session-sidebar[data-sidebar-collapsed] {
+  --office-sidebar-width:40px;
+}
+.town-office.has-session-sidebar>.office-desktop {
+  width:calc(100% - var(--office-sidebar-width,260px));
+  margin-left:var(--office-sidebar-width,260px);
+}
+.town-workspace .office-sidebar-toggle {
+  position:absolute; z-index:4; top:14px; left:calc(var(--office-sidebar-width,260px) - 36px);
+  display:grid; place-items:center; width:32px; height:32px; padding:0;
+  border:1px solid var(--town-line); border-radius:7px; background:var(--town-paper); color:var(--town-green);
+}
+.office-sidebar-toggle:hover { background:var(--accent-soft); }
+.town-workspace .office-session-sidebar>.office-project-title {
+  flex:none; margin:12px 32px 2px 0; min-width:0; font-size:21px; font-weight:700; line-height:1.25;
+}
+.office-session-sidebar>.office-project-title>button {
+  width:100%; min-height:36px; padding:0; text-align:start; color:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.office-session-sidebar>.room-project-switcher:first-child { margin-right:32px; }
+
+:root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .town-workspace {
+  & .office-session-sidebar { background:var(--white); color:var(--ink); }
+  & .office-session-sidebar input { background:var(--paper); border-color:var(--line); }
+  & .office-sidebar-session[aria-current=page],
+  & .office-view-navigation>button[aria-current=page],
+  & .office-directory-row>a:is(:focus-visible,:hover),
+  & .office-history-hit:hover { background:var(--accent-soft); color:var(--accent); }
+  & .office-session-sidebar>.town-primary {
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; width:100%; min-height:44px;
+    border-radius:9px; border-color:var(--accent-solid); background:var(--accent-solid); color:var(--on-accent); font-weight:600;
+  }
+  & .office-session-sidebar>.town-primary:hover:not(:disabled) { background:var(--accent-pressed); }
+  & .office-directory-shade { background:var(--scrim); }
+  & .office-directory { background:var(--white); color:var(--ink); box-shadow:var(--overlay-shadow); }
+  & .office-directory-shortcuts>button { background:var(--sidebar); color:var(--ink); }
+  & .office-phone-menu { color:var(--accent); }
+  & .office-session-window:not(.is-fitted) { background:var(--white); border-color:var(--line); box-shadow:var(--elevation); }
+  & .office-session-window:not(.is-fitted)>header { background:var(--sidebar); border-color:var(--line); color:var(--ink); }
+  & .office-session-window:not(.is-fitted):focus-within { border-color:var(--accent); }
+}
+@media (min-width:761px) {
+  /* The selected row provides the visible title. Keep the heading for screen readers. */
+  .has-session-sidebar .office-session-page .application-workspace .main>.topbar[data-compact-session] {
+    display:block; position:absolute; inset:auto; clip-path:inset(50%); overflow:hidden; pointer-events:none; white-space:nowrap;
+    width:1px; height:1px; max-height:1px; min-height:0; padding:0; border:0; margin:0;
+  }
+  .has-session-sidebar .office-session-page .main>.topbar[data-compact-session]>:not(.topbar-title) { display:none; }
+  :root:is([data-interface-theme=classic],[data-interface-theme=navigator]) .has-session-sidebar .office-session-page.is-fitted-conversation .main>.topbar:not([data-compact-session]) { padding-left:14px; }
+}
+
+.town-office[data-board-overview] { display:flex; flex-direction:column; min-height:calc(100dvh - 78px); padding:14px 14px 0; }
+.town-office[data-board-overview] .office-view-tools { margin:0 0 17px; gap:8px; align-items:center; }
+.office-overview-title { flex:1; min-width:0; }
+.office-overview-title nav { display:flex; align-items:center; gap:5px; font-size:13px; color:var(--muted); }
+.town-workspace .office-overview-title nav button { padding:0; min-height:28px; border:0; color:var(--muted); background:none; }
+.town-workspace .office-overview-title h1 { margin:2px 0 0; font-size:30px; letter-spacing:-.045em; color:var(--ink); }
+.town-workspace .office-view-tools .office-overview-add { display:flex; align-items:center; gap:6px; color:var(--on-accent); background:var(--accent-solid); border:1px solid var(--accent-solid); border-radius:10px; min-height:38px; font-size:14px; }
+.office-board-footer { position:sticky; bottom:0; z-index:2; display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding:9px 4px; border-top:1px solid var(--line); background:var(--paper); font-size:12px; color:var(--muted); }
+.office-board-footer .office-zoom-controls { padding:2px; border:1px solid var(--line); border-radius:9px; background:var(--white); }
+.office-board-footer .office-zoom-controls button { min-width:30px; min-height:28px; color:var(--ink); }
+
+/* The embedded conversation uses the workspace theme even on the light town map. */
+:root[data-theme="dark"] .town-workspace .office-inline-session {
+  background:var(--paper);
+  color:var(--ink);
+  color-scheme:dark;
+}
+:root[data-theme="dark"] .town-workspace .office-inline-session>.office-phone-menu { color:var(--accent); }
+:root[data-theme="dark"] .town-workspace .office-session-sidebar input {
+  color:var(--ink);
+  background:var(--paper);
+  border-color:var(--line);
+}
