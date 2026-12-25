@@ -3,7 +3,7 @@ import {existsSync,mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 // @ts-ignore Build-time Node tooling.
-import {stageBundledDocuments,verifyPythonArchive,pythonPackageArguments} from '../scripts/bundled-documents.mjs';
+import {stageBundledDocuments,verifyPythonArchive,pythonPackageArguments,cachedWheelArguments} from '../scripts/bundled-documents.mjs';
 
 const roots:string[]=[];
 afterEach(()=>{for(const root of roots.splice(0))rmSync(root,{recursive:true,force:true});});
@@ -37,4 +37,17 @@ it.skipIf(process.platform!=='darwin'||process.arch!=='arm64')('refuses stale fu
  mkdirSync(join(payload,'runtime/office/LibreOffice.app'),{recursive:true});
  await expect(stageBundledDocuments(payload,{platform:'darwin',arch:'arm64',cache:join(root,'cache')})).rejects.toThrow(/full Office/i);
  expect(existsSync(join(root,'cache'))).toBe(false);
+});
+
+it('uses only hash-pinned local wheels when both cached packages are present',async()=>{
+ const cache=fixture(),wheel=join(cache,'package.whl');
+ const expected={'https://example.org/package.whl':'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'};
+ expect(cachedWheelArguments(cache,expected)).toBeUndefined();
+ writeFileSync(wheel,'abc');
+ const args=cachedWheelArguments(cache,expected);
+ expect(args).toContain('--no-index');
+ expect(args).toContain('--no-deps');
+ expect(args).toContain(wheel);
+ writeFileSync(wheel,'xyz');
+ expect(()=>cachedWheelArguments(cache,expected)).toThrow(/checksum/);
 });

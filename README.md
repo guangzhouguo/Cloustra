@@ -38,3 +38,7 @@ We want agents with different roles to divide up a project and check one another
 ## Open development
 
 This repository contains the desktop clients, host software, web interface and build tools for Cloustra 1.3.0, based on the 1.2.244 stable release. The managed gateway runs separately. See [building](BUILDING.md), [contributing](CONTRIBUTING.md) and [third-party notices](THIRD_PARTY.md).
+
+## License
+
+Cloustra’s original code is available under the [MIT License](LICENSE). Bundled components keep their own [licenses](THIRD_PARTY.md), including PyMuPDF under AGPL-3.0. The license does not grant access to hosted accounts, provider subscriptions or trademarks.

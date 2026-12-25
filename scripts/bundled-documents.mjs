@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {accessSync,constants,cpSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,readlinkSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {dirname,isAbsolute,join,relative,resolve} from 'node:path';
+import {basename,dirname,isAbsolute,join,relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -51,6 +51,17 @@ export function pythonPackageArguments(proxy){
  if(proxy){let url;try{url=new URL(proxy);}catch{throw Error('Invalid build proxy');}if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hash)throw Error('Invalid build proxy');}
  return ['-I','-m','pip','--isolated','install',...(proxy?['--proxy',proxy]:[]),'--index-url','https://pypi.org/simple','--disable-pip-version-check','--no-cache-dir','--only-binary=:all:','--no-compile',...packages];
 }
+// The document engine and the DMG use the same pinned wheels. Validate bytes
+// before invoking pip, and prevent any index access during a cached build.
+export function cachedWheelArguments(cache,wheels){
+ const files=Object.entries(wheels).map(([url,expected])=>[join(cache,basename(new URL(url).pathname)),expected]);
+ if(!files.length||files.some(([file])=>!existsSync(file)))return;
+ for(const [file,expected] of files){
+  if(!lstatSync(file).isFile()||createHash('sha256').update(readFileSync(file)).digest('hex')!==expected)
+   throw Error('Cached document wheel checksum mismatch: '+basename(file));
+ }
+ return ['-I','-m','pip','--isolated','install','--no-index','--no-deps','--no-cache-dir','--disable-pip-version-check','--no-compile',...files.map(([file])=>file)];
+}
 function stagePython(payload,cache,platform,arch,proxy){
  mkdirSync(cache,{recursive:true});
  const archive=join(cache,pythonArchive);
@@ -72,7 +83,8 @@ function stagePython(payload,cache,platform,arch,proxy){
   cpSync(extracted,destination,{recursive:true,verbatimSymlinks:true});
  }finally{rmSync(temporary,{recursive:true,force:true});}
  const python=join(destination,'bin/python3'),env=isolatedPythonEnv();architecture(python,arch);
- run(python,pythonPackageArguments(proxy),{env});
+ const spec=JSON.parse(readFileSync(join(root,'scripts/document-packages.json'),'utf8'))[platform+'-'+arch];
+ run(python,cachedWheelArguments(cache,spec.wheels)??pythonPackageArguments(proxy),{env});
  run(python,['-I','-c',`import importlib.metadata,pathlib,sys,pymupdf,PIL
 assert sys.version_info[:3] == (3,12,15)
 assert importlib.metadata.version('PyMuPDF') == '1.28.2'
